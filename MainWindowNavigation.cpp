@@ -88,7 +88,8 @@ using json = nlohmann::json;
                     if (!opened) {
                         ccgsl::AppBus::instance().dispatch([]() {
                             ccgsl::ui::notifyUiFailure(
-                                ccgsl::tr(L"无法打开系统浏览器") + L"：https://www.coreyun.net");
+                                std::wstring(ccgsl::tr(L"无法打开系统浏览器").c_str())
+                                    + L"：https://www.coreyun.net");
                         });
                     }
                 });
