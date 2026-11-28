@@ -1,0 +1,8 @@
+namespace CCGSL
+{
+    [default_interface]
+    runtimeclass ConsoleCenterPage : Microsoft.UI.Xaml.Controls.Page
+    {
+        ConsoleCenterPage();
+    }
+}

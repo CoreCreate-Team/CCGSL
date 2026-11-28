@@ -1,0 +1,230 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Page
+    x:Class="CCGSL.ServerOverviewPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:muxc="using:Microsoft.UI.Xaml.Controls"
+    mc:Ignorable="d">
+
+    <Grid Padding="16">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*" MinWidth="320" />
+            <ColumnDefinition Width="Auto" />
+        </Grid.ColumnDefinitions>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!-- ① 服务器资源监控(纵向三行布局 + 最近 10 分钟折线图,悬停显示精确值+时间戳,钉在顶部)
+             卡片高度对齐右侧功能按钮列的**总高度**(用户口径:「将服务器资源监控的高度对齐其
+             右侧的功能按钮总高度」):左列原来是 StackPanel(子项按内容高度排,整列只到自然
+             高度),右列一高(服务器运行时的按钮组 + 端口卡 + 状态行)两者底沿就差一截。
+             改成 Grid:标题 Auto + 卡片 `*` ⇒ 卡片吃掉 row0 剩余高度,底沿与右列齐平;
+             卡片内三行也改成 `*`,多出来的高度三等分(否则空白全堆在卡片底部)。
+             row0 的高度仍由"两列谁高"决定,所以服务器停着(右列矮)时画面与原来一致。 -->
+        <Grid Grid.Row="0" Grid.Column="0" Margin="0,0,16,0" RowSpacing="12">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+            <TextBlock Grid.Row="0" Text="服务器资源监控(最近 10 分钟)" FontWeight="SemiBold" />
+            <Border Grid.Row="1" BorderThickness="1" CornerRadius="8" Padding="16"
+                        BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                        Background="{ThemeResource CardBackgroundFillColorDefaultBrush}">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="*" />
+                            <RowDefinition Height="*" />
+                            <RowDefinition Height="*" />
+                        </Grid.RowDefinitions>
+                        <!-- CPU 行 -->
+                        <Grid Grid.Row="0" Margin="0,0,0,12">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" MinWidth="160" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0" Spacing="2" VerticalAlignment="Center">
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <FontIcon Glyph="&#xE950;" FontSize="16" VerticalAlignment="Center" />
+                                    <TextBlock Text="CPU" VerticalAlignment="Center"
+                                               Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                    <TextBlock x:Name="CpuSubText" Text="进程占用" FontSize="12"
+                                               VerticalAlignment="Center"
+                                               Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                </StackPanel>
+                                <TextBlock x:Name="CpuValueText" Text="-" FontSize="20" FontWeight="SemiBold" />
+                            </StackPanel>
+                            <Canvas x:Name="CpuChart" Grid.Column="1" Height="64" HorizontalAlignment="Stretch">
+                                <Polygon x:Name="CpuChartFill" />
+                                <Polyline x:Name="CpuChartLine" StrokeThickness="1.6"
+                                          StrokeLineJoin="Round" />
+                            </Canvas>
+                        </Grid>
+                        <!-- 内存行 -->
+                        <Grid Grid.Row="1" Margin="0,0,0,12">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" MinWidth="160" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0" Spacing="2" VerticalAlignment="Center">
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <FontIcon Glyph="&#xEDA2;" FontSize="16" VerticalAlignment="Center" />
+                                    <TextBlock Text="内存" VerticalAlignment="Center"
+                                               Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                    <TextBlock x:Name="MemSubText" Text="进程占用" FontSize="12"
+                                               VerticalAlignment="Center"
+                                               Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                </StackPanel>
+                                <TextBlock x:Name="MemValueText" Text="-" FontSize="20" FontWeight="SemiBold" />
+                            </StackPanel>
+                            <Canvas x:Name="MemChart" Grid.Column="1" Height="64" HorizontalAlignment="Stretch">
+                                <Polygon x:Name="MemChartFill" />
+                                <Polyline x:Name="MemChartLine" StrokeThickness="1.6"
+                                          StrokeLineJoin="Round" />
+                            </Canvas>
+                        </Grid>
+                        <!-- 网络行 -->
+                        <Grid Grid.Row="2">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" MinWidth="160" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0" Spacing="2" VerticalAlignment="Center">
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <FontIcon Glyph="&#xE968;" FontSize="16" VerticalAlignment="Center" />
+                                    <TextBlock Text="网络" VerticalAlignment="Center"
+                                               Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                    <TextBlock x:Name="NetSubText" Text="系统收发" FontSize="12"
+                                               VerticalAlignment="Center"
+                                               Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                </StackPanel>
+                                <TextBlock x:Name="NetValueText" Text="-" FontSize="20" FontWeight="SemiBold" />
+                            </StackPanel>
+                            <Canvas x:Name="NetChart" Grid.Column="1" Height="64" HorizontalAlignment="Stretch">
+                                <Polygon x:Name="NetChartFill" />
+                                <Polyline x:Name="NetChartLine" StrokeThickness="1.6"
+                                          StrokeLineJoin="Round" />
+                            </Canvas>
+                        </Grid>
+                    </Grid>
+                </Border>
+        </Grid>
+
+        <!-- ② 服务器信息: 在线玩家 | 模组/插件 | 配置概览
+             (每服务器设置项已独立为「服务器设置」页面)
+             三栏等宽(生产反馈:「配置文件概览的功能宽度要和 mod/插件管理、
+             玩家列表一致宽度(太宽可滑动)」):第三栏原为 Width="Auto" MinWidth="330",
+             Auto 让「配置概览」按内容撑宽(实测比另两栏宽 1.6 倍,把玩家/模组挤窄,
+             自己的键值行还得横向滚),三栏统一成 * 后各占 1/3,值控件在栏内自适应。 -->
+        <Border x:Name="InfoPanel" Grid.Row="1" Grid.ColumnSpan="2" Margin="0,12,0,0"
+                BorderThickness="1" CornerRadius="8" Padding="16"
+                BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                Background="{ThemeResource CardBackgroundFillColorDefaultBrush}">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+
+                <!-- 左: 在线玩家(头像 + 昵称) -->
+                <StackPanel x:Name="PlayersColumn" Grid.Column="0" Margin="0,0,16,0" Spacing="8">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <FontIcon Glyph="&#xE716;" FontSize="16" VerticalAlignment="Center" />
+                        <TextBlock Text="在线玩家" FontWeight="SemiBold" VerticalAlignment="Center" />
+                    </StackPanel>
+                    <ScrollViewer MaxHeight="300" VerticalScrollBarVisibility="Auto">
+                        <StackPanel x:Name="PlayersPanel" Spacing="6" />
+                    </ScrollViewer>
+                    <TextBlock x:Name="PlayersEmptyText" Text="暂无在线玩家" Opacity="0.6" />
+                </StackPanel>
+
+                <!-- 中: 已安装模组/插件(图标 + 名字 + 版本) -->
+                <StackPanel x:Name="ModsColumn" Grid.Column="1" Margin="0,0,16,0" Spacing="8">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <FontIcon Glyph="&#xE8F1;" FontSize="16" VerticalAlignment="Center" />
+                        <TextBlock Text="模组/插件" FontWeight="SemiBold" VerticalAlignment="Center" />
+                    </StackPanel>
+                    <ScrollViewer MaxHeight="300" VerticalScrollBarVisibility="Auto">
+                        <StackPanel x:Name="ModsPanel" Spacing="6" />
+                    </ScrollViewer>
+                    <TextBlock x:Name="ModsEmptyText" Text="未安装模组/插件" Opacity="0.6" />
+                </StackPanel>
+
+                <!-- 右: 配置概览(server.properties 两列: 键名 + 控件,
+                     true/false 为开关、其余为文本框;行数不限可滚动) -->
+                <StackPanel x:Name="ConfigColumn" Grid.Column="2" Spacing="8">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                            <FontIcon Glyph="&#xE9F5;" FontSize="16" VerticalAlignment="Center" />
+                            <TextBlock Text="配置概览" FontWeight="SemiBold" VerticalAlignment="Center" />
+                        </StackPanel>
+                        <Button x:Name="ConfigSaveButton" Grid.Column="1" Content="保存"
+                                AutomationProperties.Name="保存配置"
+                                Style="{StaticResource AccentButtonStyle}" Padding="14,4"
+                                Click="ConfigSaveButton_Click" />
+                    </Grid>
+                    <ScrollViewer MaxHeight="300" VerticalScrollBarVisibility="Auto">
+                        <Grid x:Name="ConfigPropsGrid">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" MinWidth="88" MaxWidth="132" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                        </Grid>
+                    </ScrollViewer>
+                    <TextBlock x:Name="ConfigEmptyText"
+                               Text="未找到 server.properties(启动服务器后自动生成)"
+                               Opacity="0.6" TextWrapping="Wrap" Visibility="Collapsed" />
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- Right: operations(顶部按钮与左侧资源监控卡片上沿平齐)
+             只在 row0(生产反馈:「服务器子页面强制关闭进程的按钮超出了弹性盒大小,
+             越到了下方的弹性卡片中」):这一列原来是 Grid.RowSpan="2" 且
+             VerticalAlignment="Top",它的高度不受 row0 约束 —— 服务器一运行,
+             「强制终止进程」按钮出现,整列(8 个按钮 + 端口卡 + 状态行)比左侧
+             资源监控卡高,多出来的部分就压进了 row1(② 服务器信息卡跨两列,
+             而这列声明在它之后 ⇒ 画在它上面),表现为按钮盖住「配置概览」标题那一带。
+             去掉 RowSpan 后 row0 高度 = max(资源监控, 本列),信息卡从两者下方开始,
+             结构上不可能再相交(不再依赖"按钮个数/状态行长度"这类经验假设)。 -->
+        <StackPanel Grid.Column="1" Spacing="8" VerticalAlignment="Top"
+                    Margin="0,32,0,0">
+            <Button x:Name="OpenFolderButton" Content="打开服务器目录" Width="160" Height="32"
+                    Click="OpenFolderButton_Click" />
+            <Button x:Name="BackupSavesButton" Content="备份存档" Width="160" Height="32"
+                    Click="BackupSavesButton_Click" />
+            <Button x:Name="BackupServerButton" Content="备份服务器" Width="160" Height="32"
+                    Click="BackupServerButton_Click" />
+            <!-- W-C4:上传到云(未登录时给引导并可直接跳到「云存档」页) -->
+            <Button x:Name="CloudUploadButton" Content="上传到云" Width="160" Height="32"
+                    Click="CloudUploadButton_Click"
+                    ToolTipService.ToolTip="把这个服务器按推荐选项打包上传到云存档(需要先在「云存档」页登录)" />
+            <Button x:Name="GenRunScriptButton" Content="生成启动脚本" Width="160" Height="32"
+                    Click="GenRunScriptButton_Click" />
+            <Button x:Name="StartStopButton" Content="启动服务器" Style="{StaticResource AccentButtonStyle}"
+                    Width="160" Height="32" Click="StartStopButton_Click" />
+            <Button x:Name="ForceStopButton" Content="强制终止进程" Width="160" Height="32"
+                    Visibility="Collapsed" Click="ForceStopButton_Click"
+                    ToolTipService.ToolTip="跳过优雅停止(stop 命令),立即结束服务器进程" />
+            <Border x:Name="SteamPortsCard" Visibility="Collapsed" BorderThickness="1" CornerRadius="8"
+                    Padding="12" Width="160"
+                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                    Background="{ThemeResource CardBackgroundFillColorDefaultBrush}">
+                <StackPanel Spacing="4">
+                    <TextBlock Text="端口信息" FontWeight="SemiBold" />
+                    <TextBlock x:Name="GamePortsText" Opacity="0.85" TextWrapping="Wrap" FontSize="12" />
+                    <TextBlock x:Name="RconPortText" Opacity="0.85" TextWrapping="Wrap" FontSize="12" />
+                </StackPanel>
+            </Border>
+            <TextBlock x:Name="StatusText" Opacity="0.7" TextWrapping="Wrap" MaxWidth="160" />
+        </StackPanel>
+    </Grid>
+</Page>

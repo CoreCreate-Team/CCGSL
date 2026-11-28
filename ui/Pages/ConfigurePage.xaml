@@ -1,0 +1,527 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Page
+    x:Class="CCGSL.ConfigurePage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:muxc="using:Microsoft.UI.Xaml.Controls"
+    mc:Ignorable="d">
+
+    <!-- MaxWidth 需容纳第二级 4 张卡片(4×250 + 边距),过窄会导致卡片被裁(圆角缺失同因)。 -->
+    <Grid Padding="24" MaxWidth="1120" HorizontalAlignment="Center">
+
+        <!-- ===================== 引导页(三级卡片) ===================== -->
+        <!-- 整体包在垂直 ScrollViewer:窗口较矮时卡片换行后仍可滚动查看。 -->
+        <ScrollViewer VerticalScrollBarVisibility="Auto" VerticalScrollMode="Auto"
+                      HorizontalScrollBarVisibility="Disabled" HorizontalScrollMode="Disabled"
+                      ZoomMode="Disabled">
+        <Grid x:Name="GuideGrid">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <TextBlock Grid.Row="0" Text="新建服务器" FontSize="28" FontWeight="SemiBold" Margin="0,0,0,8" />
+            <TextBlock Grid.Row="1" x:Name="GuideSubtitleText" Text="选择要创建的服务器类型"
+                       Opacity="0.7" Margin="0,0,0,24" />
+
+            <!-- 第一级:新建我的世界服务器 / 新建 Steam 游戏服务器 / 自定义命令 / 导入服务端文件夹 -->
+            <!-- 卡片用自适应换行网格:窗口宽时一行居中,窄时自动换行,永不被裁剪。 -->
+            <Grid Grid.Row="2" x:Name="GuideLevel1">
+            <Grid HorizontalAlignment="Center" MaxWidth="1064">
+                <muxc:VariableSizedWrapGrid Orientation="Horizontal" ItemWidth="266" ItemHeight="276">
+
+                <Button Margin="8" Click="McGuide_Click"
+                        AutomationProperties.Name="新建我的世界服务器"
+                        Background="Transparent" BorderThickness="0" Padding="0"
+                        HorizontalAlignment="Stretch" VerticalAlignment="Center"
+                        HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">
+                    <Border CornerRadius="12" BorderThickness="1" Padding="24" Width="250" Height="260"
+                            BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                            Background="{ThemeResource CardBackgroundFillColorDefaultBrush}">
+                        <StackPanel Spacing="10" VerticalAlignment="Center">
+                            <PathIcon x:Name="McGuideIcon" Width="36" Height="36" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
+                            <TextBlock Text="新建我的世界服务器" FontSize="20" FontWeight="SemiBold" />
+                            <TextBlock Text="新手模式、老手模式或整合包开服,多种方式任你选择"
+                                       FontSize="13" Opacity="0.7" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </Border>
+                </Button>
+
+                <Button Margin="8" Click="SteamGuide_Click"                        AutomationProperties.Name="新建 Steam 游戏服务器"
+                        Background="Transparent" BorderThickness="0" Padding="0"
+                        HorizontalAlignment="Stretch" VerticalAlignment="Center"
+                        HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">
+                    <Border CornerRadius="12" BorderThickness="1" Padding="24" Width="250" Height="260"
+                            BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                            Background="{ThemeResource CardBackgroundFillColorDefaultBrush}">
+                        <StackPanel Spacing="10" VerticalAlignment="Center">
+                            <PathIcon x:Name="SteamGuideIcon" Width="36" Height="36" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
+                            <TextBlock Text="新建 Steam 游戏服务器" FontSize="20" FontWeight="SemiBold" />
+                            <TextBlock Text="幻兽帕鲁、泰拉瑞亚等 Steam 游戏服务器,一键下载部署"
+                                       FontSize="13" Opacity="0.7" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </Border>
+                </Button>
+
+                <Button Margin="8" Click="CustomGuide_Click"
+                        AutomationProperties.Name="自定义命令服务器"
+                        Background="Transparent" BorderThickness="0" Padding="0"
+                        HorizontalAlignment="Stretch" VerticalAlignment="Center"
+                        HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">
+                    <Border CornerRadius="12" BorderThickness="1" Padding="24" Width="250" Height="260"
+                            BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                            Background="{ThemeResource CardBackgroundFillColorDefaultBrush}">
+                        <StackPanel Spacing="10" VerticalAlignment="Center">
+                            <FontIcon Glyph="&#xE756;" FontSize="36" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
+                            <TextBlock Text="自定义命令服务器" FontSize="20" FontWeight="SemiBold" />
+                            <TextBlock Text="用自己的 .bat 启动脚本开服,CCGSL 提供启动/停止与快捷终端"
+                                       FontSize="13" Opacity="0.7" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </Border>
+                </Button>
+
+                <Button Margin="8" Click="ImportFolderGuide_Click"
+                        AutomationProperties.Name="导入服务端文件夹"
+                        Background="Transparent" BorderThickness="0" Padding="0"
+                        HorizontalAlignment="Stretch" VerticalAlignment="Center"
+                        HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">
+                    <Border CornerRadius="12" BorderThickness="1" Padding="24" Width="250" Height="260"
+                            BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                            Background="{ThemeResource CardBackgroundFillColorDefaultBrush}">
+                        <StackPanel Spacing="10" VerticalAlignment="Center">
+                            <FontIcon Glyph="&#xE8B7;" FontSize="36" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
+                            <TextBlock Text="导入服务端文件夹" FontSize="20" FontWeight="SemiBold" />
+                            <TextBlock Text="导入设备上已存在的服务端文件夹,自动识别核心/模组/插件/Java,可用 .bat 脚本启动"
+                                       FontSize="13" Opacity="0.7" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </Border>
+                </Button>
+                </muxc:VariableSizedWrapGrid>
+            </Grid>
+            </Grid>
+
+            <!-- 第二级:新手模式 / 老手模式 / 整合包开服 / 基岩版开服 -->
+            <Grid Grid.Row="2" x:Name="GuideLevel2" Visibility="Collapsed">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+                <Button Grid.Row="0" Content="← 返回" HorizontalAlignment="Left"
+                        Click="GuideL2Back_Click" Margin="8,0,0,8" />
+                <Grid Grid.Row="1" HorizontalAlignment="Center" MaxWidth="1064">
+                    <muxc:VariableSizedWrapGrid Orientation="Horizontal" ItemWidth="266" ItemHeight="276">
+
+                    <Button Margin="8" Click="NoviceGuide_Click"
+                            AutomationProperties.Name="新手模式"
+                            Background="Transparent" BorderThickness="0" Padding="0"
+                            CornerRadius="12"
+                            HorizontalAlignment="Stretch" VerticalAlignment="Center"
+                            HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">
+                        <Border CornerRadius="12" BorderThickness="1" Padding="20" Width="250" Height="260"
+                                BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                                Background="{ThemeResource CardBackgroundFillColorDefaultBrush}">
+                            <StackPanel Spacing="8" VerticalAlignment="Center">
+                                <FontIcon Glyph="&#xE7C3;" FontSize="30"
+                                          Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
+                                <TextBlock Text="新手模式" FontSize="20" FontWeight="SemiBold" />
+                                <TextBlock Text="下载核心后自动进入简易开服,核心与 Java 自动填好"
+                                           FontSize="12" Opacity="0.7" TextWrapping="Wrap" />
+                            </StackPanel>
+                        </Border>
+                    </Button>
+
+                    <Button Margin="8" Click="ExpertGuide_Click"
+                            AutomationProperties.Name="老手模式"
+                            Background="Transparent" BorderThickness="0" Padding="0"
+                            CornerRadius="12"
+                            HorizontalAlignment="Stretch" VerticalAlignment="Center"
+                            HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">
+                        <Border CornerRadius="12" BorderThickness="1" Padding="20" Width="250" Height="260"
+                                BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                                Background="{ThemeResource CardBackgroundFillColorDefaultBrush}">
+                            <StackPanel Spacing="8" VerticalAlignment="Center">
+                                <FontIcon Glyph="&#xE713;" FontSize="30"
+                                          Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
+                                <TextBlock Text="老手模式" FontSize="20" FontWeight="SemiBold" />
+                                <TextBlock Text="进阶配置:JVM 参数、编码、内存单位随心调"
+                                           FontSize="12" Opacity="0.7" TextWrapping="Wrap" />
+                            </StackPanel>
+                        </Border>
+                    </Button>
+
+                    <Button Margin="8" Click="PackGuide_Click"
+                            AutomationProperties.Name="整合包开服"
+                            Background="Transparent" BorderThickness="0" Padding="0"
+                            CornerRadius="12"
+                            HorizontalAlignment="Stretch" VerticalAlignment="Center"
+                            HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">
+                        <Border CornerRadius="12" BorderThickness="1" Padding="20" Width="250" Height="260"
+                                BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                                Background="{ThemeResource CardBackgroundFillColorDefaultBrush}">
+                            <StackPanel Spacing="8" VerticalAlignment="Center">
+                                <FontIcon Glyph="&#xE8B7;" FontSize="30"
+                                          Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
+                                <TextBlock Text="整合包开服" FontSize="20" FontWeight="SemiBold" />
+                                <TextBlock Text="服务端压缩包导入,或客户端整合包智能转服务端"
+                                           FontSize="12" Opacity="0.7" TextWrapping="Wrap" />
+                            </StackPanel>
+                        </Border>
+                    </Button>
+
+                    <Button Margin="8" Click="BedrockGuide_Click"
+                            AutomationProperties.Name="基岩版开服"
+                            Background="Transparent" BorderThickness="0" Padding="0"
+                            CornerRadius="12"
+                            HorizontalAlignment="Stretch" VerticalAlignment="Center"
+                            HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">
+                        <Border CornerRadius="12" BorderThickness="1" Padding="20" Width="250" Height="260"
+                                BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                                Background="{ThemeResource CardBackgroundFillColorDefaultBrush}">
+                            <StackPanel Spacing="8" VerticalAlignment="Center">
+                                <FontIcon Glyph="&#xE7FC;" FontSize="30"
+                                          Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
+                                <TextBlock Text="基岩版开服" FontSize="20" FontWeight="SemiBold" />
+                                <TextBlock Text="Mojang 官方 BDS 服务端一键下载开服,手机/电脑基岩版可联机,无需 Java"
+                                           FontSize="12" Opacity="0.7" TextWrapping="Wrap" />
+                            </StackPanel>
+                        </Border>
+                    </Button>
+                    </muxc:VariableSizedWrapGrid>
+                </Grid>
+            </Grid>
+
+            <!-- 第三级:服务端压缩包开服 / 客户端整合包智能开服 -->
+            <Grid Grid.Row="2" x:Name="GuideLevel3" Visibility="Collapsed">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+                <Button Grid.Row="0" Content="← 返回" HorizontalAlignment="Left"
+                        Click="GuideL3Back_Click" Margin="8,0,0,8" />
+                <Grid Grid.Row="1" HorizontalAlignment="Center" MaxWidth="532">
+                    <muxc:VariableSizedWrapGrid Orientation="Horizontal" ItemWidth="266" ItemHeight="276">
+
+                    <Button Grid.Column="0" Margin="8" Click="ImportServerGuide_Click"
+                            AutomationProperties.Name="服务端压缩包开服"
+                            Background="Transparent" BorderThickness="0" Padding="0"
+                            CornerRadius="12"
+                            HorizontalAlignment="Stretch" VerticalAlignment="Center"
+                            HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">
+                        <Border CornerRadius="12" BorderThickness="1" Padding="24" Width="250" Height="260"
+                                BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                                Background="{ThemeResource CardBackgroundFillColorDefaultBrush}">
+                            <StackPanel Spacing="10" VerticalAlignment="Center">
+                                <FontIcon Glyph="&#xE8B7;" FontSize="36"
+                                          Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
+                                <TextBlock Text="服务端压缩包开服" FontSize="20" FontWeight="SemiBold" />
+                                <TextBlock Text="导入现成的服务端压缩包,解压后直接开服"
+                                           FontSize="13" Opacity="0.7" TextWrapping="Wrap" />
+                            </StackPanel>
+                        </Border>
+                    </Button>
+
+                    <Button Margin="8" Click="ConvertGuide_Click"
+                            AutomationProperties.Name="客户端整合包智能开服"
+                            Background="Transparent" BorderThickness="0" Padding="0"
+                            CornerRadius="12"
+                            HorizontalAlignment="Stretch" VerticalAlignment="Center"
+                            HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">
+                        <Border CornerRadius="12" BorderThickness="1" Padding="24" Width="250" Height="260"
+                                BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                                Background="{ThemeResource CardBackgroundFillColorDefaultBrush}">
+                            <StackPanel Spacing="10" VerticalAlignment="Center">
+                                <FontIcon Glyph="&#xE895;" FontSize="36"
+                                          Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
+                                <TextBlock Text="客户端整合包智能开服" FontSize="20" FontWeight="SemiBold" />
+                                <TextBlock Text="客户端整合包自动过滤模组,智能转为可直接开服的服务端"
+                                           FontSize="13" Opacity="0.7" TextWrapping="Wrap" />
+                            </StackPanel>
+                        </Border>
+                    </Button>
+                    </muxc:VariableSizedWrapGrid>
+                </Grid>
+            </Grid>
+        </Grid>
+        </ScrollViewer>
+
+        <!-- ===================== 子页 ===================== -->
+        <!-- Grid(Auto/*)布局:ScrollViewer 行受窗口高度约束才能出滚动条;
+             此前用 StackPanel 时内容按无限高度测量,导入文件夹等长表单
+             超出窗口的部分被裁掉且无法下滑。 -->
+        <Grid x:Name="SubpagePanel" Visibility="Collapsed">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+            <StackPanel Grid.Row="0" Orientation="Horizontal" Spacing="12">
+                <Button x:Name="BackButton" Content="← 返回" Click="BackToGuide_Click" />
+                <TextBlock x:Name="ModeTitleText" FontSize="20" FontWeight="SemiBold" VerticalAlignment="Center" />
+            </StackPanel>
+
+            <ScrollViewer Grid.Row="1" Margin="0,12,0,0" VerticalScrollBarVisibility="Auto"
+                          VerticalScrollMode="Auto" HorizontalScrollMode="Disabled"
+                          HorizontalScrollBarVisibility="Disabled" ZoomMode="Disabled">
+                <StackPanel Spacing="16">
+
+                    <!-- 简易子页（基础表单，进阶/导入共用） -->
+                    <Grid x:Name="SimpleGrid" Visibility="Collapsed">
+                        <StackPanel Spacing="16">
+                            <StackPanel Spacing="6">
+                                <TextBlock Text="Java" FontWeight="SemiBold" />
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <ComboBox x:Name="JavaBox" Grid.Column="0" PlaceholderText="选择 Java"
+                                              SelectionChanged="JavaBox_SelectionChanged"
+                                              HorizontalAlignment="Stretch" />
+                                    <Button x:Name="JavaRefreshButton" Grid.Column="1" Content="重新检测" Margin="8,0,0,0"
+                                            Click="JavaRefreshButton_Click" />
+                                </Grid>
+                                <!-- 未检测到 Java 时的下载引导 -->
+                                <StackPanel x:Name="JavaHintPanel" Orientation="Horizontal" Spacing="12"
+                                            Visibility="Collapsed">
+                                    <TextBlock Text="未检测到 Java,开服需要 Java 运行环境。"
+                                               Opacity="0.8" VerticalAlignment="Center" />
+                                    <Button Content="前往下载 Java"
+                                            Style="{StaticResource AccentButtonStyle}"
+                                            Click="JavaDownload_Click" />
+                                </StackPanel>
+                            </StackPanel>
+
+                            <StackPanel Spacing="6">
+                                <TextBlock Text="内存" FontWeight="SemiBold" />
+                                <StackPanel Orientation="Horizontal" Spacing="12">
+                                    <StackPanel Spacing="4">
+                                        <TextBlock Text="最小内存" FontSize="12" Opacity="0.7" />
+                                        <muxc:NumberBox x:Name="MinMemoryBox" Value="1024" Minimum="64"
+                                                        SpinButtonPlacementMode="Compact" SmallChange="64" />
+                                    </StackPanel>
+                                    <TextBlock Text="~" FontSize="16" VerticalAlignment="Bottom" Margin="0,0,0,6" />
+                                    <StackPanel Spacing="4">
+                                        <TextBlock Text="最大内存" FontSize="12" Opacity="0.7" />
+                                        <muxc:NumberBox x:Name="MaxMemoryBox" Value="2048" Minimum="64"
+                                                        SpinButtonPlacementMode="Compact" SmallChange="64" />
+                                    </StackPanel>
+                                    <StackPanel Spacing="4">
+                                        <TextBlock Text="单位" FontSize="12" Opacity="0.7" />
+                                        <StackPanel Orientation="Horizontal" Spacing="4">
+                                            <TextBlock x:Name="SimpleMemUnitText" Text="M" FontSize="14"
+                                                       VerticalAlignment="Center" />
+                                            <ComboBox x:Name="MemoryUnitBox" SelectedIndex="0" MinWidth="80"
+                                                      VerticalAlignment="Center"
+                                                      SelectionChanged="MemoryUnitBox_SelectionChanged">
+                                                <ComboBoxItem Content="M" />
+                                                <ComboBoxItem Content="G" />
+                                            </ComboBox>
+                                        </StackPanel>
+                                    </StackPanel>
+                                </StackPanel>
+                            </StackPanel>
+
+                            <StackPanel Spacing="6">
+                                <TextBlock Text="服务器核心" FontWeight="SemiBold" />
+                                <Grid x:Name="CorePickerGrid">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBox x:Name="CorePathBox" Grid.Column="0"
+                                             PlaceholderText="选择服务器核心文件 (jar / zip 整合包)，可直接粘贴路径"
+                                             TextChanged="CorePathBox_TextChanged" />
+                                    <Button x:Name="PickCoreButton" Grid.Column="1" Content="浏览…" Margin="8,0,0,0"
+                                            Click="PickCoreButton_Click" />
+                                    <Button x:Name="PickDownloadedButton" Grid.Column="2" Content="从下载的核心中导入"
+                                            Margin="8,0,0,0" Click="PickDownloadedButton_Click" />
+                                </Grid>
+                                <CheckBox x:Name="AcceptEulaBox" Content="自动同意 Mojang EULA" IsChecked="True" />
+                            </StackPanel>
+
+                            <StackPanel Spacing="6">
+                                <TextBlock Text="服务器名称" FontWeight="SemiBold" />
+                                <TextBox x:Name="NameBox" PlaceholderText="例如: 我的生存服" MaxLength="64" />
+                            </StackPanel>
+
+                            <Button x:Name="CreateButton" Content="保存！" Style="{StaticResource AccentButtonStyle}"
+                                    HorizontalAlignment="Left" MinWidth="130" Click="CreateButton_Click" />
+                            <TextBlock x:Name="StatusText" Opacity="0.7" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </Grid>
+
+                    <!-- 基岩版子页（无需 Java/内存/核心） -->
+                    <Grid x:Name="BedrockGrid" Visibility="Collapsed">
+                        <StackPanel Spacing="16">
+                            <StackPanel Spacing="6">
+                                <TextBlock Text="基岩版版本" FontWeight="SemiBold" />
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <ComboBox x:Name="BedrockVersionBox" Grid.Column="0"
+                                              PlaceholderText="正在获取基岩版版本列表…"
+                                              HorizontalAlignment="Stretch" />
+                                    <Button x:Name="BedrockRefreshButton" Grid.Column="1" Content="刷新版本"
+                                            Margin="8,0,0,0" Click="BedrockRefreshButton_Click" />
+                                </Grid>
+                                <TextBlock Text="版本列表来自 Minecraft Wiki 的 BDS 版本库,自动缓存 24 小时。"
+                                           FontSize="12" Opacity="0.7" TextWrapping="Wrap" />
+                            </StackPanel>
+
+                            <StackPanel Spacing="6">
+                                <TextBlock Text="下载镜像源" FontWeight="SemiBold" />
+                                <ComboBox x:Name="BedrockMirrorBox" SelectedIndex="0"
+                                          MinWidth="280" HorizontalAlignment="Left">
+                                    <ComboBoxItem Content="创云镜像 (默认, 国内高速)" Tag="coreyun" />
+                                    <ComboBoxItem Content="Minecraft 官方" Tag="official" />
+                                </ComboBox>
+                                <TextBlock Text="创云镜像提供国内直链,速度快;所选源下载失败时自动回退到另一源。"
+                                           FontSize="12" Opacity="0.7" TextWrapping="Wrap" />
+                            </StackPanel>
+
+                            <StackPanel Spacing="6">
+                                <TextBlock Text="服务器名称" FontWeight="SemiBold" />
+                                <TextBox x:Name="BedrockNameBox" PlaceholderText="例如: 基岩生存服" MaxLength="64" />
+                            </StackPanel>
+
+                            <StackPanel Spacing="4">
+                                <TextBlock Text="说明" FontWeight="SemiBold" />
+                                <TextBlock Text="• Mojang 官方 BDS 服务端,免 Java,手机/电脑基岩版直接联机(可经创云镜像高速下载)"
+                                           FontSize="12" Opacity="0.7" TextWrapping="Wrap" />
+                                <TextBlock Text="• 默认端口 UDP 19132(IPv6 19133),请确保路由器已放行"
+                                           FontSize="12" Opacity="0.7" TextWrapping="Wrap" />
+                                <TextBlock Text="• 插件/模组使用行为包与资源包(.mcpack/.mcaddon),AI 可代为安装"
+                                           FontSize="12" Opacity="0.7" TextWrapping="Wrap" />
+                                <TextBlock Text="• 不需要同意 EULA(下载即视为接受 Mojang 条款)"
+                                           FontSize="12" Opacity="0.7" TextWrapping="Wrap" />
+                            </StackPanel>
+
+                            <Button x:Name="BedrockCreateButton" Content="下载并创建！"
+                                    Style="{StaticResource AccentButtonStyle}"
+                                    HorizontalAlignment="Left" MinWidth="160"
+                                    Click="BedrockCreateButton_Click" />
+                            <TextBlock x:Name="BedrockStatusText" Opacity="0.7" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </Grid>
+
+                    <!-- 进阶附加区（内存单位已在基础表单，编码 + JVM） -->
+                    <Grid x:Name="AdvancedGrid" Visibility="Collapsed">                        <StackPanel Spacing="12">
+                            <StackPanel Spacing="6">
+                                <TextBlock Text="JVM 参数" FontWeight="SemiBold" />
+                                <TextBox x:Name="JvmArgsBox" PlaceholderText="每行一个参数，例如 -XX:+UseG1GC"
+                                         AcceptsReturn="True" TextWrapping="Wrap" MinHeight="80" />
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal" Spacing="24">
+                                <StackPanel Spacing="6">
+                                    <TextBlock Text="输出编码" FontWeight="SemiBold" />
+                                    <ComboBox x:Name="OutputEncodingBox" SelectedIndex="0" MinWidth="140">
+                                        <ComboBoxItem Content="utf-8" />
+                                        <ComboBoxItem Content="GB18030" />
+                                        <ComboBoxItem Content="ansi" />
+                                        <ComboBoxItem Content="utf-16le" />
+                                        <ComboBoxItem Content="utf-16be" />
+                                    </ComboBox>
+                                </StackPanel>
+                                <StackPanel Spacing="6">
+                                    <TextBlock Text="输入编码" FontWeight="SemiBold" />
+                                    <ComboBox x:Name="InputEncodingBox" SelectedIndex="0" MinWidth="140">
+                                        <ComboBoxItem Content="follow" />
+                                        <ComboBoxItem Content="utf-8" />
+                                        <ComboBoxItem Content="GB18030" />
+                                        <ComboBoxItem Content="ansi" />
+                                        <ComboBoxItem Content="utf-16le" />
+                                        <ComboBoxItem Content="utf-16be" />
+                                    </ComboBox>
+                                </StackPanel>
+                            </StackPanel>
+                        </StackPanel>
+                    </Grid>
+
+                    <!-- 导入附加区（整合包流程） -->
+                    <Grid x:Name="ImportGrid" Visibility="Collapsed">
+                        <StackPanel Spacing="12">
+                            <TextBlock Text="选择 zip 整合包，创建时自动解压到服务器目录；根目录的 .jar 将作为核心。"
+                                       Opacity="0.7" TextWrapping="Wrap" />
+                            <Button x:Name="ImportPickZipButton" Content="选择 zip 整合包…" HorizontalAlignment="Left"
+                                    Click="ImportPickZipButton_Click" />
+                            <CheckBox x:Name="ZipContainCoreBox" Content="整合包已包含服务端核心（选择后可从下方下拉选择）"
+                                      IsChecked="False" />
+                            <ComboBox x:Name="ZipCoreBox" PlaceholderText="选择整合包内的核心 jar" Visibility="Collapsed" />
+                        </StackPanel>
+                    </Grid>
+
+                    <!-- 自定义命令(.bat)服务器:仅提供 启动/停止 + 快捷终端 -->
+                    <Grid x:Name="CustomGrid" Visibility="Collapsed">
+                        <StackPanel Spacing="12" MaxWidth="560" HorizontalAlignment="Left">
+                            <TextBlock Text="选择你的 .bat/.cmd 启动脚本:CCGSL 不会复制文件,只在原位置代为管理启动/关闭,输出接入快捷终端。"
+                                       Opacity="0.7" TextWrapping="Wrap" />
+                            <TextBox x:Name="CustomNameBox" PlaceholderText="服务器名称(例如: 我的联机房)" MaxLength="64" />
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBox x:Name="CustomBatBox" Grid.Column="0" IsReadOnly="True"
+                                         PlaceholderText="选择 .bat / .cmd 启动脚本" />
+                                <Button x:Name="PickCustomBatButton" Grid.Column="1" Content="浏览…" Margin="8,0,0,0"
+                                        Click="PickCustomBatButton_Click" />
+                            </Grid>
+                            <Button x:Name="CreateCustomButton" Content="创建服务器"
+                                    Style="{StaticResource AccentButtonStyle}" HorizontalAlignment="Left"
+                                    Click="CreateCustomButton_Click" />
+                            <TextBlock x:Name="CustomStatusText" Opacity="0.8" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </Grid>
+
+                    <!-- 导入服务端文件夹:选择设备上已存在的服务端文件夹,自动识别
+                         核心/模组/插件/Java/配置文件;启动方式可选 CCGSL 命令或 .bat 脚本 -->
+                    <Grid x:Name="ImportFolderGrid" Visibility="Collapsed">
+                        <StackPanel Spacing="12" MaxWidth="620" HorizontalAlignment="Left">
+                            <TextBlock Text="选择设备上已存在的服务端文件夹:CCGSL 自动识别服务器核心、模组/插件、Java 版本与配置文件。不会复制任何文件,直接管理原文件夹;启动方式可选 CCGSL 命令(自动管理)或文件夹内的 .bat 脚本。"
+                                       Opacity="0.7" TextWrapping="Wrap" />
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBox x:Name="ImportFolderBox" Grid.Column="0" IsReadOnly="True"
+                                         PlaceholderText="选择服务端文件夹(包含核心 jar 的目录)" />
+                                <Button x:Name="PickImportFolderButton" Grid.Column="1" Content="选择文件夹…" Margin="8,0,0,0"
+                                        Click="PickImportFolderButton_Click" />
+                            </Grid>
+                            <TextBlock x:Name="ImportFolderDetectText" Text="选择文件夹后自动识别服务端内容。"
+                                       FontSize="12" Opacity="0.8" TextWrapping="Wrap" />
+                            <StackPanel Spacing="6">
+                                <TextBlock Text="启动方式" FontWeight="SemiBold" />
+                                <ComboBox x:Name="ImportFolderLaunchBox" SelectedIndex="0" MinWidth="260">
+                                    <ComboBoxItem Content="CCGSL 启动命令(自动管理,不复制文件)" />
+                                    <ComboBoxItem Content="使用文件夹内的 .bat 脚本(代为启动/关闭,不复制文件)" />
+                                </ComboBox>
+                                <ComboBox x:Name="ImportFolderBatBox" PlaceholderText="选择 .bat 启动脚本" Visibility="Collapsed"
+                                          SelectionChanged="ImportFolderBatBox_SelectionChanged" />
+                            </StackPanel>
+
+                            <!-- 导入按钮固定在本子页内容最底部:识别结果、启动方式等
+                                 所有字段之后(窗口较窄时经外层 ScrollViewer 滚动即可看到
+                                 整个按钮区,不再被夹在字段中间)。 -->
+                            <StackPanel Spacing="8" Margin="0,8,0,0">
+                                <Button x:Name="ImportFolderCreateButton" Content="导入！"
+                                        Style="{StaticResource AccentButtonStyle}"
+                                        HorizontalAlignment="Left" MinWidth="130"
+                                        Click="ImportFolderCreateButton_Click" />
+                                <TextBlock x:Name="ImportFolderStatusText" Opacity="0.7"
+                                           TextWrapping="Wrap" />
+                            </StackPanel>
+                        </StackPanel>
+                    </Grid>
+
+                </StackPanel>
+            </ScrollViewer>
+        </Grid>
+    </Grid>
+</Page>

@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Page
+    x:Class="CCGSL.AiServerPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    mc:Ignorable="d">
+
+    <Grid Padding="16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <StackPanel Grid.Row="0" Spacing="4" Margin="0,0,0,12">
+            <TextBlock Text="AI 开服" FontSize="20" FontWeight="SemiBold" />
+            <TextBlock Text="用自然语言描述你的开服需求,AI 会确认需求、推荐核心与插件/模组,经你同意后自动完成下载与安装。"
+                       Opacity="0.7" TextWrapping="Wrap" />
+            <!-- 官方 AI 服务剩余额度。两种凭据共用这一根条,颜色与文案不同:
+                   · 账号(登录后,每位用户每天 ¥10)⇒ 主题蓝 Accent + "剩余试用额度";
+                   · **公共池(未登录,多人共享)** ⇒ 中性灰 + 明说"多人共享、最多 2 人同时
+                     使用、其他人排队"(需求:未登陆共用池额度)—— 它的剩余**会自己变少**
+                     (别人在花),不说这一句用户就会以为掉额度是 bug。
+                  口径:**只画条、不显示任何数字**(用户拍板);条画的是"剩余",
+                  与云存档那条"已用"语义相反,故两端都必须有注释。
+                  边界:还没有任何凭据 ⇒ 整条隐藏(不画一个会被误读成"已用完"的 0%);
+                  额度用尽 ⇒ Value=0 + 换 SystemFillColorCriticalBrush + 提示句换文案。
+                  取值与渲染的**唯一实现**是 AiServerPage::ApplyAiQuota()。 -->
+            <ProgressBar x:Name="AiQuotaBar"
+                         Minimum="0" Maximum="100" Value="0"
+                         Height="6" Width="360" HorizontalAlignment="Left"
+                         Margin="0,4,0,0" Visibility="Collapsed" />
+            <TextBlock x:Name="AiQuotaNote" FontSize="12" Opacity="0.7"
+                       TextWrapping="Wrap" Visibility="Collapsed" />
+            <!-- 需求「登陆页面在ai开服页面也可以弹窗提示登陆,不用去云存档(且一次登陆,
+                 云存档/ai 公用)」:官方通道**未登录**或**凭据没取到**时,在**本页**给一个
+                 原地入口 —— 点它弹窗登录,登录走云存档页同一份流程
+                 (ui/BrowserLoginFlow.h 的 runBrowserLoginFlow),用户不必切到「云存档」页
+                 去找登录按钮。
+                 ★ 需求「用户可以不登陆ccgsl通行证即可享受ai」之后,这条在**公共池在跑时
+                 也可见**:此时它是**升级**入口(登录后有自己的额度、不受并发限制),
+                 而不是"你必须登录才能用"的门。可见性、按钮文案、状态句全部由
+                 AiServerPage::ApplyAiLoginAffordance() 单一派生(取值与渲染的唯一实现
+                 在代码里,不在这份 XAML 里写死)。 -->
+            <StackPanel x:Name="AiLoginBar" Orientation="Horizontal" Spacing="8"
+                        Margin="0,4,0,0" Visibility="Collapsed">
+                <Button x:Name="AiLoginButton" Style="{StaticResource AccentButtonStyle}"
+                        Click="AiLoginButton_Click" />
+                <TextBlock x:Name="AiLoginNote" FontSize="12" Opacity="0.7"
+                           VerticalAlignment="Center" TextWrapping="Wrap" />
+            </StackPanel>
+        </StackPanel>
+
+        <Border Grid.Row="1"
+                BorderThickness="1" CornerRadius="8"
+                BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                Background="{ThemeResource CardBackgroundFillColorDefaultBrush}">
+            <Grid>
+                <ScrollViewer x:Name="ChatScroll" VerticalScrollBarVisibility="Auto"
+                              HorizontalScrollBarVisibility="Disabled">
+                    <StackPanel x:Name="ChatList" Padding="12" Spacing="10" />
+                </ScrollViewer>
+                <StackPanel x:Name="EmptyHint" Spacing="10" Opacity="0.6"
+                            VerticalAlignment="Center" HorizontalAlignment="Center">
+                    <PathIcon x:Name="AiEmptyIcon" Width="40" Height="40"
+                              Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
+                    <TextBlock MaxWidth="440" TextAlignment="Center" TextWrapping="Wrap"
+                               Text="和 AI 聊聊你想开什么服务器吧。例如:「我想开一个 1.21 的生存服,10 个朋友一起玩,要领地和经济插件」" />
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- AI 方案卡片(同意后自动安装):随主题配色,仅标题与确认按钮使用强调色 -->
+        <Border x:Name="PlanCard" Grid.Row="2" Margin="0,12,0,0" Padding="16"
+                CornerRadius="8" BorderThickness="1"
+                BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                Visibility="Collapsed">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <StackPanel Spacing="6">
+                    <TextBlock x:Name="PlanTitle" Text="AI 开服方案" FontSize="15" FontWeight="SemiBold"
+                               Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
+                    <TextBlock x:Name="PlanSummary" FontSize="13" Opacity="0.85"
+                               TextWrapping="Wrap" />
+                </StackPanel>
+                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8"
+                            VerticalAlignment="Center" Margin="16,0,0,0">
+                    <Button x:Name="PlanAcceptButton" Content="同意并安装"
+                            Style="{StaticResource AccentButtonStyle}"
+                            Click="PlanAccept_Click" />
+                    <Button x:Name="PlanRejectButton" Content="放弃"
+                            Click="PlanReject_Click" />
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <Grid Grid.Row="3" Margin="0,12,0,0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <TextBox x:Name="InputBox" Grid.Column="0"
+                     PlaceholderText="描述你的开服需求…(Enter 发送)"
+                     IsSpellCheckEnabled="False"
+                     KeyDown="InputBox_KeyDown" />
+            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8"
+                        Margin="12,0" VerticalAlignment="Center">
+                <ProgressRing x:Name="BusyRing" IsActive="False" Width="16" Height="16" />
+                <!-- 转圈右侧叠加两行提示:思考状态 + 正在调用/执行的操作(不进聊天区)。 -->
+                <StackPanel Spacing="1" VerticalAlignment="Center">
+                    <TextBlock x:Name="BusyText" Opacity="0.8" VerticalAlignment="Center" />
+                    <TextBlock x:Name="ToolStatusText" FontSize="11" Opacity="0.65"
+                               TextWrapping="Wrap" Visibility="Collapsed" />
+                </StackPanel>
+            </StackPanel>
+            <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8">
+                <Button x:Name="SendButton" Content="发送"
+                        Style="{StaticResource AccentButtonStyle}"
+                        Click="Send_Click" />
+                <Button x:Name="ClearButton" Content="清空" Click="Clear_Click" />
+            </StackPanel>
+        </Grid>
+    </Grid>
+</Page>

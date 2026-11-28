@@ -1,0 +1,9 @@
+namespace CCGSL
+{
+    [default_interface]
+    runtimeclass ServerWindow : Microsoft.UI.Xaml.Window
+    {
+        ServerWindow();
+        void SetServerName(String name);
+    }
+}

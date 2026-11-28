@@ -1,0 +1,241 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Page
+    x:Class="CCGSL.DownloadPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:muxc="using:Microsoft.UI.Xaml.Controls"
+    mc:Ignorable="d">
+
+    <Grid Padding="28">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!-- Top action row:标题独立一行;控件按文本长度定宽
+             (基础格 10px,ColumnSpan=宽/10:镜像源 190 / 核心分类 170 /
+             刷新 70 / 自定义下载 110 / 打开下载文件夹 130 / 打开下载记录 130,
+             合计 800,默认窗口一行排下);窄窗口按跨度自动折行,不裁切 -->
+        <StackPanel Grid.Row="0" Spacing="10" Margin="0,0,0,12">
+            <TextBlock Text="下载" FontSize="28" FontWeight="SemiBold" />
+            <ItemsControl>
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <muxc:VariableSizedWrapGrid Orientation="Horizontal"
+                                                    ItemWidth="10" ItemHeight="44" />
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center"
+                            HorizontalAlignment="Stretch"
+                            muxc:VariableSizedWrapGrid.ColumnSpan="18" Margin="0,0,8,0">
+                    <TextBlock Text="镜像源" VerticalAlignment="Center" Opacity="0.8" />
+                    <ComboBox x:Name="SourceBox" HorizontalAlignment="Stretch"
+                              VerticalAlignment="Center"
+                              SelectionChanged="SourceBox_SelectionChanged">
+                        <ComboBoxItem Content="创云镜像" Tag="CoreYun" />
+                        <ComboBoxItem Content="FastMirror" Tag="FastMirror" />
+                    </ComboBox>
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center"
+                            HorizontalAlignment="Stretch"
+                            muxc:VariableSizedWrapGrid.ColumnSpan="16" Margin="0,0,8,0">
+                    <TextBlock x:Name="CategoryLabel" Text="核心分类" VerticalAlignment="Center" Opacity="0.8" />
+                    <ComboBox x:Name="CategoryBox" HorizontalAlignment="Stretch"
+                              VerticalAlignment="Center"
+                              SelectionChanged="CategoryBox_SelectionChanged">
+                        <ComboBoxItem Content="全部" />
+                    </ComboBox>
+                </StackPanel>
+                <Button x:Name="RefreshSourceButton" Content="刷新"
+                        HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
+                        muxc:VariableSizedWrapGrid.ColumnSpan="7" Margin="0,0,8,0"
+                        Click="RefreshSourceButton_Click" />
+                <Button x:Name="CustomDownloadButton" Content="自定义下载"
+                        HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
+                        muxc:VariableSizedWrapGrid.ColumnSpan="11" Margin="0,0,8,0"
+                        Click="CustomDownloadButton_Click" />
+                <Button x:Name="OpenFolderButton" Content="打开下载文件夹"
+                        HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
+                        muxc:VariableSizedWrapGrid.ColumnSpan="12" Margin="0,0,8,0"
+                        Click="OpenFolderButton_Click" />
+                <Button x:Name="RecordsButton" Content="打开下载记录"
+                        HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
+                        muxc:VariableSizedWrapGrid.ColumnSpan="12" Margin="0,0,8,0"
+                        Click="RecordsButton_Click" />
+            </ItemsControl>
+            <TextBlock x:Name="SourceStatus" Opacity="0.7" VerticalAlignment="Center"
+                       TextWrapping="Wrap" />
+        </StackPanel>
+
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition x:Name="QueueColumn" Width="Auto" />
+            </Grid.ColumnDefinitions>
+
+            <Grid Grid.Column="0" Margin="0,0,8,0">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+
+                <Grid Grid.Row="0">
+                    <GridView x:Name="CoreCardGrid"
+                              SelectionMode="None"
+                              IsItemClickEnabled="True"
+                              ItemClick="CoreCard_ItemClick"
+                              ScrollViewer.HorizontalScrollMode="Disabled"
+                              ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                        <GridView.ItemContainerStyle>
+                            <Style TargetType="GridViewItem">
+                                <Setter Property="MinWidth" Value="0" />
+                                <Setter Property="MinHeight" Value="0" />
+                                <Setter Property="Padding" Value="0" />
+                                <!-- 卡片四周留白由 C++ 端卡片自身的 Margin 提供
+                                     (GridViewItem 的 Margin 会被 GridView 布局忽略) -->
+                                <Setter Property="Margin" Value="0,0,14,14" />
+                                <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                                <Setter Property="VerticalContentAlignment" Value="Stretch" />
+                                <!-- 移除内置选区视觉(黑/灰框):卡片自身绘制主题色悬停框 -->
+                                <Setter Property="Template">
+                                    <Setter.Value>
+                                        <ControlTemplate TargetType="GridViewItem">
+                                            <Grid Background="Transparent">
+                                                <ContentPresenter x:Name="ContentPresenter"
+                                                                  Content="{TemplateBinding Content}"
+                                                                  ContentTemplate="{TemplateBinding ContentTemplate}"
+                                                                  HorizontalAlignment="Stretch"
+                                                                  VerticalAlignment="Stretch"
+                                                                  Margin="{TemplateBinding Padding}" />
+                                            </Grid>
+                                        </ControlTemplate>
+                                    </Setter.Value>
+                                </Setter>
+                            </Style>
+                        </GridView.ItemContainerStyle>
+                    </GridView>
+                    <!-- 镜像列表底部透明过渡:卡片渐隐融入下方「已下载的核心」大卡片 -->
+                    <Border VerticalAlignment="Bottom" Height="44" IsHitTestVisible="False">
+                        <Border.Background>
+                            <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                <GradientStop Color="Transparent" Offset="0" />
+                                <GradientStop Color="{ThemeResource CardBackgroundFillColorDefault}" Offset="1" />
+                            </LinearGradientBrush>
+                        </Border.Background>
+                    </Border>
+                </Grid>
+
+                <!-- 已下载的核心:圆角大卡片,紧贴镜像源列表(底部渐变遮罩
+                     已提供透明过渡,二者之间不留背景空隙);
+                     点击标题栏箭头上下伸缩(带缓动动画),默认展开 -->
+                <Border Grid.Row="1" x:Name="DownloadedSectionCard" Margin="0,0,0,0"
+                        BorderThickness="1" CornerRadius="12" Padding="12"
+                        BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                        Background="{ThemeResource CardBackgroundFillColorDefaultBrush}">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+                        <Grid Grid.Row="0">
+                            <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                                <TextBlock Text="已下载的核心" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                <TextBlock x:Name="DownloadedCountText" Opacity="0.7" VerticalAlignment="Center" />
+                            </StackPanel>
+                            <Button x:Name="DownloadedToggleButton" Width="28" Height="28" Padding="0"
+                                    HorizontalAlignment="Right" VerticalAlignment="Center"
+                                    Background="Transparent" BorderThickness="0"
+                                    Click="DownloadedToggle_Click"
+                                    AutomationProperties.Name="折叠已下载的核心">
+                                <FontIcon x:Name="DownloadedToggleIcon" Glyph="&#xE70D;" FontSize="12" />
+                            </Button>
+                        </Grid>
+                        <!-- 伸缩容器:高度由展开/收起线性动画驱动(默认展开 150) -->
+                        <Grid x:Name="DownloadedCardHost" Grid.Row="1" Height="150" Margin="0,6,0,0">
+                            <GridView x:Name="DownloadedCardGrid"
+                                      SelectionMode="None"
+                                      IsItemClickEnabled="True"
+                                      ItemClick="DownloadedCard_ItemClick"
+                                      ScrollViewer.VerticalScrollBarVisibility="Auto"
+                                      ScrollViewer.HorizontalScrollMode="Disabled"
+                                      ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                                <GridView.ItemContainerStyle>
+                                    <Style TargetType="GridViewItem">
+                                        <Setter Property="MinWidth" Value="0" />
+                                        <Setter Property="MinHeight" Value="0" />
+                                        <Setter Property="Padding" Value="0" />
+                                        <Setter Property="Margin" Value="0,0,14,14" />
+                                        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                                        <Setter Property="VerticalContentAlignment" Value="Stretch" />
+                                        <Setter Property="Template">
+                                            <Setter.Value>
+                                                <ControlTemplate TargetType="GridViewItem">
+                                                    <Grid Background="Transparent">
+                                                        <ContentPresenter x:Name="ContentPresenter"
+                                                                          Content="{TemplateBinding Content}"
+                                                                          ContentTemplate="{TemplateBinding ContentTemplate}"
+                                                                          HorizontalAlignment="Stretch"
+                                                                          VerticalAlignment="Stretch"
+                                                                          Margin="{TemplateBinding Padding}" />
+                                                    </Grid>
+                                                </ControlTemplate>
+                                            </Setter.Value>
+                                        </Setter>
+                                    </Style>
+                                </GridView.ItemContainerStyle>
+                            </GridView>
+                        </Grid>
+                    </Grid>
+                </Border>
+            </Grid>
+
+            <Border Grid.Column="1" x:Name="QueuePanel" Width="250" BorderThickness="1" CornerRadius="8" Padding="0"
+                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                    Background="{ThemeResource CardBackgroundFillColorDefaultBrush}">
+                <Grid>
+                    <!-- 收起态:窄条 + 展开按钮(默认展开,仅在用户手动收起后可见) -->
+                    <Button x:Name="QueueExpandButton" Width="32" Height="32" Padding="0"
+                            HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,10,0,0"
+                            Background="Transparent" BorderThickness="0"
+                            Click="QueueExpand_Click" AutomationProperties.Name="展开下载列表"
+                            Visibility="Collapsed">
+                        <FontIcon Glyph="&#xE76B;" FontSize="12" />
+                    </Button>
+                    <!-- 展开态:下载列表默认常态显示 -->
+                    <Grid x:Name="QueueContent" Padding="12">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                        </Grid.RowDefinitions>
+                        <Grid Grid.Row="0" Margin="0,0,0,8">
+                            <TextBlock Text="下载列表" FontWeight="SemiBold" VerticalAlignment="Center" />
+                            <Button x:Name="QueueCollapseButton" Width="32" Height="32" Padding="0"
+                                    HorizontalAlignment="Right" Background="Transparent" BorderThickness="0"
+                                    Click="QueueCollapse_Click"
+                                    AutomationProperties.Name="收起下载列表">
+                                <FontIcon Glyph="&#xE76C;" FontSize="12" />
+                            </Button>
+                        </Grid>
+                        <!-- 两行按钮:窄队列面板下「清除已完成」不再被挤出裁掉 -->
+                        <StackPanel Grid.Row="1" Orientation="Vertical" Spacing="8" Margin="0,0,0,8">
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <Button x:Name="PauseButton" Content="暂停" Click="PauseButton_Click" />
+                                <Button x:Name="ResumeButton" Content="继续" Click="ResumeButton_Click" />
+                                <Button x:Name="CancelButton" Content="取消" Click="CancelButton_Click" />
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <Button x:Name="ClearButton" Content="清除已完成" Click="ClearButton_Click" />
+                            </StackPanel>
+                        </StackPanel>
+                        <ScrollViewer Grid.Row="2">
+                            <StackPanel x:Name="QueueList" Spacing="8" />
+                        </ScrollViewer>
+                    </Grid>
+                </Grid>
+            </Border>
+        </Grid>
+    </Grid>
+</Page>

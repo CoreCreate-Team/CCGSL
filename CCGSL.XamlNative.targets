@@ -1,0 +1,160 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  CCGSL.XamlNative.targets
+  Restores the native (C++/WinRT) XAML compilation pipeline for WinUI 3 projects
+  building with the Visual Studio 2026 (v145/v180) C++ build system, where the
+  legacy "Windows App SDK C++ Templates" VS component that used to provide
+  Microsoft.Windows.UI.Xaml.Cpp.Targets is not installed.
+
+  It defines the missing XamlPreCompile target and schedules the full pass
+  sequence (MarkupCompilePass1 -> XamlPreCompile -> MarkupCompilePass2) right
+  before the CppWinRT targets consume the generated XamlGFiles.
+-->
+<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+
+  <PropertyGroup>
+    <XamlGeneratedOutputPath Condition="'$(XamlGeneratedOutputPath)' == ''">$(IntermediateOutputPath)</XamlGeneratedOutputPath>
+  </PropertyGroup>
+
+  <!-- The XAML compiler emits the code-behind headers (*.xaml.g.h) into
+       $(XamlGeneratedOutputPath) (= $(IntDir)), mirroring each page's path
+       relative to the project directory (e.g. ui\Pages\HomePage.xaml.g.h).
+       Make those files visible to ClCompile. This file is imported after the
+       NuGet package targets, so the property is already defined here. -->
+  <ItemDefinitionGroup>
+    <ClCompile>
+      <AdditionalIncludeDirectories>%(AdditionalIncludeDirectories);$(XamlGeneratedOutputPath);$(XamlGeneratedOutputPath)ui;$(XamlGeneratedOutputPath)ui\Pages</AdditionalIncludeDirectories>
+    </ClCompile>
+  </ItemDefinitionGroup>
+
+  <PropertyGroup>
+    <!-- The XAML compiler resolves its references from @(ReferencePath), which is
+         populated by the ResolveReferences target of the C++ build system. -->
+    <XamlPreCompileDependsOn>
+      ResolveAssemblyReferences;
+      GetVCInstallPath;
+      GetXamlCppIncludeDirectories;
+      GetPriIndexName;
+      GetPrecompiledHeaderFile;
+      $(XamlPreCompileDependsOn)
+    </XamlPreCompileDependsOn>
+
+    <MarkupCompilePass1DependsOn>
+      $(MarkupCompilePass1DependsOn);
+      ResolveAssemblyReferences
+    </MarkupCompilePass1DependsOn>
+
+    <MarkupCompilePass2DependsOn>
+      $(MarkupCompilePass2DependsOn);
+      ResolveAssemblyReferences;
+      CCGSLComputeWinMDReferences
+    </MarkupCompilePass2DependsOn>
+
+    <PrepareNativeXamlDependsOn>
+      MarkupCompilePass1;
+      XamlPreCompile;
+      MarkupCompilePass2;
+      $(PrepareNativeXamlDependsOn)
+    </PrepareNativeXamlDependsOn>
+  </PropertyGroup>
+
+  <!--
+    Native counterpart of the managed MarkupCompilePass1: runs the XAML compiler
+    pass 1 for C++/WinRT to produce the code-behind files (*.g.h / *.g.cpp).
+  -->
+  <Target Name="XamlPreCompile"
+          Condition="'@(Page)' != '' Or '@(ApplicationDefinition)' != ''"
+          DependsOnTargets="$(XamlPreCompileDependsOn)">
+
+    <ItemGroup>
+      <ReferencePath Condition="'$(IsNativeLanguage)'=='true' and Exists($(FacadeWinmdPath))" Include="$(FacadeWinmdPath)" />
+    </ItemGroup>
+
+    <CompileXaml
+            LanguageSourceExtension="$(DefaultLanguageSourceExtension)"
+            Language="$(XamlLanguage)"
+            RootNamespace="$(RootNamespace)"
+            XamlPages="@(Page)"
+            XamlApplications="@(ApplicationDefinition)"
+            PriIndexName="$(PriIndexName)"
+            ProjectName="$(XamlProjectName)"
+            IsPass1="True"
+            CodeGenerationControlFlags="$(XamlCodeGenerationControlFlags)"
+            ProjectPath="$(MSBuildProjectFullPath)"
+            CIncludeDirectories="$(XamlCppIncludeDirectories)"
+            OutputPath="$(XamlGeneratedOutputPath)"
+            OutputType="$(OutputType)"
+            ReferenceAssemblyPaths="@(ReferenceAssemblyPaths)"
+            ReferenceAssemblies="@(ReferencePath)"
+            ForceSharedStateShutdown="False"
+            CompileMode="RealBuildPass1"
+            XAMLFingerprint="$(XAMLFingerprint)"
+            FingerprintIgnorePaths="$(XAMLFingerprintIgnorePaths)"
+            VCInstallDir="$(VCInstallDir)"
+            SavedStateFile="$(XamlSavedStateFilePath)"
+            SuppressWarnings="$(SuppressXamlWarnings)"
+            TargetPlatformMinVersion="$(TargetPlatformMinVersion)"
+            WindowsSdkPath="$(WindowsSdkPath)"
+            XamlResourceMapName="$(XamlResourceMapName)"
+            XamlComponentResourceLocation="$(XamlComponentResourceLocation)"
+            FeatureControlFlags="@(XamlFeatureControlFlags)"
+            VCInstallPath32="$(VCInstallPath32)"
+            VCInstallPath64="$(VCInstallPath64)"
+            GenXbfPath="$(GenXbfPath)"
+            PrecompiledHeaderFile="$(PrecompiledHeaderFile)">
+
+      <Output Condition=" '$(ManagedAssembly)'=='false' " ItemName="XamlGFiles" TaskParameter="GeneratedCodeFiles" />
+      <Output Condition=" '$(ManagedAssembly)'!='false' " ItemName="Compile"   TaskParameter="GeneratedCodeFiles" />
+      <Output ItemName="FileWrites" TaskParameter="GeneratedCodeFiles" />
+      <Output ItemName="FileWrites" TaskParameter="GeneratedXamlFiles" />
+      <Output ItemName="FileWrites" TaskParameter="GeneratedXbfFiles" />
+      <Output ItemName="_GeneratedCodeFiles" TaskParameter="GeneratedCodeFiles" />
+      <Output ItemName="_GeneratedXamlFiles" TaskParameter="GeneratedXamlFiles" />
+      <Output ItemName="_GeneratedXbfFiles" TaskParameter="GeneratedXbfFiles" />
+    </CompileXaml>
+
+    <ItemGroup>
+      <FileWrites Include="$(XamlSavedStateFilePath)" />
+    </ItemGroup>
+
+    <Message Text="(Out) XamlPreCompile GeneratedCodeFiles: '@(_GeneratedCodeFiles)'" />
+  </Target>
+
+  <!--
+    The v180 C++ build system no longer provides the legacy UWP WinMD reference
+    resolution pipeline (GetResolvedWinMD / WinMDReferenceToCompile) that the
+    XAML compiler's second pass depends on.  Rebuild that item list from the
+    resolved @(ReferencePath) winmds instead.
+  -->
+  <Target Name="CCGSLComputeWinMDReferences" DependsOnTargets="ResolveAssemblyReferences">
+    <ItemGroup>
+      <WinMDReferenceToCompile Remove="@(WinMDReferenceToCompile)" />
+      <WinMDReferenceToCompile Include="@(ReferencePath)" Condition="'%(ReferencePath.Extension)' == '.winmd' and '%(ReferencePath.WinMDFile)' == 'true'" />
+      <XamlReferencesToCompile Remove="@(XamlReferencesToCompile)" />
+      <XamlReferencesToCompile Include="@(WinMDReferenceToCompile)" />
+    </ItemGroup>
+    <Message Text="(Out) WinMDReferenceToCompile: '@(WinMDReferenceToCompile)'" />
+  </Target>
+
+  <!--
+    Schedules the whole XAML pass sequence immediately before the CppWinRT
+    targets compute the ClCompile inputs from @(XamlGFiles), which happens
+    inside the SelectClCompile step (after Midl produced the project winmd).
+    Also adds the generated XAML sources (*.g.cpp) to the compile inputs.
+  -->
+  <Target Name="PrepareNativeXaml"
+          DependsOnTargets="$(PrepareNativeXamlDependsOn)"
+          BeforeTargets="CppWinRTComputeXamlGeneratedCompileInputs"
+          Condition="'@(Page)' != '' Or '@(ApplicationDefinition)' != ''">
+    <ItemGroup>
+      <_XamlGFilesUnique Include="@(XamlGFiles->Distinct())" />
+      <!-- Note: no CompilerIteration metadata. The v180 build system only runs
+           the ClCompile step for items with an empty CompilerIteration; the
+           legacy XamlGenerated iteration step shipped with the old VS UWP
+           tooling and does not exist in v180. -->
+      <ClCompile Include="@(_XamlGFilesUnique)" Condition="'%(_XamlGFilesUnique.Extension)' == '.cpp'" />
+    </ItemGroup>
+    <Message Text="(Out) XamlGFiles compiled: '@(_XamlGFilesUnique)'" />
+  </Target>
+
+</Project>

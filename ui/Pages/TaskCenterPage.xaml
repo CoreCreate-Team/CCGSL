@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Page
+    x:Class="CCGSL.TaskCenterPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    mc:Ignorable="d">
+
+    <Grid Padding="24">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <StackPanel Grid.Row="0" Spacing="4" Margin="0,0,0,16">
+            <TextBlock Text="任务中心" FontSize="28" FontWeight="SemiBold" />
+            <TextBlock Text="后台任务、AI 开服任务与全部服务器的计划任务:查看已执行任务、待执行的下次任务,支持取消、重跑、删除与修改。"
+                       Opacity="0.7" TextWrapping="Wrap" />
+        </StackPanel>
+
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+            <StackPanel Spacing="16">
+                <StackPanel Spacing="8">
+                    <TextBlock Text="运行中 / 等待" FontWeight="SemiBold" />
+                    <StackPanel x:Name="ActivePanel" Spacing="8" />
+                </StackPanel>
+                <StackPanel Spacing="8">
+                    <TextBlock Text="AI 开服任务" FontWeight="SemiBold" />
+                    <StackPanel x:Name="AiPanel" Spacing="8" />
+                </StackPanel>
+                <StackPanel Spacing="8">
+                    <TextBlock Text="已执行任务" FontWeight="SemiBold" />
+                    <StackPanel x:Name="DonePanel" Spacing="8" />
+                </StackPanel>
+                <StackPanel Spacing="8">
+                    <TextBlock Text="计划任务 · 待执行(全部服务器)" FontWeight="SemiBold" />
+                    <StackPanel x:Name="PendingPanel" Spacing="8" />
+                </StackPanel>
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
+</Page>

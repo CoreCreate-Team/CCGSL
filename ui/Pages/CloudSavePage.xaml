@@ -1,0 +1,164 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Page
+    x:Class="CCGSL.CloudSavePage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    mc:Ignorable="d">
+
+    <Grid Padding="24">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <StackPanel Grid.Row="0" Spacing="4" Margin="0,0,0,16">
+            <TextBlock Text="云存档" FontSize="28" FontWeight="SemiBold" />
+            <TextBlock Text="备份服务器，随时恢复到本机或新设备。"
+                       Opacity="0.7" TextWrapping="Wrap" />
+        </StackPanel>
+
+        <!-- 恢复后未完成的运行环境可在这里重试;存档始终保留。 -->
+        <Border x:Name="HandoffPanel" Grid.Row="1" Visibility="Collapsed"
+                BorderThickness="1" CornerRadius="8" Padding="16" Margin="0,0,0,12"
+                BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                Background="{ThemeResource CardBackgroundFillColorDefaultBrush}">
+            <StackPanel Spacing="8">
+                <TextBlock x:Name="HandoffTitle" FontWeight="SemiBold" TextWrapping="Wrap" />
+                <TextBlock x:Name="HandoffBody" Opacity="0.85" FontSize="13"
+                           TextWrapping="Wrap" />
+                <TextBlock x:Name="HandoffPreStart" Opacity="0.85" FontSize="13"
+                           TextWrapping="Wrap" />
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                    <Button x:Name="HandoffActionButton" Click="HandoffActionButton_Click"
+                            Style="{StaticResource AccentButtonStyle}" />
+                    <Button x:Name="HandoffRescanButton" Content="重新检查"
+                            Click="HandoffRescanButton_Click" />
+                </StackPanel>
+            </StackPanel>
+        </Border>
+
+        <ScrollViewer x:Name="CloudContentScroll" Grid.Row="2"
+                      AutomationProperties.AutomationId="CloudLayoutScroll"
+                      VerticalScrollBarVisibility="Auto"
+                      HorizontalScrollBarVisibility="Disabled"
+                      HorizontalContentAlignment="Stretch">
+            <StackPanel Spacing="16" HorizontalAlignment="Stretch">
+
+                <!-- 账号:登录 / 额度 / 登出 -->
+                <StackPanel Spacing="8">
+                    <TextBlock Text="账号" FontWeight="SemiBold" />
+                    <Border BorderThickness="1" CornerRadius="8" Padding="16"
+                            BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                            Background="{ThemeResource CardBackgroundFillColorDefaultBrush}">
+                        <StackPanel x:Name="LoginPanel" Spacing="10" />
+                    </Border>
+                </StackPanel>
+
+                <!-- 云端备份列表:恢复 / 改名 / 删除 -->
+                <StackPanel Spacing="8">
+                    <TextBlock Text="云端备份" FontWeight="SemiBold" />
+                    <Border BorderThickness="1" CornerRadius="8" Padding="16"
+                            BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                            Background="{ThemeResource CardBackgroundFillColorDefaultBrush}">
+                        <StackPanel Spacing="10">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock x:Name="BackupsHint" Grid.Column="0" Opacity="0.7"
+                                           TextWrapping="Wrap" VerticalAlignment="Center" />
+                                <Button x:Name="RefreshBackupsButton" Grid.Column="1" Content="刷新列表"
+                                        Click="RefreshBackupsButton_Click" />
+                            </Grid>
+                            <StackPanel x:Name="BackupsPanel" Spacing="8" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+
+                <!-- 立即备份:选服务器 + 备份选项 + 进度 + 取消 -->
+                <StackPanel Spacing="8">
+                    <TextBlock Text="立即备份" FontWeight="SemiBold" />
+                    <Border BorderThickness="1" CornerRadius="8" Padding="16"
+                            BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                            Background="{ThemeResource CardBackgroundFillColorDefaultBrush}">
+                        <StackPanel Spacing="10">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock x:Name="ServersLabel" Grid.Column="0" Opacity="0.7"
+                                           TextWrapping="Wrap" VerticalAlignment="Center" />
+                                <Button x:Name="RefreshServersButton" Grid.Column="1"
+                                        Content="重新扫描" Click="RefreshServersButton_Click" />
+                            </Grid>
+                            <!-- 卡片按本页可用宽度等分；窄窗口切换单列。 -->
+                            <ItemsControl x:Name="ServerCardList">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <ItemsWrapGrid Orientation="Horizontal"
+                                                       ItemWidth="316" ItemHeight="210" />
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                            </ItemsControl>
+                            <TextBlock x:Name="ServersEmptyText" Opacity="0.7"
+                                       TextWrapping="Wrap" Visibility="Collapsed" />
+                            <Expander Header="默认目录与自动备份" IsExpanded="False"
+                                      HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
+                              <StackPanel Spacing="6">
+                            <TextBlock x:Name="OptionsLabel" Opacity="0.7" TextWrapping="Wrap"
+                                       Margin="0,6,0,0" />
+                            <StackPanel x:Name="OptionsPanel" Spacing="6" />
+                            <TextBlock x:Name="FilterSummaryText" Opacity="0.6" FontSize="12"
+                                       TextWrapping="Wrap" />
+                            <Button x:Name="ApplyPresetButton" Content="保存为默认目录"
+                                    Click="ApplyPresetButton_Click" />
+                              </StackPanel>
+                            </Expander>
+                            <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,6,0,0">
+                                <Button x:Name="RunBackupButton" Content="立即上传"
+                                        Style="{StaticResource AccentButtonStyle}"
+                                        Click="RunBackupButton_Click" />
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+
+                <TextBlock x:Name="StatusText" Opacity="0.7" TextWrapping="Wrap" />
+            </StackPanel>
+        </ScrollViewer>
+
+        <!-- 独立底行固定进度卡：滚动内容时仍可查看进度和取消，且不会遮住最后一项。 -->
+        <StackPanel x:Name="ProgressPanel" Grid.Row="3" Visibility="Collapsed"
+                    Margin="0,12,0,0" HorizontalAlignment="Stretch">
+            <Border CornerRadius="12" BorderThickness="1" Padding="16,12"
+                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                    Background="{ThemeResource CardBackgroundFillColorDefaultBrush}">
+                <Grid ColumnSpacing="12">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Spacing="8" VerticalAlignment="Center">
+                        <TextBlock x:Name="BackupProgressText" Opacity="0.85"
+                                   AutomationProperties.AutomationId="CloudLayoutProgressText"
+                                   TextWrapping="Wrap" MaxLines="2"
+                                   TextTrimming="CharacterEllipsis" />
+                        <ProgressBar x:Name="BackupProgressBar" Minimum="0" Maximum="100"
+                                     AutomationProperties.AutomationId="CloudLayoutProgress"
+                                     Value="0" Height="6" />
+                    </StackPanel>
+                    <Button x:Name="CancelBackupButton" Grid.Column="1" Content="取消"
+                            AutomationProperties.AutomationId="CloudLayoutCancel"
+                            VerticalAlignment="Center" Visibility="Collapsed"
+                            Click="CancelBackupButton_Click" />
+                </Grid>
+            </Border>
+        </StackPanel>
+    </Grid>
+</Page>

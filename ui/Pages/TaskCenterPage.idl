@@ -1,0 +1,8 @@
+namespace CCGSL
+{
+    [default_interface]
+    runtimeclass TaskCenterPage : Microsoft.UI.Xaml.Controls.Page
+    {
+        TaskCenterPage();
+    }
+}

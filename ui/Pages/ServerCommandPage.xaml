@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Page
+    x:Class="CCGSL.ServerCommandPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    mc:Ignorable="d">
+
+    <Grid Padding="12">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*" />
+            <!-- 170:125 装不下 CheckBox 的「CCGSL 着色翻译」(实测被截断),见下方注释 -->
+            <ColumnDefinition Width="170" />
+        </Grid.ColumnDefinitions>
+
+        <!-- 左列：终端输出 + 输入行 -->
+        <Grid Grid.Column="0" Margin="0,0,12,0">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <ScrollViewer x:Name="ConsoleScroller"
+                          Grid.Row="0"
+                          HorizontalScrollBarVisibility="Auto"
+                          VerticalScrollBarVisibility="Auto">
+                <RichTextBlock x:Name="ConsoleOutput"
+                               IsTextSelectionEnabled="True"
+                               TextWrapping="NoWrap"
+                               FontFamily="Consolas"
+                               FontSize="13" />
+            </ScrollViewer>
+
+            <Grid Grid.Row="1" Margin="0,8,0,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <TextBox x:Name="CommandInput"
+                         Grid.Column="0"
+                         PlaceholderText="输入指令，回车发送 (↑↓ 浏览历史)"
+                         KeyDown="CommandInput_KeyDown" />
+                <!-- 指令传输方式:自动 / RCON(游戏专属端口) / 传统(终端输入) -->
+                <ComboBox x:Name="SendModeBox" Grid.Column="1" Margin="8,0,0,0" MinWidth="76"
+                          SelectedIndex="0">
+                    <ComboBoxItem Content="自动" />
+                    <ComboBoxItem Content="RCON" />
+                    <ComboBoxItem Content="传统" />
+                </ComboBox>
+                <Button x:Name="SendButton"
+                        Grid.Column="2"
+                        Content="发送"
+                        Margin="8,0,0,0"
+                        MinWidth="72"
+                        Click="SendButton_Click" />
+            </Grid>
+        </Grid>
+
+        <!-- 右列：快捷菜单卡 (Steam 服务器隐藏:RCON/终端指令,快捷菜单
+             为 Minecraft 专用命令)
+             布局口径(F-231,生产反馈「快捷功能按钮好多都是损坏的(遮住了)」):
+               ① 卡里 11 个控件竖排需要约 380 DIP;窗口一矮(压到 560px 时实测
+                  「保存存档」被压成 10px 高、「关闭服务器/强制关闭/错误分析」
+                  直接 IsOffscreen=true 消失)⇒ 必须包一层 ScrollViewer,
+                  让内容滚动而不是被 LayoutClip 裁掉;
+               ② 列宽 125 装不下 CheckBox 文案(「CCGSL 着色翻译」实测被截成
+                  「CCGSL 着色翻」+ 折下来的「译」)⇒ 列宽放宽到 170。
+             不加新的视觉层/阴影/变换,只改容器与列宽。 -->
+        <Border x:Name="QuickMenuCard"
+                Grid.Column="1"
+                CornerRadius="8"
+                Padding="8"
+                BorderThickness="1"
+                Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}">
+            <ScrollViewer x:Name="QuickMenuScroller"
+                          VerticalScrollBarVisibility="Auto"
+                          HorizontalScrollBarVisibility="Disabled">
+                <StackPanel Spacing="4">
+                    <TextBlock Text="快捷菜单:" FontWeight="SemiBold" Margin="0,0,0,4" />
+                    <!-- 终端显示风格:CCGSL 着色翻译(默认) / 原始文本(ANSI 已剥离,保留服务端原文) -->
+                    <CheckBox x:Name="ColorModeToggle"
+                              Content="CCGSL 着色翻译"
+                              IsChecked="True"
+                              Height="30"
+                              Checked="ColorModeToggle_Changed"
+                              Unchecked="ColorModeToggle_Changed" />
+                    <ComboBox x:Name="DifficultyBox"
+                              Height="30"
+                              PlaceholderText="游戏难度"
+                              SelectionChanged="DifficultyBox_SelectionChanged">
+                        <ComboBoxItem Content="和平" />
+                        <ComboBoxItem Content="简单" />
+                        <ComboBoxItem Content="普通" />
+                        <ComboBoxItem Content="困难" />
+                    </ComboBox>
+                    <Button x:Name="GamemodeButton" Content="游戏模式" Height="30" Click="GamemodeButton_Click" />
+                    <Button x:Name="WhitelistButton" Content="白名单" Height="30" Click="WhitelistButton_Click" />
+                    <Button x:Name="OpButton" Content="管理员" Height="30" Click="OpButton_Click" />
+                    <Button x:Name="KickButton" Content="踢人" Height="30" Click="KickButton_Click" />
+                    <Button x:Name="BanButton" Content="封禁" Height="30" Click="BanButton_Click" />
+                    <Button x:Name="SaveButton" Content="保存存档" Height="30" Click="SaveButton_Click" />
+                    <Button x:Name="StopButton" Content="关闭服务器" Height="30" Click="StopButton_Click" />
+                    <Button x:Name="KillButton" Content="强制关闭" Height="30" Click="KillButton_Click" />
+                    <Button x:Name="ErrorAnalyzeButton" Content="错误分析" Height="30" Click="ErrorAnalyzeButton_Click" />
+                </StackPanel>
+            </ScrollViewer>
+        </Border>
+    </Grid>
+</Page>

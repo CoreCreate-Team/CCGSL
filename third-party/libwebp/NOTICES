@@ -1,0 +1,10 @@
+libwebp 1.6.0
+Copyright Google Inc. and the libwebp contributors.
+
+The unmodified source files in this directory are governed by the BSD-style
+license in COPYING. PATENTS contains the additional intellectual property
+rights grant. AUTHORS lists the contributing project authors. Each upstream
+source file retains its original copyright and license notice.
+
+CCGSL's selection and build profile are documented in README.CCGSL.md.
+src/webp/config.h is the local build configuration, not an upstream file.

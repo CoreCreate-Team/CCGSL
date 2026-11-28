@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Page
+    x:Class="CCGSL.HomePage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    mc:Ignorable="d">
+
+    <Grid x:Name="RootGrid" Padding="24">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <StackPanel Grid.Row="0" Spacing="4" Margin="0,0,0,16">
+            <TextBlock Text="主页" FontSize="28" FontWeight="SemiBold" />
+            <StackPanel Orientation="Horizontal" Spacing="8">
+                <TextBlock x:Name="NoticeText"
+                           Text="[公告] 欢迎使用 CoreCreateGameServerLauncher"
+                           Opacity="0.7" VerticalAlignment="Center" TextWrapping="Wrap" />
+            </StackPanel>
+        </StackPanel>
+
+        <!-- 两个大卡片按钮:左侧新建服务器,右侧管理服务器。
+             卡片铺满可用内容宽度、垂直居中;窗口太矮时区域内滚动
+             (ScrollViewer 按自然高度测量,卡片不会被压缩);
+             宽窗口并排两列,窄窗口上下堆叠(UpdateCardLayout) -->
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto"
+                      HorizontalScrollBarVisibility="Disabled" HorizontalScrollMode="Disabled"
+                      HorizontalContentAlignment="Stretch">
+            <Grid HorizontalAlignment="Stretch"
+                  VerticalAlignment="Center">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+
+                <Button x:Name="CreateCardBtn" Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="1"
+                        Margin="0,0,12,0" HorizontalAlignment="Stretch"
+                        Click="CreateCard_Click" AutomationProperties.Name="新建服务器"
+                        Background="Transparent" BorderThickness="0" Padding="0"
+                        CornerRadius="12" HorizontalContentAlignment="Stretch"
+                        VerticalContentAlignment="Stretch">
+                    <Border CornerRadius="12" BorderThickness="1" Padding="28"
+                            BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                            Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                            MinHeight="260">
+                        <StackPanel Spacing="10" VerticalAlignment="Center">
+                            <!-- 加号图标(Segoe Fluent Add) -->
+                            <FontIcon x:Name="CreateCardIcon" Glyph="&#xE710;" FontSize="40"
+                                      Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
+                            <TextBlock Text="新建服务器" FontSize="24" FontWeight="SemiBold" />
+                            <TextBlock Text="创建我的世界或 Steam 游戏服务器,快速开始你的开服之旅"
+                                       FontSize="14" Opacity="0.7" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </Border>
+                </Button>
+
+                <Button x:Name="ManagerCardBtn" Grid.Row="0" Grid.Column="1" Grid.ColumnSpan="1"
+                        Margin="12,0,0,0" HorizontalAlignment="Stretch"
+                        Click="ManagerCard_Click" AutomationProperties.Name="管理服务器"
+                        Background="Transparent" BorderThickness="0" Padding="0"
+                        CornerRadius="12" HorizontalContentAlignment="Stretch"
+                        VerticalContentAlignment="Stretch">
+                    <Border CornerRadius="12" BorderThickness="1" Padding="28"
+                            BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                            Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                            MinHeight="260">
+                        <StackPanel Spacing="10" VerticalAlignment="Center">
+                            <FontIcon Glyph="&#xE71D;" FontSize="40"
+                                      Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
+                            <TextBlock Text="管理服务器" FontSize="24" FontWeight="SemiBold" />
+                            <TextBlock Text="管理、启动与配置已创建的服务器,查看运行状态"
+                                       FontSize="14" Opacity="0.7" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </Border>
+                </Button>
+            </Grid>
+        </ScrollViewer>
+
+        <!-- 底部 AI 开服对话框:固定贴在页面底部,输入需求后跳转 AI 开服页自动发送 -->
+        <Border Grid.Row="2" Margin="0,16,0,0"
+                HorizontalAlignment="Stretch" VerticalAlignment="Bottom"
+                CornerRadius="8" BorderThickness="1"
+                BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                Background="{ThemeResource CardBackgroundFillColorDefaultBrush}">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="8"
+                            VerticalAlignment="Center" Margin="12,0,4,0">
+                    <PathIcon x:Name="HomeAiIcon" Width="18" Height="18"
+                              Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
+                    <TextBlock Text="AI 开服" FontWeight="SemiBold"
+                               VerticalAlignment="Center" />
+                </StackPanel>
+                <TextBox x:Name="AiInputBox" Grid.Column="1" Margin="4,8" MinWidth="0"
+                         PlaceholderText="描述你的开服需求,AI 帮你定制核心与插件…(Enter 发送)"
+                         IsSpellCheckEnabled="False"
+                         KeyDown="AiInputBox_KeyDown" />
+                <Button Grid.Column="2" Margin="0,8,8,8" Content="发送"
+                        Style="{StaticResource AccentButtonStyle}"
+                        Click="AiSend_Click" />
+            </Grid>
+        </Border>
+    </Grid>
+</Page>

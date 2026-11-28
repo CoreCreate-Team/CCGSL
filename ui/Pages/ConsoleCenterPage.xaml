@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Page
+    x:Class="CCGSL.ConsoleCenterPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    mc:Ignorable="d">
+
+    <Grid Padding="24">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <StackPanel Grid.Row="0" Spacing="4" Margin="0,0,0,16">
+            <TextBlock Text="监控" FontSize="28" FontWeight="SemiBold" />
+            <TextBlock Text="全部服务器的总占用(最近 10 分钟):不同服务器用不同颜色折线表示,可在下方勾选是否纳入统计。"
+                       Opacity="0.7" TextWrapping="Wrap" />
+        </StackPanel>
+
+        <Grid Grid.Row="1">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+
+            <!-- 总占用折线图:CPU / 内存 / 网络(悬停显示数值与时间) -->
+            <Border Grid.Row="0" BorderThickness="1" CornerRadius="8" Padding="16"
+                    Margin="0,0,0,12"
+                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                    Background="{ThemeResource CardBackgroundFillColorDefaultBrush}">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+                    <Grid Grid.Row="0" Margin="0,0,0,10">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" MinWidth="150" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0" VerticalAlignment="Center" Spacing="2">
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <FontIcon Glyph="&#xE950;" FontSize="16" VerticalAlignment="Center" />
+                                <TextBlock Text="CPU 总占用" VerticalAlignment="Center"
+                                           Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                            </StackPanel>
+                            <TextBlock x:Name="CpuTotalText" Text="-" FontSize="20" FontWeight="SemiBold" />
+                        </StackPanel>
+                        <Canvas x:Name="CpuTotalChart" Grid.Column="1" Height="72" HorizontalAlignment="Stretch" />
+                    </Grid>
+                    <Grid Grid.Row="1" Margin="0,0,0,10">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" MinWidth="150" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0" VerticalAlignment="Center" Spacing="2">
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <FontIcon Glyph="&#xEDA2;" FontSize="16" VerticalAlignment="Center" />
+                                <TextBlock Text="内存 总占用" VerticalAlignment="Center"
+                                           Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                            </StackPanel>
+                            <TextBlock x:Name="MemTotalText" Text="-" FontSize="20" FontWeight="SemiBold" />
+                        </StackPanel>
+                        <Canvas x:Name="MemTotalChart" Grid.Column="1" Height="72" HorizontalAlignment="Stretch" />
+                    </Grid>
+                    <Grid Grid.Row="2">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" MinWidth="150" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0" VerticalAlignment="Center" Spacing="2">
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <FontIcon Glyph="&#xE968;" FontSize="16" VerticalAlignment="Center" />
+                                <TextBlock Text="网络(系统)" VerticalAlignment="Center"
+                                           Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                            </StackPanel>
+                            <TextBlock x:Name="NetTotalText" Text="-" FontSize="20" FontWeight="SemiBold" />
+                        </StackPanel>
+                        <Canvas x:Name="NetTotalChart" Grid.Column="1" Height="72" HorizontalAlignment="Stretch" />
+                    </Grid>
+                </Grid>
+            </Border>
+
+            <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                <StackPanel Spacing="12">
+                    <StackPanel Spacing="6">
+                        <TextBlock Text="服务器(勾选 = 纳入总占用统计;颜色与上图折线一致)" Opacity="0.7" />
+                        <StackPanel x:Name="LegendPanel" Spacing="4" />
+                    </StackPanel>
+                    <TextBlock x:Name="EmptyTip" Text="当前没有运行中的服务器" Opacity="0.6"
+                               HorizontalAlignment="Center" Margin="0,24,0,0" />
+                    <ItemsControl x:Name="RunningList" />
+                </StackPanel>
+            </ScrollViewer>
+        </Grid>
+    </Grid>
+</Page>

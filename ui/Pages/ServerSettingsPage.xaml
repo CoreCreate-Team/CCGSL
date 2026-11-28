@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Page
+    x:Class="CCGSL.ServerSettingsPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:muxc="using:Microsoft.UI.Xaml.Controls"
+    mc:Ignorable="d">
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Padding="24" Spacing="12" MaxWidth="760" HorizontalAlignment="Left">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+                <TextBlock Text="服务器设置" FontSize="28" FontWeight="SemiBold" VerticalAlignment="Center" />
+                <Button x:Name="RefreshButton" Content="刷新" Click="RefreshButton_Click" />
+            </StackPanel>
+
+            <StackPanel Spacing="6">
+                <TextBlock Text="服务器名称" FontWeight="SemiBold" />
+                <TextBox x:Name="NameBox" />
+            </StackPanel>
+
+            <!-- Java / 内存 / JVM / 更换核心:仅 Java 类服务器显示,
+                 Steam 服务器整体隐藏(这些选项与 Steam 游戏无关) -->
+            <StackPanel x:Name="JavaSettingsGroup" Spacing="12">
+                <StackPanel Spacing="6">
+                    <TextBlock Text="Java" FontWeight="SemiBold" />
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <ComboBox x:Name="JavaBox" Grid.Column="0" HorizontalAlignment="Stretch" />
+                        <Button x:Name="JavaRefreshButton" Grid.Column="1" Content="重新检测" Margin="8,0,0,0"
+                                Click="JavaRefreshButton_Click" />
+                    </Grid>
+                </StackPanel>
+
+                <StackPanel Spacing="6">
+                    <TextBlock Text="内存" FontWeight="SemiBold" />
+                    <StackPanel Orientation="Horizontal" Spacing="12">
+                        <StackPanel Spacing="4">
+                            <TextBlock Text="最小内存" FontSize="12" Opacity="0.7" />
+                            <muxc:NumberBox x:Name="MinMemoryBox" Minimum="64" SpinButtonPlacementMode="Compact" SmallChange="64" />
+                        </StackPanel>
+                        <StackPanel Spacing="4">
+                            <TextBlock Text="最大内存" FontSize="12" Opacity="0.7" />
+                            <muxc:NumberBox x:Name="MaxMemoryBox" Minimum="64" SpinButtonPlacementMode="Compact" SmallChange="64" />
+                        </StackPanel>
+                        <StackPanel Spacing="4">
+                            <TextBlock Text="单位" FontSize="12" Opacity="0.7" />
+                            <ComboBox x:Name="MemoryUnitBox" MinWidth="80"
+                                      SelectionChanged="MemoryUnitBox_SelectionChanged">
+                                <ComboBoxItem Content="M" />
+                                <ComboBoxItem Content="G" />
+                            </ComboBox>
+                        </StackPanel>
+                    </StackPanel>
+                </StackPanel>
+
+                <StackPanel Spacing="6">
+                    <TextBlock Text="JVM 参数" FontWeight="SemiBold" />
+                    <TextBox x:Name="JvmArgsBox" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="72"
+                             PlaceholderText="每行一个参数" />
+                </StackPanel>
+
+                <StackPanel Spacing="6">
+                    <TextBlock Text="更换核心" FontWeight="SemiBold" />
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBox x:Name="CorePathBox" Grid.Column="0" IsReadOnly="True" PlaceholderText="选择新的核心文件" />
+                        <Button x:Name="PickCoreButton" Grid.Column="1" Content="浏览…" Margin="8,0,0,0" Click="PickCoreButton_Click" />
+                    </Grid>
+                    <CheckBox x:Name="DeleteOldCoreBox" Content="删除旧核心" />
+                </StackPanel>
+            </StackPanel>
+
+            <StackPanel Orientation="Horizontal" Spacing="24">
+                <StackPanel Spacing="6">
+                    <TextBlock Text="输出编码" FontWeight="SemiBold" />
+                    <ComboBox x:Name="OutputEncodingBox" MinWidth="140">
+                        <ComboBoxItem Content="utf-8" />
+                        <ComboBoxItem Content="GB18030" />
+                        <ComboBoxItem Content="ansi" />
+                        <ComboBoxItem Content="utf-16le" />
+                        <ComboBoxItem Content="utf-16be" />
+                    </ComboBox>
+                </StackPanel>
+                <StackPanel Spacing="6">
+                    <TextBlock Text="输入编码" FontWeight="SemiBold" />
+                    <ComboBox x:Name="InputEncodingBox" MinWidth="140">
+                        <ComboBoxItem Content="follow" />
+                        <ComboBoxItem Content="utf-8" />
+                        <ComboBoxItem Content="GB18030" />
+                        <ComboBoxItem Content="ansi" />
+                        <ComboBoxItem Content="utf-16le" />
+                        <ComboBoxItem Content="utf-16be" />
+                    </ComboBox>
+                </StackPanel>
+            </StackPanel>
+
+            <!-- 关闭命令:每服务器可配(存 serverconfig\<服务器名>\,不写入服务器目录)。
+                 Java/基岩/Steam 等一切服务器类型都显示,留空即用默认 stop。 -->
+            <StackPanel Spacing="6">
+                <TextBlock Text="关闭命令" FontWeight="SemiBold" />
+                <TextBox x:Name="StopCommandBox" PlaceholderText="留空则使用默认 stop" MaxWidth="420"
+                         HorizontalAlignment="Left" />
+                <TextBlock Text="点击「关闭服务器」时向控制台发送的命令，默认 stop。使用 Ctrl-C 关闭或外部脚本启动的服务器不受此项影响。"
+                           FontSize="12" Opacity="0.7" TextWrapping="Wrap" />
+            </StackPanel>
+
+            <!-- Egg 配置 (Steam 服务器) -->
+            <StackPanel x:Name="EggConfigCard" Spacing="6" Visibility="Collapsed">
+                <TextBlock Text="Egg 配置 (启动变量)" FontWeight="SemiBold" />
+                <TextBlock x:Name="EggNameText" Opacity="0.7" TextWrapping="Wrap" />
+                <StackPanel x:Name="EggVarsPanel" Spacing="8" />
+            </StackPanel>
+
+            <Button x:Name="SaveButton" Content="保存设置" Style="{StaticResource AccentButtonStyle}"
+                    HorizontalAlignment="Left" MinWidth="140" Click="SaveButton_Click" />
+            <TextBlock x:Name="StatusText" Opacity="0.7" TextWrapping="Wrap" />
+        </StackPanel>
+    </ScrollViewer>
+</Page>

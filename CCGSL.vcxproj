@@ -1,0 +1,997 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="15.0" DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <PropertyGroup Label="Globals">
+    <CppWinRTOptimized>false</CppWinRTOptimized>
+    <CppWinRTRootNamespaceAutoMerge>true</CppWinRTRootNamespaceAutoMerge>
+    <MinimalCoreWin>true</MinimalCoreWin>
+    <ProjectGuid>{7a3e1c2d-9b4f-4c8a-b6d5-1f2a3b4c5d6e}</ProjectGuid>
+    <ProjectName>CCGSL</ProjectName>
+    <RootNamespace>CCGSL</RootNamespace>
+    <TargetName>CCGSL</TargetName>
+    <DefaultLanguage>zh-CN</DefaultLanguage>
+    <MinimumVisualStudioVersion>14.0</MinimumVisualStudioVersion>
+    <AppContainerApplication>false</AppContainerApplication>
+    <WindowsTargetPlatformVersion Condition=" '$(WindowsTargetPlatformVersion)' == '' ">10.0.26100.0</WindowsTargetPlatformVersion>
+    <WindowsTargetPlatformMinVersion>10.0.17763.0</WindowsTargetPlatformMinVersion>
+    <UseWinUI>true</UseWinUI>
+    <WinUISDKReferences>false</WinUISDKReferences>
+  </PropertyGroup>
+  <ItemGroup>
+    <AppxManifest Include="Package.appxmanifest" />
+  </ItemGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Debug|x64">
+      <Configuration>Debug</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|x64">
+      <Configuration>Release</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+  </ItemGroup>
+  <PropertyGroup Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <PlatformToolset>v145</PlatformToolset>
+    <CharacterSet>Unicode</CharacterSet>
+    <UseWinUI>true</UseWinUI>
+    <DesktopCompatible>true</DesktopCompatible>
+    <WindowsPackageType Condition="'$(BuildMsix)'!='true'">None</WindowsPackageType>
+    <WindowsPackageType Condition="'$(BuildMsix)'=='true'">MSIX</WindowsPackageType>
+    <WindowsAppSDKSelfContained>true</WindowsAppSDKSelfContained>
+    <AppxGeneratePriEnabled>true</AppxGeneratePriEnabled>
+    <AppxPackage Condition="'$(BuildMsix)'!='true'">false</AppxPackage>
+    <AppxPackage Condition="'$(BuildMsix)'=='true'">true</AppxPackage>
+    <EnableMsixTooling Condition="'$(BuildMsix)'=='true'">true</EnableMsixTooling>
+    <GenerateAppxPackageOnBuild Condition="'$(BuildMsix)'=='true'">true</GenerateAppxPackageOnBuild>
+    <AppxPackageSigningEnabled Condition="'$(BuildMsix)'=='true'">true</AppxPackageSigningEnabled>
+    <GenerateAppInstallerFile Condition="'$(BuildMsix)'=='true'">false</GenerateAppInstallerFile>
+    <WinUISDKReferences>false</WinUISDKReferences>
+    <ManagedAssembly>false</ManagedAssembly>
+    <EnableTypeInfoReflection>false</EnableTypeInfoReflection>
+    <DefaultLanguageSourceExtension>.cpp</DefaultLanguageSourceExtension>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)'=='Release'" Label="Configuration">
+    <UseDebugLibraries>false</UseDebugLibraries>
+    <WholeProgramOptimization>true</WholeProgramOptimization>
+    <LinkIncremental>false</LinkIncremental>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)'=='Debug'" Label="Configuration">
+    <UseDebugLibraries>true</UseDebugLibraries>
+    <LinkIncremental>true</LinkIncremental>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <ImportGroup Label="ExtensionSettings" />
+  <ImportGroup Label="PropertySheets">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <PropertyGroup Label="UserMacros" />
+  <ItemDefinitionGroup>
+    <ClCompile>
+      <PrecompiledHeader>Use</PrecompiledHeader>
+      <PrecompiledHeaderFile>pch.h</PrecompiledHeaderFile>
+      <PrecompiledHeaderOutputFile>$(IntDir)pch.pch</PrecompiledHeaderOutputFile>
+      <WarningLevel>Level3</WarningLevel>
+      <SDLCheck>true</SDLCheck>
+      <AdditionalOptions>/bigobj /Zc:__cplusplus /utf-8 %(AdditionalOptions)</AdditionalOptions>
+      <PreprocessorDefinitions>WIN32_LEAN_AND_MEAN;NOMINMAX;WIN32;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ConformanceMode>true</ConformanceMode>
+      <LanguageStandard>stdcpp20</LanguageStandard>
+      <AdditionalIncludeDirectories>$(GeneratedFilesDir);$(ProjectDir);$(ProjectDir)ui;$(ProjectDir)ui\Pages;$(ProjectDir)third-party;$(ProjectDir)third-party\nlohmann;$(ProjectDir)third-party\zlib;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+    </ClCompile>
+    <Link>
+      <SubSystem>Windows</SubSystem>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+      <GenerateMapFile>true</GenerateMapFile>
+      <MapExports>true</MapExports>
+      <AdditionalDependencies>Ws2_32.lib;psapi.lib;Iphlpapi.lib;Crypt32.lib;Shell32.lib;Comdlg32.lib;Ole32.lib;Gdi32.lib;Windowscodecs.lib;uuid.lib;%(AdditionalDependencies)</AdditionalDependencies>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)'=='Debug'">
+    <ClCompile>
+      <PreprocessorDefinitions>_DEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ClCompile>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)'=='Release'">
+    <ClCompile>
+      <PreprocessorDefinitions>NDEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ClCompile>
+  </ItemDefinitionGroup>
+  <ItemGroup Label="LibWebPDecoder">
+    <!-- libwebp 1.6.0 scalar decoder: compile source with the application CRT. -->
+    <ClCompile Include="third-party\libwebp\src\dec\alpha_dec.c">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <CompileAs>CompileAsC</CompileAs>
+      <PreprocessorDefinitions>HAVE_CONFIG_H;WEBP_DISABLE_SIMD;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AdditionalIncludeDirectories>$(ProjectDir)third-party\libwebp;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <RuntimeLibrary Condition="'$(Configuration)'=='Release'">MultiThreadedDLL</RuntimeLibrary>
+      <RuntimeLibrary Condition="'$(Configuration)'=='Debug'">MultiThreadedDebugDLL</RuntimeLibrary>
+    </ClCompile>
+    <ClCompile Include="third-party\libwebp\src\dec\buffer_dec.c">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <CompileAs>CompileAsC</CompileAs>
+      <PreprocessorDefinitions>HAVE_CONFIG_H;WEBP_DISABLE_SIMD;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AdditionalIncludeDirectories>$(ProjectDir)third-party\libwebp;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <RuntimeLibrary Condition="'$(Configuration)'=='Release'">MultiThreadedDLL</RuntimeLibrary>
+      <RuntimeLibrary Condition="'$(Configuration)'=='Debug'">MultiThreadedDebugDLL</RuntimeLibrary>
+    </ClCompile>
+    <ClCompile Include="third-party\libwebp\src\dec\frame_dec.c">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <CompileAs>CompileAsC</CompileAs>
+      <PreprocessorDefinitions>HAVE_CONFIG_H;WEBP_DISABLE_SIMD;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AdditionalIncludeDirectories>$(ProjectDir)third-party\libwebp;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <RuntimeLibrary Condition="'$(Configuration)'=='Release'">MultiThreadedDLL</RuntimeLibrary>
+      <RuntimeLibrary Condition="'$(Configuration)'=='Debug'">MultiThreadedDebugDLL</RuntimeLibrary>
+    </ClCompile>
+    <ClCompile Include="third-party\libwebp\src\dec\idec_dec.c">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <CompileAs>CompileAsC</CompileAs>
+      <PreprocessorDefinitions>HAVE_CONFIG_H;WEBP_DISABLE_SIMD;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AdditionalIncludeDirectories>$(ProjectDir)third-party\libwebp;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <RuntimeLibrary Condition="'$(Configuration)'=='Release'">MultiThreadedDLL</RuntimeLibrary>
+      <RuntimeLibrary Condition="'$(Configuration)'=='Debug'">MultiThreadedDebugDLL</RuntimeLibrary>
+    </ClCompile>
+    <ClCompile Include="third-party\libwebp\src\dec\io_dec.c">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <CompileAs>CompileAsC</CompileAs>
+      <PreprocessorDefinitions>HAVE_CONFIG_H;WEBP_DISABLE_SIMD;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AdditionalIncludeDirectories>$(ProjectDir)third-party\libwebp;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <RuntimeLibrary Condition="'$(Configuration)'=='Release'">MultiThreadedDLL</RuntimeLibrary>
+      <RuntimeLibrary Condition="'$(Configuration)'=='Debug'">MultiThreadedDebugDLL</RuntimeLibrary>
+    </ClCompile>
+    <ClCompile Include="third-party\libwebp\src\dec\quant_dec.c">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <CompileAs>CompileAsC</CompileAs>
+      <PreprocessorDefinitions>HAVE_CONFIG_H;WEBP_DISABLE_SIMD;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AdditionalIncludeDirectories>$(ProjectDir)third-party\libwebp;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <RuntimeLibrary Condition="'$(Configuration)'=='Release'">MultiThreadedDLL</RuntimeLibrary>
+      <RuntimeLibrary Condition="'$(Configuration)'=='Debug'">MultiThreadedDebugDLL</RuntimeLibrary>
+    </ClCompile>
+    <ClCompile Include="third-party\libwebp\src\dec\tree_dec.c">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <CompileAs>CompileAsC</CompileAs>
+      <PreprocessorDefinitions>HAVE_CONFIG_H;WEBP_DISABLE_SIMD;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AdditionalIncludeDirectories>$(ProjectDir)third-party\libwebp;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <RuntimeLibrary Condition="'$(Configuration)'=='Release'">MultiThreadedDLL</RuntimeLibrary>
+      <RuntimeLibrary Condition="'$(Configuration)'=='Debug'">MultiThreadedDebugDLL</RuntimeLibrary>
+    </ClCompile>
+    <ClCompile Include="third-party\libwebp\src\dec\vp8_dec.c">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <CompileAs>CompileAsC</CompileAs>
+      <PreprocessorDefinitions>HAVE_CONFIG_H;WEBP_DISABLE_SIMD;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AdditionalIncludeDirectories>$(ProjectDir)third-party\libwebp;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <RuntimeLibrary Condition="'$(Configuration)'=='Release'">MultiThreadedDLL</RuntimeLibrary>
+      <RuntimeLibrary Condition="'$(Configuration)'=='Debug'">MultiThreadedDebugDLL</RuntimeLibrary>
+    </ClCompile>
+    <ClCompile Include="third-party\libwebp\src\dec\vp8l_dec.c">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <CompileAs>CompileAsC</CompileAs>
+      <PreprocessorDefinitions>HAVE_CONFIG_H;WEBP_DISABLE_SIMD;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AdditionalIncludeDirectories>$(ProjectDir)third-party\libwebp;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <RuntimeLibrary Condition="'$(Configuration)'=='Release'">MultiThreadedDLL</RuntimeLibrary>
+      <RuntimeLibrary Condition="'$(Configuration)'=='Debug'">MultiThreadedDebugDLL</RuntimeLibrary>
+    </ClCompile>
+    <ClCompile Include="third-party\libwebp\src\dec\webp_dec.c">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <CompileAs>CompileAsC</CompileAs>
+      <PreprocessorDefinitions>HAVE_CONFIG_H;WEBP_DISABLE_SIMD;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AdditionalIncludeDirectories>$(ProjectDir)third-party\libwebp;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <RuntimeLibrary Condition="'$(Configuration)'=='Release'">MultiThreadedDLL</RuntimeLibrary>
+      <RuntimeLibrary Condition="'$(Configuration)'=='Debug'">MultiThreadedDebugDLL</RuntimeLibrary>
+    </ClCompile>
+    <ClCompile Include="third-party\libwebp\src\dsp\alpha_processing.c">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <CompileAs>CompileAsC</CompileAs>
+      <PreprocessorDefinitions>HAVE_CONFIG_H;WEBP_DISABLE_SIMD;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AdditionalIncludeDirectories>$(ProjectDir)third-party\libwebp;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <RuntimeLibrary Condition="'$(Configuration)'=='Release'">MultiThreadedDLL</RuntimeLibrary>
+      <RuntimeLibrary Condition="'$(Configuration)'=='Debug'">MultiThreadedDebugDLL</RuntimeLibrary>
+    </ClCompile>
+    <ClCompile Include="third-party\libwebp\src\dsp\cpu.c">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <CompileAs>CompileAsC</CompileAs>
+      <PreprocessorDefinitions>HAVE_CONFIG_H;WEBP_DISABLE_SIMD;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AdditionalIncludeDirectories>$(ProjectDir)third-party\libwebp;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <RuntimeLibrary Condition="'$(Configuration)'=='Release'">MultiThreadedDLL</RuntimeLibrary>
+      <RuntimeLibrary Condition="'$(Configuration)'=='Debug'">MultiThreadedDebugDLL</RuntimeLibrary>
+    </ClCompile>
+    <ClCompile Include="third-party\libwebp\src\dsp\dec.c">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <CompileAs>CompileAsC</CompileAs>
+      <PreprocessorDefinitions>HAVE_CONFIG_H;WEBP_DISABLE_SIMD;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AdditionalIncludeDirectories>$(ProjectDir)third-party\libwebp;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <RuntimeLibrary Condition="'$(Configuration)'=='Release'">MultiThreadedDLL</RuntimeLibrary>
+      <RuntimeLibrary Condition="'$(Configuration)'=='Debug'">MultiThreadedDebugDLL</RuntimeLibrary>
+    </ClCompile>
+    <ClCompile Include="third-party\libwebp\src\dsp\dec_clip_tables.c">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <CompileAs>CompileAsC</CompileAs>
+      <PreprocessorDefinitions>HAVE_CONFIG_H;WEBP_DISABLE_SIMD;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AdditionalIncludeDirectories>$(ProjectDir)third-party\libwebp;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <RuntimeLibrary Condition="'$(Configuration)'=='Release'">MultiThreadedDLL</RuntimeLibrary>
+      <RuntimeLibrary Condition="'$(Configuration)'=='Debug'">MultiThreadedDebugDLL</RuntimeLibrary>
+    </ClCompile>
+    <ClCompile Include="third-party\libwebp\src\dsp\filters.c">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <CompileAs>CompileAsC</CompileAs>
+      <PreprocessorDefinitions>HAVE_CONFIG_H;WEBP_DISABLE_SIMD;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AdditionalIncludeDirectories>$(ProjectDir)third-party\libwebp;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <RuntimeLibrary Condition="'$(Configuration)'=='Release'">MultiThreadedDLL</RuntimeLibrary>
+      <RuntimeLibrary Condition="'$(Configuration)'=='Debug'">MultiThreadedDebugDLL</RuntimeLibrary>
+    </ClCompile>
+    <ClCompile Include="third-party\libwebp\src\dsp\lossless.c">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <CompileAs>CompileAsC</CompileAs>
+      <PreprocessorDefinitions>HAVE_CONFIG_H;WEBP_DISABLE_SIMD;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AdditionalIncludeDirectories>$(ProjectDir)third-party\libwebp;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <RuntimeLibrary Condition="'$(Configuration)'=='Release'">MultiThreadedDLL</RuntimeLibrary>
+      <RuntimeLibrary Condition="'$(Configuration)'=='Debug'">MultiThreadedDebugDLL</RuntimeLibrary>
+    </ClCompile>
+    <ClCompile Include="third-party\libwebp\src\dsp\rescaler.c">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <CompileAs>CompileAsC</CompileAs>
+      <PreprocessorDefinitions>HAVE_CONFIG_H;WEBP_DISABLE_SIMD;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AdditionalIncludeDirectories>$(ProjectDir)third-party\libwebp;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <RuntimeLibrary Condition="'$(Configuration)'=='Release'">MultiThreadedDLL</RuntimeLibrary>
+      <RuntimeLibrary Condition="'$(Configuration)'=='Debug'">MultiThreadedDebugDLL</RuntimeLibrary>
+    </ClCompile>
+    <ClCompile Include="third-party\libwebp\src\dsp\upsampling.c">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <CompileAs>CompileAsC</CompileAs>
+      <PreprocessorDefinitions>HAVE_CONFIG_H;WEBP_DISABLE_SIMD;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AdditionalIncludeDirectories>$(ProjectDir)third-party\libwebp;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <RuntimeLibrary Condition="'$(Configuration)'=='Release'">MultiThreadedDLL</RuntimeLibrary>
+      <RuntimeLibrary Condition="'$(Configuration)'=='Debug'">MultiThreadedDebugDLL</RuntimeLibrary>
+    </ClCompile>
+    <ClCompile Include="third-party\libwebp\src\dsp\yuv.c">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <CompileAs>CompileAsC</CompileAs>
+      <PreprocessorDefinitions>HAVE_CONFIG_H;WEBP_DISABLE_SIMD;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AdditionalIncludeDirectories>$(ProjectDir)third-party\libwebp;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <RuntimeLibrary Condition="'$(Configuration)'=='Release'">MultiThreadedDLL</RuntimeLibrary>
+      <RuntimeLibrary Condition="'$(Configuration)'=='Debug'">MultiThreadedDebugDLL</RuntimeLibrary>
+    </ClCompile>
+    <ClCompile Include="third-party\libwebp\src\utils\bit_reader_utils.c">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <CompileAs>CompileAsC</CompileAs>
+      <PreprocessorDefinitions>HAVE_CONFIG_H;WEBP_DISABLE_SIMD;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AdditionalIncludeDirectories>$(ProjectDir)third-party\libwebp;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <RuntimeLibrary Condition="'$(Configuration)'=='Release'">MultiThreadedDLL</RuntimeLibrary>
+      <RuntimeLibrary Condition="'$(Configuration)'=='Debug'">MultiThreadedDebugDLL</RuntimeLibrary>
+    </ClCompile>
+    <ClCompile Include="third-party\libwebp\src\utils\color_cache_utils.c">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <CompileAs>CompileAsC</CompileAs>
+      <PreprocessorDefinitions>HAVE_CONFIG_H;WEBP_DISABLE_SIMD;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AdditionalIncludeDirectories>$(ProjectDir)third-party\libwebp;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <RuntimeLibrary Condition="'$(Configuration)'=='Release'">MultiThreadedDLL</RuntimeLibrary>
+      <RuntimeLibrary Condition="'$(Configuration)'=='Debug'">MultiThreadedDebugDLL</RuntimeLibrary>
+    </ClCompile>
+    <ClCompile Include="third-party\libwebp\src\utils\filters_utils.c">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <CompileAs>CompileAsC</CompileAs>
+      <PreprocessorDefinitions>HAVE_CONFIG_H;WEBP_DISABLE_SIMD;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AdditionalIncludeDirectories>$(ProjectDir)third-party\libwebp;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <RuntimeLibrary Condition="'$(Configuration)'=='Release'">MultiThreadedDLL</RuntimeLibrary>
+      <RuntimeLibrary Condition="'$(Configuration)'=='Debug'">MultiThreadedDebugDLL</RuntimeLibrary>
+    </ClCompile>
+    <ClCompile Include="third-party\libwebp\src\utils\huffman_utils.c">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <CompileAs>CompileAsC</CompileAs>
+      <PreprocessorDefinitions>HAVE_CONFIG_H;WEBP_DISABLE_SIMD;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AdditionalIncludeDirectories>$(ProjectDir)third-party\libwebp;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <RuntimeLibrary Condition="'$(Configuration)'=='Release'">MultiThreadedDLL</RuntimeLibrary>
+      <RuntimeLibrary Condition="'$(Configuration)'=='Debug'">MultiThreadedDebugDLL</RuntimeLibrary>
+    </ClCompile>
+    <ClCompile Include="third-party\libwebp\src\utils\palette.c">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <CompileAs>CompileAsC</CompileAs>
+      <PreprocessorDefinitions>HAVE_CONFIG_H;WEBP_DISABLE_SIMD;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AdditionalIncludeDirectories>$(ProjectDir)third-party\libwebp;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <RuntimeLibrary Condition="'$(Configuration)'=='Release'">MultiThreadedDLL</RuntimeLibrary>
+      <RuntimeLibrary Condition="'$(Configuration)'=='Debug'">MultiThreadedDebugDLL</RuntimeLibrary>
+    </ClCompile>
+    <ClCompile Include="third-party\libwebp\src\utils\quant_levels_dec_utils.c">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <CompileAs>CompileAsC</CompileAs>
+      <PreprocessorDefinitions>HAVE_CONFIG_H;WEBP_DISABLE_SIMD;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AdditionalIncludeDirectories>$(ProjectDir)third-party\libwebp;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <RuntimeLibrary Condition="'$(Configuration)'=='Release'">MultiThreadedDLL</RuntimeLibrary>
+      <RuntimeLibrary Condition="'$(Configuration)'=='Debug'">MultiThreadedDebugDLL</RuntimeLibrary>
+    </ClCompile>
+    <ClCompile Include="third-party\libwebp\src\utils\rescaler_utils.c">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <CompileAs>CompileAsC</CompileAs>
+      <PreprocessorDefinitions>HAVE_CONFIG_H;WEBP_DISABLE_SIMD;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AdditionalIncludeDirectories>$(ProjectDir)third-party\libwebp;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <RuntimeLibrary Condition="'$(Configuration)'=='Release'">MultiThreadedDLL</RuntimeLibrary>
+      <RuntimeLibrary Condition="'$(Configuration)'=='Debug'">MultiThreadedDebugDLL</RuntimeLibrary>
+    </ClCompile>
+    <ClCompile Include="third-party\libwebp\src\utils\random_utils.c">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <CompileAs>CompileAsC</CompileAs>
+      <PreprocessorDefinitions>HAVE_CONFIG_H;WEBP_DISABLE_SIMD;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AdditionalIncludeDirectories>$(ProjectDir)third-party\libwebp;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <RuntimeLibrary Condition="'$(Configuration)'=='Release'">MultiThreadedDLL</RuntimeLibrary>
+      <RuntimeLibrary Condition="'$(Configuration)'=='Debug'">MultiThreadedDebugDLL</RuntimeLibrary>
+    </ClCompile>
+    <ClCompile Include="third-party\libwebp\src\utils\thread_utils.c">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <CompileAs>CompileAsC</CompileAs>
+      <PreprocessorDefinitions>HAVE_CONFIG_H;WEBP_DISABLE_SIMD;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AdditionalIncludeDirectories>$(ProjectDir)third-party\libwebp;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <RuntimeLibrary Condition="'$(Configuration)'=='Release'">MultiThreadedDLL</RuntimeLibrary>
+      <RuntimeLibrary Condition="'$(Configuration)'=='Debug'">MultiThreadedDebugDLL</RuntimeLibrary>
+    </ClCompile>
+    <ClCompile Include="third-party\libwebp\src\utils\utils.c">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <CompileAs>CompileAsC</CompileAs>
+      <PreprocessorDefinitions>HAVE_CONFIG_H;WEBP_DISABLE_SIMD;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AdditionalIncludeDirectories>$(ProjectDir)third-party\libwebp;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <RuntimeLibrary Condition="'$(Configuration)'=='Release'">MultiThreadedDLL</RuntimeLibrary>
+      <RuntimeLibrary Condition="'$(Configuration)'=='Debug'">MultiThreadedDebugDLL</RuntimeLibrary>
+    </ClCompile>
+    <ClInclude Include="third-party\libwebp\src\dec\alphai_dec.h" />
+    <ClInclude Include="third-party\libwebp\src\dec\common_dec.h" />
+    <ClInclude Include="third-party\libwebp\src\dec\vp8_dec.h" />
+    <ClInclude Include="third-party\libwebp\src\dec\vp8i_dec.h" />
+    <ClInclude Include="third-party\libwebp\src\dec\vp8li_dec.h" />
+    <ClInclude Include="third-party\libwebp\src\dec\webpi_dec.h" />
+    <ClInclude Include="third-party\libwebp\src\dsp\cpu.h" />
+    <ClInclude Include="third-party\libwebp\src\dsp\dsp.h" />
+    <ClInclude Include="third-party\libwebp\src\dsp\lossless.h" />
+    <ClInclude Include="third-party\libwebp\src\dsp\lossless_common.h" />
+    <ClInclude Include="third-party\libwebp\src\dsp\yuv.h" />
+    <ClInclude Include="third-party\libwebp\src\utils\bit_reader_inl_utils.h" />
+    <ClInclude Include="third-party\libwebp\src\utils\bit_reader_utils.h" />
+    <ClInclude Include="third-party\libwebp\src\utils\color_cache_utils.h" />
+    <ClInclude Include="third-party\libwebp\src\utils\endian_inl_utils.h" />
+    <ClInclude Include="third-party\libwebp\src\utils\filters_utils.h" />
+    <ClInclude Include="third-party\libwebp\src\utils\huffman_utils.h" />
+    <ClInclude Include="third-party\libwebp\src\utils\palette.h" />
+    <ClInclude Include="third-party\libwebp\src\utils\quant_levels_dec_utils.h" />
+    <ClInclude Include="third-party\libwebp\src\utils\random_utils.h" />
+    <ClInclude Include="third-party\libwebp\src\utils\rescaler_utils.h" />
+    <ClInclude Include="third-party\libwebp\src\utils\thread_utils.h" />
+    <ClInclude Include="third-party\libwebp\src\utils\utils.h" />
+    <ClInclude Include="third-party\libwebp\src\webp\decode.h" />
+    <ClInclude Include="third-party\libwebp\src\webp\encode.h" />
+    <ClInclude Include="third-party\libwebp\src\webp\format_constants.h" />
+    <ClInclude Include="third-party\libwebp\src\webp\mux_types.h" />
+    <ClInclude Include="third-party\libwebp\src\webp\types.h" />
+    <ClInclude Include="third-party\libwebp\src\webp\config.h" />
+    <ClInclude Include="core\CCGSLIconDecode.h" />
+    <ClCompile Include="core\CCGSLIconDecode.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="pch.h" />
+    <ClInclude Include="MainWindow.h" />
+    <ClInclude Include="App.xaml.h">
+      <DependentUpon>App.xaml</DependentUpon>
+    </ClInclude>
+    <ClInclude Include="MainWindow.xaml.h">
+      <DependentUpon>MainWindow.xaml</DependentUpon>
+    </ClInclude>
+    <ClInclude Include="core\CCGSLCommon.h" />
+    <ClInclude Include="core\CCGSLEncoding.h" />
+    <ClInclude Include="core\CCGSLTextUtils.h" />
+    <ClInclude Include="core\CCGSLWin32Shell.h" />
+    <ClInclude Include="core\CCGSLCoreCatalog.h" />
+    <ClInclude Include="core\CCGSLCoreMirrors.h" />
+    <ClInclude Include="core\CCGSLServerPaths.h" />
+    <ClInclude Include="core\CCGSLChildProcess.h" />
+    <ClInclude Include="core\CCGSLCoreRules.h" />
+    <ClInclude Include="core\CCGSLCoreProfile.h" />
+    <ClInclude Include="core\CCGSLProbe.h" />
+    <ClInclude Include="core\CCGSLCrashReporter.h" />
+    <ClInclude Include="core\CCGSLLogger.h" />
+    <ClInclude Include="core\CCGSLFileUtils.h" />
+    <ClInclude Include="core\CCGSLStableFileRead.h" />
+    <ClInclude Include="core\CCGSLConfigManager.h" />
+    <ClInclude Include="core\CCGSLConfigDefaults.h" />
+    <ClInclude Include="core\CCGSLI18nDict.h" />
+    <ClInclude Include="core\CCGSLI18n.h" />
+    <ClInclude Include="core\CCGSLServerManager.h" />
+    <ClInclude Include="core\CCGSLSystemInfo.h" />
+    <ClInclude Include="core\CCGSLChangelog.h" />
+    <ClInclude Include="core\CCGSLJavaDetector.h" />
+    <ClInclude Include="core\CCGSLJavaArtifactRequirement.h" />
+    <ClInclude Include="core\CCGSLJavaLaunchEntry.h" />
+    <ClInclude Include="core\CCGSLQuiltDistribution.h" />
+    <ClInclude Include="core\CCGSLQuiltDistributionPolicy.h" />
+    <ClInclude Include="core\CCGSLServerErrorHandler.h" />
+    <ClInclude Include="core\CCGSLCron.h" />
+    <ClInclude Include="core\CCGSLConPty.h" />
+    <ClInclude Include="core\CCGSLModpackConverter.h" />
+    <ClInclude Include="core\CCGSLServerProcess.h" />
+    <ClInclude Include="core\CCGSLResourceMonitor.h" />
+    <ClInclude Include="core\CCGSLModInfo.h" />
+    <ClInclude Include="core\CCGSLCurseForgeKey.h" />
+    <!-- 云存档(W-C1):端点注入 / 账号层 HTTP / DPAPI 凭据落盘。 -->
+    <ClInclude Include="core\CCGSLCloudConfig.h" />
+    <ClInclude Include="core\CCGSLAuthClient.h" />
+    <ClInclude Include="core\CCGSLCloudAccount.h" />
+    <!-- 官方 AI 服务换新(deepseek-gateway):凭据由通行证登录后下发,DPAPI 落在
+         独立的 CCGSL/ai_account.bin(与 cloud_account.bin 同构、互不影响)。 -->
+    <ClInclude Include="core\CCGSLAiAccount.h" />
+    <!-- 云存档(W-C1,备份过滤器):本行由 W-C2 登记窗口补上(C1 漏了 .vcxproj;
+         漏登记会让 decideEntry 链接不过)。 -->
+    <ClInclude Include="core\CCGSLBackupFilter.h" />
+    <!-- 云存档(P2,每服务器「备份内容」适配层):读/改/写 extra_data.backup_content
+         的 Windows 侧薄层(读配置 + 旧全局 cloud_backups.json 原文 + 一次性迁移)。
+         纯逻辑在 CCGSLBackupFilter.h 里,这一层只做文件这一侧的事。 -->
+    <ClInclude Include="core\CCGSLBackupContentStore.h" />
+    <!-- 云存档(P5+P7,按目录自定义):勾选树/三态/勾选→内容/卡片状态派生的纯逻辑层
+         (不 include 任何 winrt/Windows/<filesystem>,可在 macOS 上单编回归)。 -->
+    <ClInclude Include="core\CCGSLBackupTree.h" />
+    <!-- 云存档(P7):Windows 侧目录扫描(链接/junction 与打包收集器同语义)。 -->
+    <ClInclude Include="core\CCGSLBackupTreeScan.h" />
+    <!-- 云存档(安全措辞):恢复侧 RCON 指引 + 状态行的粘性闸门(安全拒绝不被刷新覆盖)。 -->
+    <ClInclude Include="core\CCGSLBackupMsg.h" />
+    <!-- 云存档(P3,包内清单):备份包里写"属于哪台服务器 / 含哪些条目 / 本次生效的选择",
+         恢复路径读回来核对(P4 的前置)。纯逻辑(无墙钟 ⇒ 确定性契约不破)。 -->
+    <ClInclude Include="core\CCGSLBackupManifest.h" />
+    <!-- 云存档(P6,配置白名单 + 三层补齐):哪些 CCGSL 配置进包(表驱动)、
+         恢复时逐项走"保持默认/自动补齐(留审计)/用户重映射",核心游戏文件不在三层里。 -->
+    <ClInclude Include="core\CCGSLConfigWhitelist.h" />
+    <!-- 云存档(缺口修复):磁盘配置读不出来 ⇒ 响亮 + 禁止回写(纯逻辑判定)。 -->
+    <ClInclude Include="core\CCGSLServerConfigLoad.h" />
+    <!-- 云存档(P4 恢复流程 + P8 改名归因):七步状态机 + 两条硬约束(§B10.4)+
+         包内清单逐条校验 + 冲突/缺失分类报告 + 缺失核心文件的交接 + 第 2 层启动前清单。 -->
+    <ClInclude Include="core\CCGSLRestoreFlow.h" />
+    <!-- 云存档(F1,run11 缺陷根治):对话框串行化的**簿记**(纯逻辑,不碰 winrt)。
+         为什么需要:WinUI 同一个 XamlRoot 只允许一个 ContentDialog,第二个会被平台
+         拒绝,而失败原来被吞掉 ⇒ "后一个对话框静默消失"(恢复完成 + 交接弹窗那一次,
+         承载"显式触发入口"的那一个永远不出现)。 -->
+    <ClInclude Include="core\CCGSLDialogQueue.h" />
+    <ClInclude Include="core\CCGSLCloudUpload.h" />
+    <ClInclude Include="core\CCGSLCloudUploadDetail.h" />
+    <ClInclude Include="core\CCGSLCloudBackup.h" />
+    <ClInclude Include="core\CCGSLCloudDeleteResult.h" />
+    <ClInclude Include="core\CCGSLCloudInit.h" />
+    <ClInclude Include="core\CCGSLCloudProvision.h" />
+    <ClInclude Include="core\CCGSLCloudProvisionPolicy.h" />
+    <ClInclude Include="core\CCGSLForgeIdentity.h" />
+    <ClInclude Include="core\CCGSLCloudProvisionFlow.h" />
+    <ClInclude Include="core\CCGSLCloudUploadTarget.h" />
+    <ClInclude Include="ui\Pages\CloudUploadModeDialog.h" />
+    <ClInclude Include="ui\Pages\CloudRestoreConfirmDialog.h" />
+    <ClInclude Include="core\CCGSLCloudBackupStore.h" />
+    <ClInclude Include="core\CCGSLCloudScheduler.h" />
+    <ClInclude Include="core\CCGSLCloudParts.h" />
+    <!-- 云存档(复核 R-1..R-4 修正):线程公寓声明的**唯一写法** +
+         请求归属/反缓存策略的**唯一实现**(账号层 core/CCGSLAuthClient.cpp 与
+         云存档层 core/CCGSLCloudUpload.cpp 共用同一份,不再各写一处)。 -->
+    <ClInclude Include="core\CCGSLThreadApartment.h" />
+    <ClInclude Include="core\CCGSLHttpPolicy.h" />
+    <!-- 云存档(W-C5,浏览器登录):回环回调监听(裸 Winsock)+ PKCE/state + 兑换编排。
+         两个头都必须登记:漏登记不会编译失败,但 VS 里看不到、且下次有人用
+         "添加现有项"会把同一个文件登记两遍。 -->
+    <ClInclude Include="core\CCGSLLoopbackAuth.h" />
+    <ClInclude Include="core\CCGSLBrowserLogin.h" />
+    <ClInclude Include="core\CCGSLMcpServer.h" />
+    <ClInclude Include="core\CCGSLMcpServerDetail.h" />
+    <ClInclude Include="core\CCGSLMcSearch.h" />
+    <ClInclude Include="core\CCGSLBedrock.h" />
+    <ClInclude Include="core\CCGSLSkills.h" />
+    <ClInclude Include="core\CCGSLAssetRepo.h" />
+    <ClInclude Include="core\CCGSLIconCache.h" />
+    <ClInclude Include="core\CCGSLStartupController.h" />
+    <ClInclude Include="core\CCGSLZipUtils.h" />
+    <ClInclude Include="core\CCGSLRconClient.h" />
+    <ClInclude Include="core\CCGSLScheduler.h" />
+    <ClInclude Include="core\CCGSLDownloadApi.h" />
+    <ClInclude Include="core\CCGSLDownloadApiDetail.h" />
+    <ClInclude Include="core\CCGSLDownloadEntries.h" />
+    <ClInclude Include="core\CCGSLDownloadTask.h" />
+    <ClInclude Include="core\CCGSLFabricInstaller.h" />
+    <ClInclude Include="core\CCGSLSteamEgg.h" />
+    <ClInclude Include="core\CCGSLCryofallLaunchPolicy.h" />
+    <ClInclude Include="core\CCGSLCryofallRuntime.h" />
+    <ClInclude Include="core\CCGSLSteamService.h" />
+    <ClInclude Include="core\CCGSLAiClient.h" />
+    <ClInclude Include="core\CCGSLAiTransport.h" />
+    <ClInclude Include="core\CCGSLAiSession.h" />
+    <ClInclude Include="core\CCGSLLocalAgent.h" />
+    <ClInclude Include="core\CCGSLUpdateService.h" />
+    <ClInclude Include="core\CCGSLUpdateSources.h" />
+    <ClInclude Include="core\CCGSLMcpHttpGuard.h" />
+    <ClInclude Include="ui\CardUtilsDecodePolicy.h" />
+    <ClInclude Include="ui\DecodeQueueStats.h" />
+    <ClInclude Include="core\CCGSLForgeInstaller.h" />
+    <ClInclude Include="ui\AppBus.h" />
+    <ClInclude Include="ui\IconUtils.h" />
+    <ClInclude Include="ui\ServerDirPrompt.h" />
+    <ClInclude Include="ui\ServerWindow.h" />
+    <ClInclude Include="ui\ServerWindow.xaml.h">
+      <DependentUpon>ServerWindow.xaml</DependentUpon>
+    </ClInclude>
+    <ClInclude Include="ui\Pages\ServerOverviewPage.h" />
+    <ClInclude Include="ui\Pages\ServerOverviewPage.xaml.h">
+      <DependentUpon>ServerOverviewPage.xaml</DependentUpon>
+    </ClInclude>
+    <ClInclude Include="ui\Pages\ServerFilesPage.h" />
+    <ClInclude Include="ui\Pages\ServerFilesPage.xaml.h">
+      <DependentUpon>ServerFilesPage.xaml</DependentUpon>
+    </ClInclude>
+    <ClInclude Include="ui\Pages\ServerCommandPage.h" />
+    <ClInclude Include="ui\Pages\ServerCommandPage.xaml.h">
+      <DependentUpon>ServerCommandPage.xaml</DependentUpon>
+    </ClInclude>
+    <ClInclude Include="ui\Pages\ServerSchedulerPage.h" />
+    <ClInclude Include="ui\Pages\ServerSchedulerPage.xaml.h">
+      <DependentUpon>ServerSchedulerPage.xaml</DependentUpon>
+    </ClInclude>
+    <ClInclude Include="ui\MdRenderer.h" />
+    <ClInclude Include="ui\StatusDialogs.h" />
+    <ClInclude Include="ui\AiTerms.h" />
+    <!-- 浏览器登录的**唯一编排**(云存档页与 AI 开服页共用;header-only,无对应 .cpp)。
+         需求「登陆页面在ai开服页面也可以弹窗提示登陆,不用去云存档(且一次登陆,
+         云存档/ai公用)」—— AI 开服页原地登录调的正是这里的 runBrowserLoginFlow()。 -->
+    <ClInclude Include="ui\BrowserLoginFlow.h" />
+    <ClInclude Include="ui\Pages\AiServerPage.h" />
+    <ClInclude Include="ui\Pages\AiServerPage.xaml.h">
+      <DependentUpon>AiServerPage.xaml</DependentUpon>
+    </ClInclude>
+    <Page Include="ui\Pages\AiServerPage.xaml" />
+    <ClCompile Include="ui\MdRenderer.cpp" />
+    <ClCompile Include="ui\Pages\AiServerPage.xaml.cpp">
+      <DependentUpon>AiServerPage.xaml</DependentUpon>
+    </ClCompile>
+    <Midl Include="ui\Pages\AiServerPage.idl" />
+    <ClInclude Include="ui\Pages\ServerAiPage.h" />
+    <ClInclude Include="ui\Pages\ServerAiPage.xaml.h">
+      <DependentUpon>ServerAiPage.xaml</DependentUpon>
+    </ClInclude>
+    <ClInclude Include="ui\Pages\ServerSettingsPage.h" />
+    <ClInclude Include="ui\Pages\ServerSettingsPage.xaml.h">
+      <DependentUpon>ServerSettingsPage.xaml</DependentUpon>
+    </ClInclude>
+    <ClInclude Include="ui\Pages\HomePage.h" />
+    <ClInclude Include="ui\Pages\ConfigurePage.h" />
+    <ClInclude Include="ui\Pages\ServerManagerPage.h" />
+    <ClInclude Include="ui\Pages\DownloadPage.h" />
+    <ClInclude Include="ui\Pages\SteamPage.h" />
+    <ClInclude Include="ui\Pages\ConsoleCenterPage.h" />
+    <ClInclude Include="ui\Pages\TaskCenterPage.h" />
+    <ClInclude Include="ui\Pages\TaskFormat.h" />
+    <ClInclude Include="ui\PageRegistry.h" />
+    <ClInclude Include="ui\Pages\SettingsPage.h" />
+    <!-- 云存档(W-C4 集成):主窗口一级页(Tag cloud)+ 页面侧共享头。 -->
+    <ClInclude Include="ui\Pages\CloudSavePage.h" />
+    <ClInclude Include="ui\Pages\CloudSavePageDetail.h" />
+    <ClInclude Include="ui\Pages\CloudUiHelpers.h" />
+    <!-- 云存档(P5):服务器卡片外壳(与 ServerManagerPageCards.cpp 同规格;那边切过来
+         是一行 include + 删三份本地定义,见该头文件顶部的说明与静态一致性判据)。 -->
+    <ClInclude Include="ui\Pages\BackupCardChrome.h" />
+    <!-- 云存档(P7):「按该服务器真实目录自定义备份内容」编辑器的**唯一实现**入口。
+         两个入口共用它:云存档页的服务器卡片(备份前)+ 设置页的自动备份列表(自动备份前)。 -->
+    <ClInclude Include="ui\Pages\BackupContentEditor.h" />
+    <ClInclude Include="ui\Pages\ModPage.h" />
+    <ClInclude Include="ui\Pages\JavaPage.h" />
+    <!-- 页面级共享头(单来源,B4b 新增两个;前三者是 A30/B4a-2 补登记) -->
+    <ClInclude Include="ui\Pages\PageHelpers.h" />
+    <ClInclude Include="ui\Pages\BuildListRender.h" />
+    <ClInclude Include="ui\Pages\ConsoleLineSplit.h" />
+    <ClInclude Include="ui\Pages\ModPageVersionDetect.h" />
+    <ClInclude Include="ui\Pages\CoreCardChrome.h" />
+    <ClInclude Include="ui\Pages\AdaptiveCardLayout.h" />
+    <ClInclude Include="ui\Pages\DownloadState.h" />
+    <ClInclude Include="ui\Pages\ModLoaderChoice.h" />
+    <ClInclude Include="ui\Pages\HomePage.xaml.h">
+      <DependentUpon>HomePage.xaml</DependentUpon>
+    </ClInclude>
+    <ClInclude Include="ui\Pages\ConfigurePage.xaml.h">
+      <DependentUpon>ConfigurePage.xaml</DependentUpon>
+    </ClInclude>
+    <ClInclude Include="ui\Pages\ServerManagerPage.xaml.h">
+      <DependentUpon>ServerManagerPage.xaml</DependentUpon>
+    </ClInclude>
+    <ClInclude Include="ui\Pages\DownloadPage.xaml.h">
+      <DependentUpon>DownloadPage.xaml</DependentUpon>
+    </ClInclude>
+    <ClInclude Include="ui\Pages\SteamPage.xaml.h">
+      <DependentUpon>SteamPage.xaml</DependentUpon>
+    </ClInclude>
+    <ClInclude Include="ui\Pages\ConsoleCenterPage.xaml.h">
+      <DependentUpon>ConsoleCenterPage.xaml</DependentUpon>
+    </ClInclude>
+    <ClInclude Include="ui\Pages\TaskCenterPage.xaml.h">
+      <DependentUpon>TaskCenterPage.xaml</DependentUpon>
+    </ClInclude>
+    <ClInclude Include="ui\Pages\SettingsPage.xaml.h">
+      <DependentUpon>SettingsPage.xaml</DependentUpon>
+    </ClInclude>
+    <ClInclude Include="ui\Pages\CloudSavePage.xaml.h">
+      <DependentUpon>CloudSavePage.xaml</DependentUpon>
+    </ClInclude>
+    <ClInclude Include="ui\Pages\ModPage.xaml.h">
+      <DependentUpon>ModPage.xaml</DependentUpon>
+    </ClInclude>
+    <ClInclude Include="ui\Pages\JavaPage.xaml.h">
+      <DependentUpon>JavaPage.xaml</DependentUpon>
+    </ClInclude>
+  </ItemGroup>
+  <ItemGroup>
+    <ApplicationDefinition Include="App.xaml" />
+    <Page Include="MainWindow.xaml" />
+    <Page Include="ui\ServerWindow.xaml" />
+    <Page Include="ui\Pages\HomePage.xaml" />
+    <Page Include="ui\Pages\ConfigurePage.xaml" />
+    <Page Include="ui\Pages\ServerManagerPage.xaml" />
+    <Page Include="ui\Pages\DownloadPage.xaml" />
+    <Page Include="ui\Pages\SteamPage.xaml" />
+    <Page Include="ui\Pages\ConsoleCenterPage.xaml" />
+    <Page Include="ui\Pages\TaskCenterPage.xaml" />
+    <Page Include="ui\Pages\SettingsPage.xaml" />
+    <Page Include="ui\Pages\CloudSavePage.xaml" />
+    <Page Include="ui\Pages\ModPage.xaml" />
+    <Page Include="ui\Pages\JavaPage.xaml" />
+    <Page Include="ui\Pages\ServerOverviewPage.xaml" />
+    <Page Include="ui\Pages\ServerFilesPage.xaml" />
+    <Page Include="ui\Pages\ServerCommandPage.xaml" />
+    <Page Include="ui\Pages\ServerSchedulerPage.xaml" />
+    <Page Include="ui\Pages\ServerAiPage.xaml" />
+    <Page Include="ui\Pages\ServerSettingsPage.xaml" />
+  </ItemGroup>
+  <ItemGroup>
+    <ResourceCompile Include="CCGSL.rc" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="pch.cpp">
+      <PrecompiledHeader>Create</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="App.xaml.cpp">
+      <DependentUpon>App.xaml</DependentUpon>
+    </ClCompile>
+    <ClCompile Include="AppInit.cpp" />
+    <ClCompile Include="AppCommandLine.cpp" />
+    <ClInclude Include="AppCommandLine.h" />
+    <ClCompile Include="AppCrashDetail.cpp" />
+    <ClCompile Include="MainWindow.xaml.cpp">
+      <DependentUpon>MainWindow.xaml</DependentUpon>
+    </ClCompile>
+    <ClCompile Include="MainWindowTray.cpp" />
+    <ClCompile Include="MainWindowTour.cpp" />
+    <ClCompile Include="MainWindowChangelog.cpp" />
+    <ClCompile Include="MainWindowAutoStart.cpp" />
+    <ClCompile Include="MainWindowBadge.cpp" />
+    <ClCompile Include="MainWindowClose.cpp" />
+    <ClCompile Include="MainWindowNavigation.cpp" />
+    <ClCompile Include="$(GeneratedFilesDir)module.g.cpp" />
+    <ClCompile Include="core\CCGSLEncoding.cpp" />
+    <ClCompile Include="core\CCGSLTextUtils.cpp" />
+    <ClCompile Include="core\CCGSLWin32Shell.cpp" />
+    <ClCompile Include="core\CCGSLCoreCatalog.cpp" />
+    <ClCompile Include="core\CCGSLServerPaths.cpp" />
+    <ClCompile Include="core\CCGSLCoreProfile.cpp" />
+    <ClCompile Include="core\CCGSLLogger.cpp" />
+    <ClCompile Include="core\CCGSLCrashReporter.cpp" />
+    <ClCompile Include="core\CCGSLFileUtils.cpp" />
+    <ClCompile Include="core\CCGSLConfigManager.cpp" />
+    <ClCompile Include="core\CCGSLConfigDefaults.cpp" />
+    <ClCompile Include="core\CCGSLServerManager.cpp" />
+    <ClCompile Include="core\CCGSLSystemInfo.cpp" />
+    <ClCompile Include="core\CCGSLChangelog.cpp" />
+    <ClCompile Include="core\CCGSLJavaDetector.cpp" />
+    <ClCompile Include="core\CCGSLServerErrorHandler.cpp" />
+    <ClCompile Include="core\CCGSLCron.cpp" />
+    <ClCompile Include="core\CCGSLConPty.cpp" />
+    <ClCompile Include="core\CCGSLServerProcess.cpp" />
+    <ClCompile Include="core\CCGSLServerProcessStart.cpp" />
+    <ClCompile Include="core\CCGSLServerProcessPoll.cpp" />
+    <ClCompile Include="core\CCGSLServerProcessStop.cpp" />
+    <ClCompile Include="core\CCGSLServerProcessEvents.cpp" />
+    <ClCompile Include="core\CCGSLServerProcessQuery.cpp" />
+    <ClCompile Include="core\CCGSLResourceMonitor.cpp" />
+    <ClCompile Include="core\CCGSLModInfo.cpp" />
+    <ClCompile Include="core\CCGSLCurseForgeKey.cpp" />
+    <!-- 云存档(W-C1):端点注入 / 账号层 HTTP / DPAPI 凭据落盘。 -->
+    <ClCompile Include="core\CCGSLCloudConfig.cpp" />
+    <ClCompile Include="core\CCGSLAuthClient.cpp" />
+    <ClCompile Include="core\CCGSLCloudAccount.cpp" />
+    <!-- 官方 AI 凭据(见上面 ClInclude 段的说明)。include pch.h ⇒ 走预编译头。 -->
+    <ClCompile Include="core\CCGSLAiAccount.cpp" />
+    <!-- 云存档(W-C1,备份过滤器):同上,由 W-C2 登记窗口补上。 -->
+    <!-- 云存档(P5+P7):同上,纯逻辑文件(不 include pch.h)⇒ PrecompiledHeader=NotUsing。 -->
+    <ClCompile Include="core\CCGSLBackupTree.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <!-- 云存档(安全措辞):同上,纯逻辑文件(不 include pch.h)⇒ NotUsing。 -->
+    <ClCompile Include="core\CCGSLBackupMsg.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <!-- 云存档(P3+P6+缺口修复):三个纯逻辑 TU —— 包内清单 / 配置白名单与三层补齐 /
+         配置读取回退判定。都不 include pch.h ⇒ NotUsing(缺这一项 MSVC 报 C1010)。 -->
+    <ClCompile Include="core\CCGSLBackupManifest.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="core\CCGSLConfigWhitelist.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="core\CCGSLServerConfigLoad.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <!-- 云存档(P4+P8):恢复流程与改名归因的纯逻辑 TU(不含 pch.h ⇒ NotUsing)。 -->
+    <ClCompile Include="core\CCGSLRestoreFlow.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="core\CCGSLBackupFilter.cpp">
+      <!-- 纯逻辑文件(SPEC 第 8 节要求能在 macOS 上单独编译回归),刻意不含 pch.h;
+           与 third-party\zlib\*.c 同一套做法。缺这一项 MSVC 报 C1010,
+           加了条件包含则报 C1020(实测,见该文件顶部注释)。 -->
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="core\CCGSLCloudUpload.cpp" />
+    <ClCompile Include="core\CCGSLCloudUploadPhases.cpp" />
+    <ClCompile Include="core\CCGSLCloudBackup.cpp" />
+    <ClCompile Include="core\CCGSLCloudProvision.cpp" />
+    <ClCompile Include="core\CCGSLCloudBackupStore.cpp" />
+    <ClCompile Include="core\CCGSLCloudScheduler.cpp" />
+    <ClCompile Include="core\CCGSLCloudParts.cpp" />
+    <ClCompile Include="core\CCGSLCloudBackupParts.cpp" />
+    <!-- 云存档(复核 R-2):请求归属/反缓存策略的唯一实现(账号层也调它)。 -->
+    <ClCompile Include="core\CCGSLHttpPolicy.cpp" />
+    <!-- 云存档(W-C5,浏览器登录):回环回调监听 + 浏览器登录会话(PKCE S256 /
+         一次性授权码兑换)。**两行都必须在这里** —— 漏登记 = LNK2019 无法解析的外部
+         符号(那正是上一轮 GUI 轮踩过的坑:R-c)。Ws2_32.lib 已在 AdditionalDependencies
+         里,不需要新增链接库。 -->
+    <ClCompile Include="core\CCGSLLoopbackAuth.cpp" />
+    <ClCompile Include="core\CCGSLBrowserLogin.cpp" />
+    <ClCompile Include="core\CCGSLMcpServer.cpp" />
+    <ClCompile Include="core\CCGSLMcpServerToolCatalog.cpp" />
+    <ClCompile Include="core\CCGSLMcpServerAddonInstall.cpp" />
+    <ClCompile Include="core\CCGSLMcpServerCoreYun.cpp" />
+    <ClCompile Include="core\CCGSLMcpServerModrinth.cpp" />
+    <ClCompile Include="core\CCGSLMcpServerProbe.cpp" />
+    <ClCompile Include="core\CCGSLMcpServerToolsAddon.cpp" />
+    <ClCompile Include="core\CCGSLMcpServerToolsAi.cpp" />
+    <ClCompile Include="core\CCGSLMcpServerToolsCore.cpp" />
+    <ClCompile Include="core\CCGSLMcpServerToolsInfo.cpp" />
+    <ClCompile Include="core\CCGSLMcpServerToolsLauncher.cpp" />
+    <ClCompile Include="core\CCGSLMcpServerToolsLifecycle.cpp" />
+    <ClCompile Include="core\CCGSLMcpServerToolsSteam.cpp" />
+    <ClCompile Include="core\CCGSLMcpServerTransports.cpp" />
+    <ClCompile Include="core\CCGSLMcSearch.cpp" />
+    <ClCompile Include="core\CCGSLBedrock.cpp" />
+    <ClCompile Include="core\CCGSLSkills.cpp" />
+    <ClCompile Include="core\CCGSLAssetRepo.cpp" />
+    <ClCompile Include="core\CCGSLIconCache.cpp" />
+    <ClCompile Include="core\CCGSLI18n.cpp" />
+    <ClCompile Include="core\CCGSLI18nDict.cpp" />
+    <ClCompile Include="core\CCGSLStartupController.cpp" />
+    <ClCompile Include="core\CCGSLZipUtils.cpp" />
+    <ClCompile Include="core\CCGSLRconClient.cpp" />
+    <ClCompile Include="core\CCGSLModpackConverter.cpp" />
+    <ClCompile Include="core\CCGSLModpackConverterPipeline.cpp" />
+    <ClCompile Include="core\CCGSLScheduler.cpp" />
+    <ClCompile Include="core\CCGSLAiTaskStore.cpp" />
+    <ClInclude Include="core\CCGSLAiTaskStore.h" />
+    <ClCompile Include="core\CCGSLDownloadApi.cpp" />
+    <ClCompile Include="core\CCGSLDownloadApiFastMirror.cpp" />
+    <ClCompile Include="core\CCGSLDownloadApiCoreYun.cpp" />
+    <ClCompile Include="core\CCGSLDownloadEntries.cpp" />
+    <ClCompile Include="core\CCGSLDownloadTask.cpp" />
+    <ClCompile Include="core\CCGSLDownloadTaskPhases.cpp" />
+    <ClCompile Include="core\CCGSLFabricInstaller.cpp" />
+    <ClCompile Include="core\CCGSLSteamEgg.cpp" />
+    <ClCompile Include="core\CCGSLSteamEggData.cpp" />
+    <ClCompile Include="core\CCGSLSteamServerRegistry.cpp" />
+    <ClCompile Include="core\CCGSLSteamService.cpp" />
+    <ClCompile Include="core\CCGSLSteamServiceDeploy.cpp" />
+    <ClCompile Include="core\CCGSLCryofallRuntime.cpp" />
+    <ClCompile Include="core\CCGSLSteamServiceDirect.cpp" />
+    <ClCompile Include="core\CCGSLSteamServiceStatus.cpp" />
+    <ClCompile Include="core\CCGSLSteamServiceInstall.cpp" />
+    <ClCompile Include="core\CCGSLAiClient.cpp" />
+    <ClCompile Include="core\CCGSLAiSession.cpp" />
+    <ClCompile Include="core\CCGSLLocalAgent.cpp" />
+    <ClCompile Include="core\CCGSLUpdateService.cpp" />
+    <ClCompile Include="core\CCGSLForgeInstaller.cpp" />
+    <ClCompile Include="core\CCGSLQuiltDistribution.cpp" />
+    <ClCompile Include="core\CCGSLForgeInstallerPhases.cpp" />
+    <ClCompile Include="core\CCGSLFolderImport.cpp" />
+    <ClInclude Include="core\CCGSLFolderImport.h" />
+    <ClCompile Include="ui\ActionGuard.cpp" />
+    <ClInclude Include="ui\ActionGuard.h" />
+    <ClCompile Include="ui\AppBus.cpp" />
+    <ClCompile Include="ui\AppBusAiTask.cpp" />
+    <ClCompile Include="ui\AppBusTasks.cpp" />
+    <ClCompile Include="ui\AiTaskRunner.cpp" />
+    <ClInclude Include="ui\AiTaskRunner.h" />
+    <ClCompile Include="ui\AppBusServerEvents.cpp" />
+    <ClCompile Include="ui\AppEvents.cpp" />
+    <ClCompile Include="ui\AppTasks.cpp" />
+    <ClCompile Include="ui\CardUtils.cpp" />
+    <!-- F-378:按变更轴从 CardUtils 分出来 -->
+    <ClCompile Include="ui\StatusDialogs.cpp" />
+    <ClCompile Include="ui\AiTerms.cpp" />
+    <ClCompile Include="ui\ThemeBrush.cpp" />
+    <ClCompile Include="ui\IconUtils.cpp" />
+    <ClCompile Include="ui\I18nApply.cpp" />
+    <ClInclude Include="ui\I18nApply.h" />
+    <ClCompile Include="ui\ServerWindow.xaml.cpp">
+      <DependentUpon>ServerWindow.xaml</DependentUpon>
+    </ClCompile>
+    <ClCompile Include="ui\Pages\ServerOverviewPage.xaml.cpp">
+      <DependentUpon>ServerOverviewPage.xaml</DependentUpon>
+    </ClCompile>
+    <ClCompile Include="ui\Pages\ServerOverviewPageConfig.cpp" />
+    <ClCompile Include="ui\Pages\ServerOverviewPageStats.cpp" />
+    <ClCompile Include="ui\Pages\ServerOverviewPageBackup.cpp" />
+    <ClCompile Include="ui\Pages\ServerOverviewPageRuntime.cpp" />
+    <ClCompile Include="ui\Pages\ServerFilesPage.xaml.cpp">
+      <DependentUpon>ServerFilesPage.xaml</DependentUpon>
+    </ClCompile>
+    <ClCompile Include="ui\Pages\ServerCommandPage.xaml.cpp">
+      <DependentUpon>ServerCommandPage.xaml</DependentUpon>
+    </ClCompile>
+    <ClCompile Include="ui\Pages\ServerCommandPageOutput.cpp" />
+    <ClCompile Include="ui\Pages\ServerSchedulerPage.xaml.cpp">
+      <DependentUpon>ServerSchedulerPage.xaml</DependentUpon>
+    </ClCompile>
+    <ClCompile Include="ui\Pages\ServerAiPage.xaml.cpp">
+      <DependentUpon>ServerAiPage.xaml</DependentUpon>
+    </ClCompile>
+    <ClCompile Include="ui\Pages\ServerSettingsPage.xaml.cpp">
+      <DependentUpon>ServerSettingsPage.xaml</DependentUpon>
+    </ClCompile>
+    <ClCompile Include="ui\Pages\HomePage.xaml.cpp">
+      <DependentUpon>HomePage.xaml</DependentUpon>
+    </ClCompile>
+    <ClCompile Include="ui\Pages\ConfigurePage.xaml.cpp">
+      <DependentUpon>ConfigurePage.xaml</DependentUpon>
+    </ClCompile>
+    <ClCompile Include="ui\Pages\ConfigurePageCreate.cpp" />
+    <ClCompile Include="ui\Pages\ConfigurePageBedrock.cpp" />
+    <ClCompile Include="ui\Pages\ConfigurePageImportFolder.cpp" />
+    <ClCompile Include="ui\Pages\ConfigurePageConvert.cpp" />
+    <ClCompile Include="ui\Pages\ConfigurePageCore.cpp" />
+    <ClCompile Include="ui\Pages\ConfigurePageJava.cpp" />
+    <ClCompile Include="ui\Pages\ConfigurePageCustom.cpp" />
+    <ClCompile Include="ui\Pages\ConfigurePageGuide.cpp" />
+    <ClCompile Include="ui\Pages\ServerManagerPage.xaml.cpp">
+      <DependentUpon>ServerManagerPage.xaml</DependentUpon>
+    </ClCompile>
+    <ClCompile Include="ui\Pages\ServerManagerPageCards.cpp" />
+    <ClCompile Include="ui\Pages\DownloadPage.xaml.cpp">
+      <DependentUpon>DownloadPage.xaml</DependentUpon>
+    </ClCompile>
+    <ClCompile Include="ui\Pages\DownloadPageCore.cpp" />
+    <ClCompile Include="ui\Pages\DownloadPageQueue.cpp" />
+    <ClCompile Include="ui\Pages\DownloadPageQueuePanel.cpp" />
+    <ClCompile Include="ui\Pages\DownloadPageFinish.cpp" />
+    <ClCompile Include="ui\Pages\DownloadPageDownloaded.cpp" />
+    <ClCompile Include="ui\Pages\DownloadPageCoreCards.cpp" />
+    <ClCompile Include="ui\Pages\DownloadPageSource.cpp" />
+    <ClCompile Include="ui\Pages\SteamPage.xaml.cpp">
+      <DependentUpon>SteamPage.xaml</DependentUpon>
+    </ClCompile>
+    <ClCompile Include="ui\Pages\SteamPageGames.cpp" />
+    <ClCompile Include="ui\Pages\SteamPageDeploy.cpp" />
+    <ClCompile Include="ui\Pages\ConsoleCenterPage.xaml.cpp">
+      <DependentUpon>ConsoleCenterPage.xaml</DependentUpon>
+    </ClCompile>
+    <ClCompile Include="ui\Pages\TaskCenterPage.xaml.cpp">
+      <DependentUpon>TaskCenterPage.xaml</DependentUpon>
+    </ClCompile>
+    <ClCompile Include="ui\Pages\TaskFormat.cpp" />
+    <ClCompile Include="ui\PageRegistry.cpp" />
+    <ClCompile Include="ui\Pages\SettingsPage.xaml.cpp">
+      <DependentUpon>SettingsPage.xaml</DependentUpon>
+    </ClCompile>
+    <ClCompile Include="ui\Pages\SettingsPageBuildCore.cpp" />
+    <ClCompile Include="ui\Pages\SettingsPageBuildMisc.cpp" />
+    <ClCompile Include="ui\Pages\CloudSavePage.xaml.cpp">
+      <DependentUpon>CloudSavePage.xaml</DependentUpon>
+    </ClCompile>
+    <ClCompile Include="ui\Pages\CloudSavePageCards.cpp" />
+    <!-- 云存档(P5+P7):服务器卡片 + 备份内容编辑器(从 CloudSavePage.xaml.cpp 按变更轴拆出)。 -->
+    <ClCompile Include="ui\Pages\CloudSavePageServerCards.cpp" />
+    <ClCompile Include="ui\Pages\ModPage.xaml.cpp">
+      <DependentUpon>ModPage.xaml</DependentUpon>
+    </ClCompile>
+    <ClCompile Include="ui\Pages\ModPageCards.cpp" />
+    <ClCompile Include="ui\Pages\ModPageInstall.cpp" />
+    <ClCompile Include="ui\Pages\ModPageInstallFile.cpp" />
+    <ClCompile Include="ui\Pages\ModPageVersionDetect.cpp" />
+    <ClCompile Include="ui\Pages\JavaPage.xaml.cpp">
+      <DependentUpon>JavaPage.xaml</DependentUpon>
+    </ClCompile>
+    <ClCompile Include="ui\Pages\JavaPageInstall.cpp" />
+    <ClCompile Include="third-party\zlib\adler32.c">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="third-party\zlib\crc32.c">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="third-party\zlib\deflate.c">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="third-party\zlib\inffast.c">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="third-party\zlib\inflate.c">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="third-party\zlib\inftrees.c">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="third-party\zlib\trees.c">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="third-party\zlib\zutil.c">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="third-party\zlib\minizip\ioapi.c">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="third-party\zlib\minizip\unzip.c">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="third-party\zlib\minizip\zip.c">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <Midl Include="MainWindow.idl">
+      <SubType>Code</SubType>
+      <DependentUpon>MainWindow.xaml</DependentUpon>
+    </Midl>
+    <Midl Include="ui\ServerWindow.idl" />
+    <Midl Include="ui\Pages\HomePage.idl" />
+    <Midl Include="ui\Pages\ConfigurePage.idl" />
+    <Midl Include="ui\Pages\ServerManagerPage.idl" />
+    <Midl Include="ui\Pages\DownloadPage.idl" />
+    <Midl Include="ui\Pages\SteamPage.idl" />
+    <Midl Include="ui\Pages\ConsoleCenterPage.idl" />
+    <Midl Include="ui\Pages\TaskCenterPage.idl" />
+    <Midl Include="ui\Pages\SettingsPage.idl" />
+    <Midl Include="ui\Pages\CloudSavePage.idl" />
+    <Midl Include="ui\Pages\ModPage.idl" />
+    <Midl Include="ui\Pages\JavaPage.idl" />
+    <Midl Include="ui\Pages\ServerOverviewPage.idl" />
+    <Midl Include="ui\Pages\ServerFilesPage.idl" />
+    <Midl Include="ui\Pages\ServerCommandPage.idl" />
+    <Midl Include="ui\Pages\ServerSchedulerPage.idl" />
+    <Midl Include="ui\Pages\ServerAiPage.idl" />
+    <Midl Include="ui\Pages\ServerSettingsPage.idl" />
+  </ItemGroup>
+  <ItemGroup>
+    <Manifest Include="app.manifest" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Windows.CppWinRT" Version="2.0.250303.1" />
+    <!-- Windows App SDK 走总包(2.4.0)。此前用的是 1.8 的拆分包
+         (Base/Foundation/InteractiveExperiences/WinUI/Runtime),而拆分包并没有
+         2.4.0(WinUI 稳定版停在 2.3.6、Base 停在 2.0.4),总包才有 2.4.0。
+         升级动机:1.8 的 Microsoft.UI.Xaml.dll(3.1.8.0)在下载页/页面切换时
+         会以固定偏移 0x3A7515 触发 fail-fast(0xC000027B,无任何弹窗),见
+         docs 里的排查记录。 -->
+    <PackageReference Include="Microsoft.WindowsAppSDK" Version="2.4.0" />
+  </ItemGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+  <Import Project="CCGSL.XamlNative.targets" />
+  <ImportGroup Label="ExtensionTargets" />
+  <Target Name="CopyWebPNotices" AfterTargets="Build">
+    <MakeDir Directories="$(OutDir)licenses\libwebp" />
+    <Copy SourceFiles="@(WebPNotice)" DestinationFolder="$(OutDir)licenses\libwebp" SkipUnchangedFiles="true" />
+  </Target>
+  <ItemGroup>
+    <WebPNotice Include="third-party\libwebp\COPYING;third-party\libwebp\PATENTS;third-party\libwebp\NOTICES" />
+  </ItemGroup>
+  <!-- 閺堫剙婀撮崶鍓у鐠у嫪楠?JavaLogo/閺嶇绺?logo)闂呭繑鐎鍝勵槻閸掕泛鍩屾潏鎾冲毉閻╊喖缍?
+       鎼存梻鏁ら幐?CCGSL/CoreLogos 閻╃顕捄顖氱窞鐠囪褰?Debug/Release 閸у洭鈧倻鏁ら妴?-->
+  <Target Name="CopyCoreLogos" AfterTargets="Build">
+    <MakeDir Directories="$(OutDir)CCGSL\CoreLogos" />
+    <Copy SourceFiles="@(CoreLogoAsset)" DestinationFolder="$(OutDir)CCGSL\CoreLogos"
+          SkipUnchangedFiles="true" />
+  </Target>
+  <ItemGroup>
+    <CoreLogoAsset Include="assets\CoreLogos\*.*" />
+  </ItemGroup>
+</Project>
+
+

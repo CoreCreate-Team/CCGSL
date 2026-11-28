@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Page
+    x:Class="CCGSL.ServerManagerPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    mc:Ignorable="d">
+
+    <Grid Padding="24">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <StackPanel Grid.Row="0" Orientation="Horizontal" Spacing="12" Margin="0,0,0,16">
+            <TextBlock Text="服务器管理" FontSize="28" FontWeight="SemiBold" VerticalAlignment="Center" />
+            <Button x:Name="CreateButton" Content="新建服务器" Style="{StaticResource AccentButtonStyle}" Click="CreateButton_Click" />
+            <Button x:Name="RefreshButton" Content="刷新" Click="RefreshButton_Click" />
+        </StackPanel>
+
+        <ScrollViewer Grid.Row="1">
+            <StackPanel Spacing="16">
+                <TextBlock x:Name="EmptyTip" Text="还没有服务器，点击右上角「新建服务器」开始吧！" Opacity="0.6"
+                           HorizontalAlignment="Center" Margin="0,60,0,0" Visibility="Collapsed" />
+                <ItemsControl x:Name="CardList">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <!-- 每行 3 张卡片(430×3 ≤ 内容宽),整行动作按钮
+                                 (约 310px)完整可见;四周 8px 留给悬浮动画。 -->
+                            <ItemsWrapGrid Orientation="Horizontal" ItemWidth="430" ItemHeight="166" />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                </ItemsControl>
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
+</Page>

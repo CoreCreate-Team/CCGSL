@@ -1,0 +1,8 @@
+namespace CCGSL
+{
+    [default_interface]
+    runtimeclass AiServerPage : Microsoft.UI.Xaml.Controls.Page
+    {
+        AiServerPage();
+    }
+}

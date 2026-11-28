@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Page
+    x:Class="CCGSL.JavaPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    mc:Ignorable="d">
+
+    <Grid Padding="28">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!-- 顶部:标题 + Java 软件来源 + 自动识别信息;窄窗口自动换行 -->
+        <StackPanel Grid.Row="0" Spacing="12" Margin="0,0,0,12">
+            <TextBlock Text="Java 下载" FontSize="28" FontWeight="SemiBold" />
+            <TextBlock Text="开服需要 Java 运行环境。选择软件来源,点击版本卡片即可自动识别系统、下载安装并配置 PATH。"
+                       Opacity="0.7" TextWrapping="Wrap" />
+            <ItemsControl>
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <ItemsWrapGrid Orientation="Horizontal" />
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center"
+                            Margin="0,0,12,8">
+                    <TextBlock Text="Java 软件来源" VerticalAlignment="Center" Opacity="0.8" />
+                    <ComboBox x:Name="SourceBox" MinWidth="220" VerticalAlignment="Center"
+                              SelectionChanged="SourceBox_SelectionChanged">
+                        <ComboBoxItem Content="Adoptium Temurin" />
+                        <ComboBoxItem Content="Microsoft OpenJDK" />
+                        <ComboBoxItem Content="芯创云" />
+                    </ComboBox>
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center"
+                            Margin="0,0,12,8">
+                    <FontIcon Glyph="&#xE9D9;" FontSize="14" VerticalAlignment="Center" />
+                    <TextBlock x:Name="ArchText" Text="自动识别: Windows x64"
+                               VerticalAlignment="Center" Opacity="0.8" />
+                </StackPanel>
+                <Button x:Name="OracleButton" Content="Oracle 官网"
+                        Margin="0,0,12,8" Click="OracleButton_Click" />
+            </ItemsControl>
+            <TextBlock x:Name="StatusText" Opacity="0.7" VerticalAlignment="Center"
+                       TextWrapping="Wrap" />
+        </StackPanel>
+
+        <Grid Grid.Row="1">
+            <!-- 版本卡片(与模组/插件页一致):GridView 单元格在窄窗口下
+                 收缩到视口宽度,卡片用 MaxWidth 自适应填充,不再溢出裁切 -->
+            <GridView x:Name="JavaCardGrid"
+                      SelectionMode="None" IsItemClickEnabled="False"
+                      ScrollViewer.HorizontalScrollMode="Disabled"
+                      ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                <GridView.ItemContainerStyle>
+                    <Style TargetType="GridViewItem">
+                        <Setter Property="MinWidth" Value="0" />
+                        <Setter Property="MinHeight" Value="0" />
+                        <Setter Property="Padding" Value="0" />
+                        <Setter Property="Margin" Value="0,0,14,14" />
+                        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                        <Setter Property="VerticalContentAlignment" Value="Stretch" />
+                        <Setter Property="Template">
+                            <Setter.Value>
+                                <ControlTemplate TargetType="GridViewItem">
+                                    <Grid Background="Transparent">
+                                        <ContentPresenter x:Name="ContentPresenter"
+                                                          Content="{TemplateBinding Content}"
+                                                          ContentTemplate="{TemplateBinding ContentTemplate}"
+                                                          HorizontalAlignment="Stretch"
+                                                          VerticalAlignment="Stretch"
+                                                          Margin="{TemplateBinding Padding}" />
+                                    </Grid>
+                                </ControlTemplate>
+                            </Setter.Value>
+                        </Setter>
+                    </Style>
+                </GridView.ItemContainerStyle>
+            </GridView>
+
+            <!-- 芯创云网盘:版本卡片一键下载。
+                 用 Grid 行布局(* 行承载卡片网格):窄窗口下卡片换行后
+                 GridView 自带垂直滚动,不会因 StackPanel 无限高度被遮罩 -->
+            <Grid x:Name="OpenlistPanel" Visibility="Collapsed">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+                <StackPanel Grid.Row="0" Orientation="Horizontal" Spacing="12"
+                            Margin="0,0,0,8">
+                    <TextBlock Text="芯创云 · 版本卡片(一键下载)" FontWeight="SemiBold"
+                               VerticalAlignment="Center" />
+                    <Button x:Name="OpenlistButton" Content="打开网页"
+                            Click="OpenlistButton_Click" />
+                </StackPanel>
+                <GridView Grid.Row="1" x:Name="OpenlistCardGrid"
+                          SelectionMode="None" IsItemClickEnabled="False"
+                          ScrollViewer.HorizontalScrollMode="Disabled"
+                          ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                    <GridView.ItemContainerStyle>
+                        <Style TargetType="GridViewItem">
+                            <Setter Property="MinWidth" Value="0" />
+                            <Setter Property="MinHeight" Value="0" />
+                            <Setter Property="Padding" Value="0" />
+                            <Setter Property="Margin" Value="0,0,14,14" />
+                            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                            <Setter Property="VerticalContentAlignment" Value="Stretch" />
+                            <Setter Property="Template">
+                                <Setter.Value>
+                                    <ControlTemplate TargetType="GridViewItem">
+                                        <Grid Background="Transparent">
+                                            <ContentPresenter x:Name="ContentPresenter"
+                                                              Content="{TemplateBinding Content}"
+                                                              ContentTemplate="{TemplateBinding ContentTemplate}"
+                                                              HorizontalAlignment="Stretch"
+                                                              VerticalAlignment="Stretch"
+                                                              Margin="{TemplateBinding Padding}" />
+                                        </Grid>
+                                    </ControlTemplate>
+                                </Setter.Value>
+                            </Setter>
+                        </Style>
+                    </GridView.ItemContainerStyle>
+                </GridView>
+                <TextBlock Grid.Row="2" x:Name="OpenlistStatus" Opacity="0.7" TextWrapping="Wrap" />
+            </Grid>
+        </Grid>
+    </Grid>
+</Page>
