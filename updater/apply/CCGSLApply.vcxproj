@@ -87,6 +87,7 @@
     <ClInclude Include="ApplyCore.h" />
     <ClInclude Include="ApplyStrings.h" />
     <ClInclude Include="..\UpdateProtectedPaths.h" />
+    <ClInclude Include="..\UpdateTrust.h" />
     <ClInclude Include="..\UpdateExitCodes.h" />
     <ClInclude Include="ApplyApp.xaml.h">
       <DependentUpon>ApplyApp.xaml</DependentUpon>

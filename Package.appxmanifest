@@ -7,7 +7,7 @@
   <Identity
     Name="CoreCreateTeam.CoreCreateGameServerLauncher"
     Publisher="CN=CoreCreateTeam"
-    Version="1.0.0.358" />
+    Version="1.0.0.359" />
 
   <Properties>
     <DisplayName>CoreCreateGameServerLauncher</DisplayName>

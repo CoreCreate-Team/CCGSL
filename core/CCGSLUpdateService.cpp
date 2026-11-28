@@ -15,6 +15,7 @@
 #include "CCGSLVersion.h"
 #include "CCGSLVersionGenerated.h"
 #include "CCGSLZipUtils.h"
+#include "../updater/UpdateTrust.h"
 
 #include <algorithm>
 #include <filesystem>
@@ -405,6 +406,12 @@ bool CCGSLUpdateService::launchUpdater(const std::string &staging)
         const std::string exe = fileExists(stagedApply) ? stagedApply : installedUpdater;
         if (!fileExists(exe)) {
             CCGSL_LOG_ERROR("update: 找不到更新执行体(" + stagedApply + " / " + installedUpdater + ")");
+            return false;
+        }
+        ccgsl_update::UpdateTrustLease trustedPayload;
+        ccgsl_update::UpdateTrustFailure trustFailure;
+        if (!trustedPayload.validate(stagingW + L"\\new", &trustFailure)) {
+            CCGSL_LOG_ERROR("update: 更新包签章校验失败: " + wideToUtf8(trustFailure.describe()));
             return false;
         }
         const std::wstring exeW = utf8ToWide(exe);

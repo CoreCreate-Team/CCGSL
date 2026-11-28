@@ -6,6 +6,7 @@
 
 // 受保护目录清单(与更新器共用一份,见该头文件开头的说明)。
 #include "../UpdateProtectedPaths.h"
+#include "../UpdateTrust.h"
 
 #include <shellapi.h>
 #include <tlhelp32.h>
@@ -417,6 +418,15 @@ UINT runApply(const Options& options, const ProgressFn& onProgress)
     }
     logLine(L"所有相关进程已退出,开始替换文件");
 
+    ccgsl_update::UpdateTrustLease trustedPayload;
+    ccgsl_update::UpdateTrustFailure trustFailure;
+    if (!trustedPayload.validate((staging / L"new").wstring(), &trustFailure)) {
+        logLine(L"更新包签章校验失败: " + trustFailure.describe());
+        report({ Phase::Failed, 0, tr(L"更新包安全校验失败"),
+                 tr(L"请重新下载官方安装包,本次未替换程序文件。") });
+        return ccgsl_update::kExitVerifyFailed;
+    }
+
     // 必须扫 new\ 子目录(包内容在那里):传 staging 会把相对路径算成 "new\xxx",
     // 源路径变成 staging\new\new\xxx,整批失败。
     const Staged staged = scanStaging(staging / L"new");
@@ -424,7 +434,9 @@ UINT runApply(const Options& options, const ProgressFn& onProgress)
             + std::to_wstring(staged.dirs.size()) + L" 个");
 
     std::vector<std::wstring> failed;
-    if (!copyAll(staging, target, staged, report, &failed)) {
+    const bool copied = copyAll(staging, target, staged, report, &failed);
+    trustedPayload.reset(); // Allow the later staging cleanup after copying.
+    if (!copied) {
         std::wstring list;
         for (size_t i = 0; i < failed.size() && i < 6; ++i) {
             list += L"  " + failed[i] + L"\n";

@@ -497,6 +497,7 @@
     <ClInclude Include="core\CCGSLLocalAgent.h" />
     <ClInclude Include="core\CCGSLUpdateService.h" />
     <ClInclude Include="core\CCGSLUpdateSources.h" />
+    <ClInclude Include="updater\UpdateTrust.h" />
     <ClInclude Include="core\CCGSLMcpHttpGuard.h" />
     <ClInclude Include="ui\CardUtilsDecodePolicy.h" />
     <ClInclude Include="ui\DecodeQueueStats.h" />
