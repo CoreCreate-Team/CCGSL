@@ -24,6 +24,8 @@
 #include "core/CCGSLServerProcess.h"
 #include "core/CCGSLUpdateService.h"
 #include "core/CCGSLCommon.h"
+#include "core/CCGSLFileUtils.h"
+#include "core/CCGSLThreadApartment.h"
 #include "nlohmann/json.hpp"
 #include "ui/AppBus.h"
 #include "ui/ActionGuard.h"
@@ -73,9 +75,28 @@ using json = nlohmann::json;
     void MainWindow::NavView_ItemInvoked(
         NavigationView const&, NavigationViewItemInvokedEventArgs const& args)
     {
-        // SelectionChanged already handles navigation for regular items;
-        // ItemInvoked is only kept for the Settings item so a single click
-        // does not create the page twice.
+        if (args.InvokedItemContainer() == NavCoreYun()) {
+            ccgsl::ui::runUiAction("MainWindow", "OpenCoreYun", []() {
+                ccgsl::AppBus::instance().runWorker([]() {
+                    bool opened = false;
+                    try {
+                        ccgsl::ensureThreadApartment();
+                        opened = ccgsl::openWebUrlChecked("https://www.coreyun.net");
+                    } catch (...) {
+                        CCGSL_LOG_WARNING("CoreYun: system browser launch failed");
+                    }
+                    if (!opened) {
+                        ccgsl::AppBus::instance().dispatch([]() {
+                            ccgsl::ui::notifyUiFailure(
+                                ccgsl::tr(L"无法打开系统浏览器") + L"：https://www.coreyun.net");
+                        });
+                    }
+                });
+            });
+            return;
+        }
+        // Regular pages use SelectionChanged; Settings uses ItemInvoked
+        // so a single click does not create the page twice.
         if (args.IsSettingsInvoked()) {
             ccgsl::AppBus::instance().dispatch([this]() { ApplyTag("settings"); });
         }

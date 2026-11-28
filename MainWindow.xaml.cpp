@@ -69,6 +69,7 @@ using json = nlohmann::json;
             NavSteam().Content(box_value(ccgsl::tr(L"Steam 游戏")));
             NavConsole().Content(box_value(ccgsl::tr(L"监控")));
             NavTasks().Content(box_value(ccgsl::tr(L"任务中心")));
+            NavCoreYun().Content(box_value(ccgsl::tr(L"芯创云")));
             if (const auto si = NavView().SettingsItem().try_as<ContentControl>()) {
                 si.Content(box_value(ccgsl::tr(L"设置")));
             }
