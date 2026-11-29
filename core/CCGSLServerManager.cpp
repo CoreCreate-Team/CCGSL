@@ -161,6 +161,26 @@ std::string CCGSLServerManager::serverDir(const std::string& name) const
     return ccgsl::serverRootDir() + "/" + name;
 }
 
+std::string CCGSLServerManager::registeredInstallDirectory(const json& registered,
+                                                          std::string& error) const
+{
+    error.clear();
+    const std::string name = jget(registered, "name", std::string());
+    const auto config = readServerConfig(name);
+    const auto localExtra = jget(config, "extra_data", json::object());
+    const auto listedExtra = jget(registered, "extra_data", json::object());
+    for (const auto* extra : {&localExtra, &listedExtra}) {
+        if (extra->contains(kExternalDirKey) && !extra->at(kExternalDirKey).is_string()) {
+            error = "服务器目录设置无效，请重新选择服务器文件夹。";
+            return {};
+        }
+    }
+    const auto local = jget(localExtra, kExternalDirKey, std::string());
+    if (!local.empty()) return local;
+    const auto listed = jget(listedExtra, kExternalDirKey, std::string());
+    return listed.empty() ? serverDir(name) : listed;
+}
+
 bool CCGSLServerManager::isExternalServer(const std::string& name) const
 {
     const json cfg = readServerConfig(name);
@@ -255,7 +275,13 @@ DeploymentWriterReservation CCGSLServerManager::reserveDeploymentWriter(
         error = "服务器登记已变化，未开始部署，请刷新后重试。"; return {};
     }
     std::filesystem::path actual, requested;
-    if (!deploymentReservationDetail::canonicalPath(fsPath(serverDir(name)), actual, error)
+    json registered = {{"name", name}};
+    for (const auto& entry : readGlobalList()) {
+        if (jget(entry, "name", std::string()) == name) { registered = entry; break; }
+    }
+    const auto directory = registeredInstallDirectory(registered, error);
+    if (directory.empty()
+        || !deploymentReservationDetail::canonicalPath(fsPath(directory), actual, error)
         || !deploymentReservationDetail::canonicalPath(fsPath(installDirectory), requested, error)) return {};
     if (!deploymentReservationDetail::containsPath(actual, requested)
         || !deploymentReservationDetail::containsPath(requested, actual)) {

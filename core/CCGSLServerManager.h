@@ -152,6 +152,8 @@ public:
     std::string deleteServer(const std::string& name);
     bool serverExists(const std::string& name) const;
     std::string serverDir(const std::string& name) const;
+    // Resolve the effective install directory, including imports saved only in the global list.
+    std::string registeredInstallDirectory(const json& registered, std::string& error) const;
     // 外部控制器模式:服务器目录指向用户原文件夹(不复制、不写入)。
     bool isExternalServer(const std::string& name) const;
     json readServerConfig(const std::string& name) const;

@@ -43,7 +43,7 @@ using namespace Microsoft::UI::Xaml::Media;
 namespace winrt::CCGSL::implementation
 {
 #include "ModPageDetail.h"
-#include "ModPageDetailDialogs.h"
+
 
     ModPage::ModPage()
     {
@@ -63,6 +63,7 @@ namespace winrt::CCGSL::implementation
             if (!strong || !strong->uiAlive()) {
                 return;
             }
+            strong->RefreshCart(true);
             strong->StartInitialLoad();
         });
     }
@@ -189,14 +190,8 @@ namespace winrt::CCGSL::implementation
                     });
                 });
         } else if (srcIdx == 1) {
-            // 用户自填优先,留空则用内置 Key(见 core/CCGSLCurseForgeKey.h)。
-            const std::string key = ccgsl::curseForgeApiKey();
-            if (key.empty()) return;
             const bool mcim = mcimOn(McimToggle());
-            const std::wstring base = ccgsl::utf8ToWide(mcim ? mcimCfBase() : std::string("https://api.curseforge.com"));
-            ccgsl::CCGSLDownloadApi::instance().fetchJsonHeaders(
-                base + L"/v1/minecraft/version?sortDescending=true",
-                { { L"x-api-key", ccgsl::utf8ToWide(key) } },
+            fetchCurseForge("/v1/minecraft/version?sortDescending=true", mcim,
                 [weak](const json& v) {
                     if (hasError(v) || !v.is_object() || !v.contains("data") || !v["data"].is_array()) {
                         return;
@@ -280,15 +275,6 @@ namespace winrt::CCGSL::implementation
                 });
             });
         } else if (srcIdx == 1) {
-            // 用户自填优先,留空则用内置 Key(见 core/CCGSLCurseForgeKey.h)。
-            const std::string key = ccgsl::curseForgeApiKey();
-            if (key.empty()) {
-                StatusText().Text(ccgsl::tr(L"CurseForge 需要 API Key:请到「设置 → 整合包转换」填写后使用。"));
-                ModCardGrid().Items().Clear();
-                return;
-            }
-            const std::wstring base = ccgsl::utf8ToWide(
-                mcim ? mcimCfBase() : std::string("https://api.curseforge.com"));
             std::string u = "/v1/mods/search?gameId=432&pageSize=" + std::to_string(kSearchPageSize)
                             + "&index=" + std::to_string(offset)
                             + "&sortField=2&sortOrder=desc";
@@ -297,8 +283,7 @@ namespace winrt::CCGSL::implementation
             if (typeIdx == 2) u += "&classId=5";
             if (!q.empty()) u += "&searchFilter=" + urlEncode(q);
             if (!ver.empty()) u += "&gameVersion=" + urlEncode(ver);
-            ccgsl::CCGSLDownloadApi::instance().fetchJsonHeaders(
-                base + ccgsl::utf8ToWide(u), { { L"x-api-key", ccgsl::utf8ToWide(key) } },
+            if (!fetchCurseForge(u, mcim,
                 [weak, gen](const json& v) {
                     const std::string text = hasError(v) ? std::string() : v.dump();
                     ccgsl::AppBus::instance().dispatch([weak, text, gen]() {
@@ -306,7 +291,10 @@ namespace winrt::CCGSL::implementation
                             strong->ApplyList(text, gen);
                         }
                     });
-                });
+                })) {
+                StatusText().Text(ccgsl::tr(L"CurseForge 需要 API Key:请到「设置 → 整合包转换」填写后使用。"));
+                ModCardGrid().Items().Clear();
+            }
         } else {
             // Hangar 仅有插件资源。
             if (typeIdx == 1) {

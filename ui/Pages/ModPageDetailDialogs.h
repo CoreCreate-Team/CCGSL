@@ -4,43 +4,18 @@
 // 仅在 ModPage 相关 cpp 的 implementation 命名空间内包含。
 
 namespace {
-    ProjectInfo parseProject(const std::string& source, const json& raw)
+    bool hangarProxy(const std::string& loader)
     {
-        ProjectInfo p;
-        if (source == "modrinth") {
-            p.source = "modrinth";
-            p.id = ccgsl::jget(raw, "project_id", std::string());
-            p.title = ccgsl::jget(raw, "title", std::string());
-            p.desc = ccgsl::jget(raw, "description", std::string());
-            p.iconUrl = ccgsl::jget(raw, "icon_url", std::string());
-            if (p.id.empty() || p.title.empty()) {
-                p.id.clear();
-            }
-        } else if (source == "curseforge") {
-            p.source = "curseforge";
-            p.id = std::to_string(ccgsl::jget(raw, "id", 0LL));
-            p.title = ccgsl::jget(raw, "name", std::string());
-            p.desc = ccgsl::jget(raw, "summary", std::string());
-            if (raw.contains("logo") && raw["logo"].is_object()) {
-                p.iconUrl = ccgsl::jget(raw["logo"], "thumbnailUrl", std::string());
-            }
-            if (p.id == "0" || p.title.empty()) {
-                p.id.clear();
-            }
-        } else {
-            p.source = "hangar";
-            // Hangar 项目键 = namespace.slug(搜索响应无顶层 slug 字段)。
-            const json& ns = raw.contains("namespace") ? raw["namespace"] : json::object();
-            p.slug = ccgsl::jget(ns, "slug", std::string());
-            p.id = p.slug;
-            p.title = ccgsl::jget(raw, "name", std::string());
-            p.desc = ccgsl::jget(raw, "description", std::string());
-            p.iconUrl = ccgsl::jget(raw, "avatarUrl", std::string());
-            if (p.slug.empty() || p.title.empty()) {
-                p.id.clear();
-            }
-        }
-        return p;
+        return loader == "VELOCITY" || loader == "WATERFALL";
+    }
+
+    std::string selectedGameVersion(const std::shared_ptr<InstallDialogState>& st)
+    {
+        if (st->proxyVersion.Visibility() == Visibility::Visible)
+            return ccgsl::wideToUtf8(st->proxyVersion.Text().c_str());
+        if (st->gvBox.SelectedIndex() < 0) return {};
+        auto mc = ccgsl::wideToUtf8(unbox_value<hstring>(st->gvBox.SelectedItem()).c_str());
+        return mc == "加载中…" ? std::string{} : mc.substr(0, mc.find(" (检测到)"));
     }
 
     // 安装选项弹窗的内容面板(模式切换/提示/自定义区/加载器选项)。
@@ -51,7 +26,7 @@ namespace {
     {
         StackPanel panel;
         panel.Spacing(10);
-        panel.MinWidth(480);
+        panel.HorizontalAlignment(HorizontalAlignment::Stretch);
 
         ComboBox modeBox;
         modeBox.Items().Append(box_value(L"智能安装(推荐)"));
@@ -62,7 +37,7 @@ namespace {
         panel.Children().Append(modeBox);
 
         std::wstring smartText = L"智能安装:游戏版本 ";
-        smartText += mcDetected.empty() ? L"未检测到(将取最新适配版)" : ccgsl::utf8ToWide(mcDetected);
+        smartText += mcDetected.empty() ? L"未检测到，请选择版本" : ccgsl::utf8ToWide(mcDetected);
         smartText += L";加载器 ";
         smartText += loaderDetected.empty() ? L"未检测到" : ccgsl::utf8ToWide(loaderDetected);
         TextBlock tip;
@@ -78,7 +53,7 @@ namespace {
         gvLabel.Opacity(0.7);
         custom.Children().Append(gvLabel);
         ComboBox gvBox;
-        gvBox.MinWidth(430);
+        gvBox.HorizontalAlignment(HorizontalAlignment::Stretch);
         gvBox.Items().Append(box_value(L"加载中…"));
         Microsoft::UI::Xaml::Automation::AutomationProperties::SetAutomationId(gvBox, L"InstallGameVersionBox");
         Microsoft::UI::Xaml::Automation::AutomationProperties::SetName(gvBox, L"游戏版本");
@@ -88,16 +63,20 @@ namespace {
         ldLabel.Opacity(0.7);
         custom.Children().Append(ldLabel);
         ComboBox loaderBox;
-        loaderBox.MinWidth(430);
+        loaderBox.HorizontalAlignment(HorizontalAlignment::Stretch);
         Microsoft::UI::Xaml::Automation::AutomationProperties::SetAutomationId(loaderBox, L"InstallLoaderBox");
         Microsoft::UI::Xaml::Automation::AutomationProperties::SetName(loaderBox, L"加载器");
         custom.Children().Append(loaderBox);
+        TextBox proxyVersion;
+        proxyVersion.Header(box_value(ccgsl::tr(L"代理软件版本")));
+        proxyVersion.Visibility(Visibility::Collapsed);
+        custom.Children().Append(proxyVersion);
         TextBlock rvLabel;
         rvLabel.Text(ccgsl::tr(L"模组发布版本"));
         rvLabel.Opacity(0.7);
         custom.Children().Append(rvLabel);
         ComboBox verBox;
-        verBox.MinWidth(430);
+        verBox.HorizontalAlignment(HorizontalAlignment::Stretch);
         Microsoft::UI::Xaml::Automation::AutomationProperties::SetAutomationId(verBox, L"InstallVersionBox");
         Microsoft::UI::Xaml::Automation::AutomationProperties::SetName(verBox, L"模组发布版本");
         custom.Children().Append(verBox);
@@ -109,7 +88,7 @@ namespace {
         custom.Visibility(Visibility::Collapsed);
         panel.Children().Append(custom);
 
-        modeBox.SelectionChanged([custom](IInspectable const& sender, SelectionChangedEventArgs const&) {
+        modeBox.SelectionChanged([custom](winrt::Windows::Foundation::IInspectable const& sender, SelectionChangedEventArgs const&) {
             const auto cb = sender.try_as<ComboBox>();
             if (!cb) return;
             custom.Visibility(cb.SelectedIndex() == 1 ? Visibility::Visible : Visibility::Collapsed);
@@ -122,8 +101,22 @@ namespace {
         // 默认项判定又是三组裸字符串比较;现在表与判定都在
         // ccgsl::ui::loaderOptionsForSource()/isDefaultFor() 里(顺序/显示名不变)。
         {
-            const std::vector<ccgsl::ui::LoaderOption> opts =
+            auto opts =
                 ccgsl::ui::loaderOptionsForSource(project.source);
+            if (project.source == "curseforge" && (project.kind == "plugin" ||
+                (cfDetected == 0 && !loaderDetected.empty()))) {
+                opts = {{ccgsl::ui::LoaderVocab::CurseForge, "0", L"Bukkit 插件"}};
+            }
+            // Once the server loader is known, custom mode selects a release for that loader.
+            if (!loaderDetected.empty()) {
+                std::string value = loaderDetected;
+                if (project.source == "curseforge") value = std::to_string(cfDetected);
+                const auto found = std::find_if(opts.begin(), opts.end(), [&](const auto& option) {
+                    return option.value == value;
+                });
+                if (found != opts.end()) opts = {*found};
+                else opts = {{ccgsl::ui::loaderVocabForSource(project.source), value, ccgsl::utf8ToWide(value)}};
+            }
             int defIdx = -1;
             for (size_t i = 0; i < opts.size(); ++i) {
                 loaderBox.Items().Append(box_value(hstring(opts[i].label)));
@@ -134,6 +127,20 @@ namespace {
             loaderBox.SelectedIndex(defIdx);
         }
 
+        const auto showVersion = [gvBox, gvLabel, proxyVersion, source = project.source,
+                                  options = st->loaderValues](const ComboBox& combo) {
+            const int i = combo.SelectedIndex();
+            const bool proxy = source == "hangar" && i >= 0 && static_cast<size_t>(i) < options->size()
+                && hangarProxy(options->at(i).value);
+            gvBox.Visibility(proxy ? Visibility::Collapsed : Visibility::Visible);
+            gvLabel.Visibility(gvBox.Visibility());
+            proxyVersion.Visibility(proxy ? Visibility::Visible : Visibility::Collapsed);
+        };
+        showVersion(loaderBox);
+        loaderBox.SelectionChanged([showVersion](winrt::Windows::Foundation::IInspectable const& sender, auto&&) {
+            if (auto combo = sender.try_as<ComboBox>()) showVersion(combo);
+        });
+        st->proxyVersion = proxyVersion;
         st->modeBox = modeBox;
         st->gvBox = gvBox;
         st->loaderBox = loaderBox;
@@ -149,19 +156,6 @@ namespace {
                               const std::shared_ptr<InstallDialogState>& st,
                               const std::string& mcDetected)
     {
-        std::wstring u;
-        bool withKey = false;
-        std::vector<std::pair<std::wstring, std::wstring>> headers;
-        if (project.source == "curseforge") {
-            const std::string base = mcim ? mcimCfBase() : std::string("https://api.curseforge.com");
-            u = ccgsl::utf8ToWide(base + "/v1/minecraft/version?sortDescending=true");
-            const std::string key = ccgsl::curseForgeApiKey();
-            headers.push_back({ L"x-api-key", ccgsl::utf8ToWide(key) });
-            withKey = true;
-        } else {
-            const std::string base = mcim ? mcimModrinthBase() : std::string("https://api.modrinth.com");
-            u = ccgsl::utf8ToWide(base + "/v2/tag/game_version");
-        }
         const auto fill = [weak, st, mcDetected](const json& v) {
             if (hasError(v)) return;
             std::vector<std::string> vers;
@@ -181,7 +175,7 @@ namespace {
             }
             if (vers.empty()) return;
             ccgsl::AppBus::instance().dispatch([weak, st, vers, mcDetected]() {
-                if (const auto strong = weak.get()) {
+                if (const auto strong = weak.get(); strong && strong->uiAlive() && !st->closed) {
                     try {
                         st->gvBox.Items().Clear();
                         int sel = -1;
@@ -203,10 +197,12 @@ namespace {
                 }
             });
         };
-        if (withKey) {
-            ccgsl::CCGSLDownloadApi::instance().fetchJsonHeaders(u, headers, fill);
+        if (project.source == "curseforge") {
+            if (!fetchCurseForge("/v1/minecraft/version?sortDescending=true", mcim, fill))
+                st->rvHint.Text(ccgsl::tr(L"请先在设置中填写 CurseForge API Key。"));
         } else {
-            ccgsl::CCGSLDownloadApi::instance().fetchJson(u, fill);
+            const auto base = mcim ? mcimModrinthBase() : std::string("https://api.modrinth.com");
+            ccgsl::CCGSLDownloadApi::instance().fetchJson(ccgsl::utf8ToWide(base + "/v2/tag/game_version"), fill);
         }
     }
 
@@ -216,19 +212,13 @@ namespace {
         const ProjectInfo& project, bool mcim, const std::shared_ptr<InstallDialogState>& st)
     {
         return [weak, project, mcim, st](bool force) {
-            if (st->gvBox.SelectedIndex() < 0 || st->loaderBox.SelectedIndex() < 0) {
+            if (st->closed || st->loaderBox.SelectedIndex() < 0) return;
+            const auto mc = selectedGameVersion(st);
+            if (mc.empty()) {
+                st->loadedKey->clear();
+                st->verKeys->clear();
+                st->verBox.Items().Clear();
                 return;
-            }
-            std::wstring gvText(winrt::unbox_value<hstring>(st->gvBox.SelectedItem()));
-            std::string mc = ccgsl::wideToUtf8(gvText);
-            if (mc == "加载中…" || mc.empty()) {
-                return; // 游戏版本列表尚未就绪,等回填触发的 SelectionChanged 再查询
-            }
-            // 去掉「(检测到)」后缀。
-            const std::string mcSuffix = "\x20(检测到)";
-            const size_t sufPos = mc.find(mcSuffix);
-            if (sufPos != std::string::npos) {
-                mc = mc.substr(0, sufPos);
             }
             // F-511:值走 LoaderOption(缓存键与查询串都用平台原样值 value)。
             const std::string loader = (*st->loaderValues)[st->loaderBox.SelectedIndex()].value;
@@ -237,12 +227,13 @@ namespace {
                 return;
             }
             *st->loadedKey = key;
+            st->verBox.Items().Clear();
+            st->verKeys->clear();
             ccgsl::AppBus::instance().dispatch([st]() {
                 try { st->rvHint.Text(ccgsl::tr(L"正在查询发布版本…")); } catch (...) {}
             });
             std::wstring u;
-            bool withKey = false;
-            std::vector<std::pair<std::wstring, std::wstring>> headers;
+            std::string curseForgePath;
             if (project.source == "modrinth") {
                 const std::string base = mcim ? mcimModrinthBase() : std::string("https://api.modrinth.com");
                 std::string us = base + "/v2/project/" + urlEncode(project.id) + "/version?";
@@ -250,17 +241,12 @@ namespace {
                 us += "game_versions=%5B%22" + urlEncode(mc) + "%22%5D";
                 u = ccgsl::utf8ToWide(us);
             } else if (project.source == "curseforge") {
-                const std::string base = mcim ? mcimCfBase() : std::string("https://api.curseforge.com");
-                std::string us = base + "/v1/mods/" + project.id + "/files?pageSize=50&gameVersion="
-                                 + urlEncode(mc) + "&modLoaderType=" + loader;
-                u = ccgsl::utf8ToWide(us);
-                const std::string k = ccgsl::curseForgeApiKey();
-                headers.push_back({ L"x-api-key", ccgsl::utf8ToWide(k) });
-                withKey = true;
+                curseForgePath = "/v1/mods/" + project.id + "/files?pageSize=50&gameVersion=" + urlEncode(mc);
+                if (loader != "0") curseForgePath += "&modLoaderType=" + loader;
             } else {
                 u = ccgsl::utf8ToWide(
                     "https://hangar.papermc.io/api/v1/projects/" + urlEncode(project.slug)
-                    + "/versions?limit=50&platform=" + loader);
+                    + "/versions?limit=50&platform=" + loader + "&platformVersion=" + urlEncode(mc));
             }
             const auto fill = [weak, project, st, key](const json& v) {
                 if (hasError(v)) {
@@ -268,26 +254,22 @@ namespace {
                     // 显示「该组合没有可用发布版本」而非网络错误。
                     const std::string err = v["__error"].get<std::string>();
                     if (err.find("404") != std::string::npos) {
-                        const json emptyList = json::array();
-                        // 走同一收尾逻辑(items 为空 → 提示无可用版本)。
-                        const json& use = emptyList;
                         ccgsl::AppBus::instance().dispatch(
-                            [weak, st, key, use]() {
+                            [weak, st, key]() {
                                 if (const auto strong = weak.get()) {
                                     try {
-                                        if (*st->loadedKey != key) return;
+                                        if (st->closed || *st->loadedKey != key) return;
                                         st->verBox.Items().Clear();
                                         st->verKeys->clear();
                                         st->rvHint.Text(ccgsl::tr(L"该组合没有可用发布版本。"));
-                                        strong->m_verList = use;
-                                        strong->m_verListKey = key;
                                     } catch (...) {
                                     }
                                 }
                             });
                         return;
                     }
-                    ccgsl::AppBus::instance().dispatch([st]() {
+                    ccgsl::AppBus::instance().dispatch([st, key]() {
+                        if (st->closed || *st->loadedKey != key) return;
                         try { st->rvHint.Text(ccgsl::tr(L"发布版本查询失败:请检查网络后重试。")); } catch (...) {}
                     });
                     return;
@@ -299,7 +281,8 @@ namespace {
                         const std::string vn = ccgsl::jget(e, "version_number", std::string());
                         if (vn.empty()) continue;
                         const std::string vt = ccgsl::jget(e, "version_type", std::string());
-                        items.push_back({ vn, ccgsl::utf8ToWide(vn + " (" + vt + ")") });
+                        const auto id = ccgsl::jget(e, "id", std::string());
+                        if (!id.empty()) items.push_back({ id, ccgsl::utf8ToWide(vn + " (" + vt + ")") });
                     }
                 } else if (project.source == "curseforge" && v.is_object() && v.contains("data")
                            && v["data"].is_array()) {
@@ -307,7 +290,8 @@ namespace {
                         if (!f.is_object()) continue;
                         const std::string dn = ccgsl::jget(f, "displayName", std::string());
                         if (dn.empty()) continue;
-                        items.push_back({ dn, ccgsl::utf8ToWide(dn) });
+                        const auto id = ccgsl::jget(f, "id", 0LL);
+                        if (id > 0) items.push_back({ std::to_string(id), ccgsl::utf8ToWide(dn) });
                     }
                 } else if (project.source == "hangar" && v.is_object() && v.contains("result")
                            && v["result"].is_array()) {
@@ -319,10 +303,10 @@ namespace {
                     }
                 }
                 ccgsl::AppBus::instance().dispatch(
-                    [weak, st, items, key, v]() {
+                    [weak, st, items, key]() {
                         if (const auto strong = weak.get()) {
                             try {
-                                if (*st->loadedKey != key) return; // 组合已切换,丢弃过期响应
+                                if (st->closed || *st->loadedKey != key) return; // 组合已切换,丢弃过期响应
                                 st->verBox.Items().Clear();
                                 st->verKeys->clear();
                                 for (const auto& it : items) {
@@ -330,22 +314,22 @@ namespace {
                                     st->verKeys->push_back(it.first);
                                 }
                                 if (!items.empty()) {
-                                    st->verBox.SelectedIndex(0);
+                                    const auto prev = std::find(st->verKeys->begin(), st->verKeys->end(), st->previousVersion);
+                                    st->verBox.SelectedIndex(prev == st->verKeys->end()
+                                        ? 0 : static_cast<int>(prev - st->verKeys->begin()));
                                     st->rvHint.Text(hstring(L"共 " + std::to_wstring(items.size())
                                                         + L" 个发布版本"));
                                 } else {
                                     st->rvHint.Text(ccgsl::tr(L"该组合没有可用发布版本。"));
                                 }
-                                // 缓存列表,下载时按版本号取直链。
-                                strong->m_verList = v;
-                                strong->m_verListKey = key;
                             } catch (...) {
                             }
                         }
                     });
             };
-            if (withKey) {
-                ccgsl::CCGSLDownloadApi::instance().fetchJsonHeaders(u, headers, fill);
+            if (!curseForgePath.empty()) {
+                if (!fetchCurseForge(curseForgePath, mcim, fill))
+                    st->rvHint.Text(ccgsl::tr(L"请先在设置中填写 CurseForge API Key。"));
             } else {
                 ccgsl::CCGSLDownloadApi::instance().fetchJson(u, fill);
             }

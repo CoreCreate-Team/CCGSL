@@ -25,12 +25,20 @@ struct ModInstallTarget {
     std::string root;
     std::string type;
     std::string coreName;
-    std::string directory;
     std::wstring error;
 };
 
 ModInstallTarget resolveModInstallTarget(const nlohmann::json& registeredServer);
 ModInstallTarget resolveModInstallTarget(const std::string& serverName);
+struct ModInstallEnvironment {
+    std::string directory;
+    std::string loader;
+    int cfLoader = 0;
+    std::wstring error;
+};
+ModInstallEnvironment modInstallEnvironment(const ModInstallTarget& target,
+                                           const std::string& source,
+                                           const std::string& projectKind);
 std::filesystem::path prepareModInstallFile(const std::filesystem::path& directory,
                                             const std::string& fileName, std::wstring& error);
 

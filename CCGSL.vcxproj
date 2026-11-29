@@ -482,6 +482,10 @@
     <ClInclude Include="core\CCGSLZipUtils.h" />
     <ClInclude Include="core\CCGSLRconClient.h" />
     <ClInclude Include="core\CCGSLScheduler.h" />
+    <ClInclude Include="core\CCGSLAddonCatalog.h" />
+    <ClInclude Include="core\CCGSLAddonIdentity.h" />
+    <ClInclude Include="core\CCGSLAddonInstallPlan.h" />
+    <ClInclude Include="core\CCGSLAddonPlanPolicy.h" />
     <ClInclude Include="core\CCGSLDownloadApi.h" />
     <ClInclude Include="core\CCGSLDownloadApiDetail.h" />
     <ClInclude Include="core\CCGSLDownloadEntries.h" />
@@ -572,6 +576,8 @@
          两个入口共用它:云存档页的服务器卡片(备份前)+ 设置页的自动备份列表(自动备份前)。 -->
     <ClInclude Include="ui\Pages\BackupContentEditor.h" />
     <ClInclude Include="ui\Pages\ModPage.h" />
+    <ClInclude Include="ui\Pages\ModInstallQueue.h" />
+    <ClInclude Include="ui\Pages\ModProjectInfo.h" />
     <ClInclude Include="ui\Pages\JavaPage.h" />
     <!-- 页面级共享头(单来源,B4b 新增两个;前三者是 A30/B4a-2 补登记) -->
     <ClInclude Include="ui\Pages\PageHelpers.h" />
@@ -771,6 +777,8 @@
     <ClCompile Include="core\CCGSLScheduler.cpp" />
     <ClCompile Include="core\CCGSLAiTaskStore.cpp" />
     <ClInclude Include="core\CCGSLAiTaskStore.h" />
+    <ClCompile Include="core\CCGSLAddonInstallPlan.cpp" />
+    <ClCompile Include="core\CCGSLAddonIdentity.cpp" />
     <ClCompile Include="core\CCGSLDownloadApi.cpp" />
     <ClCompile Include="core\CCGSLDownloadApiFastMirror.cpp" />
     <ClCompile Include="core\CCGSLDownloadApiCoreYun.cpp" />

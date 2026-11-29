@@ -17,6 +17,7 @@
 #include "ModPageVersionDetect.h"
 
 #include "core/CCGSLCommon.h"
+#include "core/CCGSLCoreProfile.h"
 #include "core/CCGSLFileUtils.h"
 #include "core/CCGSLFolderImport.h"
 #include "core/CCGSLJsonSafe.h"
@@ -45,20 +46,12 @@ ModInstallTarget resolveModInstallTarget(const json& registeredServer)
         return target;
     }
     auto& manager = CCGSLServerManager::instance();
-    const auto config = manager.readServerConfig(name);
-    const auto registeredExtra = jget(registeredServer, "extra_data", json::object());
-    const auto configExtra = jget(config, "extra_data", json::object());
-    if ((configExtra.contains(kExternalDirKey) && !configExtra[kExternalDirKey].is_string())
-        || (registeredExtra.contains(kExternalDirKey) && !registeredExtra[kExternalDirKey].is_string())) {
-        target.error = L"服务器目录设置无效，请重新选择服务器文件夹。";
+    std::string directoryError;
+    target.root = manager.registeredInstallDirectory(registeredServer, directoryError);
+    if (!directoryError.empty()) {
+        target.error = utf8ToWide(directoryError);
         return target;
     }
-    const auto registeredRoot = jget(registeredExtra, kExternalDirKey, std::string());
-    const auto configRoot = jget(configExtra, kExternalDirKey, std::string());
-    // The manager's ordinary resolver reads per-server metadata. An import can
-    // exist only in the global list when the user enables global-only storage.
-    target.root = configRoot.empty() ? registeredRoot : configRoot;
-    if (target.root.empty()) target.root = manager.serverDir(name);
 
     target.type = jget(registeredServer, "server_type", std::string());
     target.coreName = jget(registeredServer, "core_file_name", std::string());
@@ -87,11 +80,53 @@ ModInstallTarget resolveModInstallTarget(const json& registeredServer)
         if (std::filesystem::is_directory(rootPath / "plugins", ec)
             && !std::filesystem::is_directory(rootPath / "mods", ec)) {
             target.type = "spigot";
-            canonical = "spigot";
         }
     }
-    target.directory = target.root + (isPluginFamily(canonical) ? "/plugins" : "/mods");
     return target;
+}
+
+ModInstallEnvironment modInstallEnvironment(const ModInstallTarget& target,
+                                           const std::string& source,
+                                           const std::string& projectKind)
+{
+    ModInstallEnvironment env;
+    env.error = target.error;
+    if (!env.error.empty()) return env;
+
+    auto canonical = canonicalCoreType(target.type);
+    if (canonical.empty()) canonical = canonicalCoreType(target.coreName);
+    auto profile = coreProfileFor(target.coreName, target.type);
+    if (profile.flavor == CoreFlavor::Unknown) profile = coreProfileFor(target.type);
+    if (profile.edition == CoreEdition::Bedrock || profile.flavor == CoreFlavor::Steam
+        || profile.flavor == CoreFlavor::Vanilla) {
+        env.error = L"这台服务器不支持安装 Java 模组或插件。";
+        return env;
+    }
+    const bool hybrid = profile.flavor == CoreFlavor::Hybrid;
+    const bool pluginServer = profile.flavor == CoreFlavor::Plugin || isPluginFamily(canonical);
+    const bool plugin = source == "hangar" || projectKind == "plugin"
+        || (projectKind.empty() && pluginServer);
+    if ((plugin && profile.flavor == CoreFlavor::Modded)
+        || (!plugin && pluginServer && !hybrid)) {
+        env.error = plugin ? L"这个插件需要支持插件的服务器。" : L"这个模组需要支持模组的服务器。";
+        return env;
+    }
+    // Sponge loads its plugins from mods/. Bukkit hybrids have two distinct directories.
+    const bool sponge = canonical == "sponge";
+    env.directory = target.root + (plugin && !sponge ? "/plugins" : "/mods");
+    if (plugin) {
+        env.loader = sponge ? "sponge" : (hybrid ? "spigot" : modrinthLoaderFor(canonical));
+    } else {
+        const std::string name = toLower(target.coreName);
+        if (hybrid) {
+            if (canonical == "banner" || name.find("fabric") != std::string::npos) canonical = "fabric";
+            else if (name.find("neoforge") != std::string::npos || profile.family == "spongeneo") canonical = "neoforge";
+            else if (name.find("forge") != std::string::npos || name.find("magma") != std::string::npos) canonical = "forge";
+        }
+        env.loader = modrinthLoaderFor(canonical);
+        env.cfLoader = cfLoaderFor(canonical);
+    }
+    return env;
 }
 
 ModInstallTarget resolveModInstallTarget(const std::string& serverName)

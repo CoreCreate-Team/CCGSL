@@ -37,24 +37,6 @@ namespace {
         return out;
     }
 
-    // 服务器类型 → Modrinth loader 名(空 = 不限加载器)。
-    // 分类一律派生自 ccgsl::canonicalCoreType + modrinthLoaderFor(单一实现)。
-    std::string modrinthLoaderFor(const std::string& t, const std::string& coreName)
-    {
-        const std::string canonical = ccgsl::canonicalCoreType(t);
-        if (canonical.empty()) {
-            return ccgsl::modrinthLoaderFor(ccgsl::canonicalCoreType(coreName));
-        }
-        return ccgsl::modrinthLoaderFor(canonical);
-    }
-
-    // CurseForge modLoaderType:1=Forge 4=Fabric 5=Quilt 6=NeoForge 0=any。
-    // 分类派生自 ccgsl::cfLoaderFor(单一实现)。
-    int cfLoaderFor(const std::string& t)
-    {
-        return ccgsl::cfLoaderFor(ccgsl::canonicalCoreType(t));
-    }
-
     bool hasError(const json& v)
     {
         return v.is_object() && v.contains("__error");
@@ -70,23 +52,18 @@ namespace {
     std::string mcimModrinthBase() { return "https://mod.mcimirror.top/modrinth"; }
     std::string mcimCfBase() { return "https://mod.mcimirror.top/curseforge"; }
 
-    // 文件下载镜像映射(MCIM 官方文档):
-    //   cdn.modrinth.com / edge.forgecdn.net / mediafilez.forgecdn.net → mod.mcimirror.top(路径不变)。
-    std::string mirrorFileUrl(const std::string& url)
+    bool fetchCurseForge(const std::string& path, bool mirror, std::function<void(const json&)> onDone)
     {
-        auto replaceHost = [](std::string u, const std::string& host, const std::string& newHost) {
-            const std::string marker = "://" + host;
-            const size_t pos = u.find(marker);
-            if (pos != std::string::npos) {
-                u.replace(pos + 3, host.size(), newHost);
-            }
-            return u;
-        };
-        std::string u = url;
-        u = replaceHost(u, "cdn.modrinth.com", "mod.mcimirror.top");
-        u = replaceHost(u, "edge.forgecdn.net", "mod.mcimirror.top");
-        u = replaceHost(u, "mediafilez.forgecdn.net", "mod.mcimirror.top");
-        return u;
+        auto& api = ccgsl::CCGSLDownloadApi::instance();
+        if (mirror) {
+            api.fetchJson(ccgsl::utf8ToWide(mcimCfBase() + path), std::move(onDone));
+            return true;
+        }
+        const auto key = ccgsl::curseForgeApiKey();
+        if (key.empty()) return false;
+        api.fetchJsonHeaders(ccgsl::utf8ToWide("https://api.curseforge.com" + path),
+            {{L"x-api-key", ccgsl::utf8ToWide(key)}}, std::move(onDone));
+        return true;
     }
 
     // 资源类型:0=全部 1=模组 2=插件
@@ -107,6 +84,9 @@ namespace {
         ComboBox gvBox{ nullptr };
         ComboBox loaderBox{ nullptr };
         ComboBox verBox{ nullptr };
+        TextBox proxyVersion{ nullptr };
+        std::string previousVersion;
+        bool closed = false;
         TextBlock rvHint{ nullptr };
         StackPanel custom{ nullptr };
         // F-511:下拉框每一项的**值 + 词表**(不再只存裸字符串 —— 下游要靠词表

@@ -20,8 +20,6 @@
 #include "ui/CardUtils.h"
 #include "ui/Pages/ModPageVersionDetect.h"   // F-505:版本探测的唯一定义(文件作用域)
 #include "ui/DialogUtils.h"
-// 自适应卡片挤压重排单一来源(B4b/F-500):文件作用域包含。
-#include "ui/Pages/AdaptiveCardLayout.h"
 
 #include "nlohmann/json.hpp"
 
@@ -46,7 +44,7 @@ using namespace Microsoft::UI::Xaml::Media;
 namespace winrt::CCGSL::implementation
 {
 #include "ModPageDetail.h"
-#include "ModPageDetailDialogs.h"
+
 
     void ModPage::BuildCards(const json& data)
     {
@@ -61,9 +59,11 @@ namespace winrt::CCGSL::implementation
 
         if (srcIdx == 0) {
             m_totalCount = ccgsl::jget(data, "total_hits", 0LL);
+            const auto type = currentType(TypeBox());
+            const auto kindFilter = type == 1 ? "mod" : type == 2 ? "plugin" : "";
             if (data.contains("hits") && data["hits"].is_array()) {
                 for (const auto& h : data["hits"]) {
-                    const ProjectInfo p = parseProject(ccgsl::kModSourceModrinth, h);
+                    const ProjectInfo p = parseProject(ccgsl::kModSourceModrinth, h, kindFilter);
                     if (!p.id.empty()) {
                         m_projects.push_back(p);
                     }
@@ -160,8 +160,6 @@ namespace winrt::CCGSL::implementation
                                 const std::shared_ptr<ModIconBatch>& batch)
     {
         Border card;
-        // 自适应宽度:GridView 单元格在窄窗口收缩到视口宽度,卡片随之
-        // 变窄(MaxWidth 340 封顶),内部两行布局保证内容不互相裁切。
         card.HorizontalAlignment(HorizontalAlignment::Stretch);
         card.MaxWidth(340);
         card.MinHeight(110);
@@ -176,27 +174,13 @@ namespace winrt::CCGSL::implementation
         card.BorderThickness(ThicknessHelper::FromUniformLength(1));
 
         Grid g;
-        // 默认并排:左侧(图标+文本,固定 232px)+ 右侧按钮(Auto);
-        // 232+10+64+24+2 = 332 < 340,列和小于内容区,按钮右缘始终
-        // 留在卡片圆角裁剪区之外(不再 2px 溢出进右内边距);
-        // 卡片被窗口挤压到 < 300 时,经 SizeChanged 切为上下布局
-        // (文本占满整行,按钮移到下行右对齐),两种形态都不挤压按钮。
-        RowDefinition r0;
-        r0.Height(GridLengthHelper::Auto());
-        g.RowDefinitions().Append(r0);
-        RowDefinition r1;
-        r1.Height(GridLengthHelper::Auto());
-        g.RowDefinitions().Append(r1);
-        ColumnDefinition c0;
-        c0.Width(GridLengthHelper::FromValueAndType(232, GridUnitType::Pixel));
-        g.ColumnDefinitions().Append(c0);
-        ColumnDefinition c1;
-        c1.Width(GridLengthHelper::Auto());
-        g.ColumnDefinitions().Append(c1);
+        RowDefinition bodyRow;
+        bodyRow.Height(GridLengthHelper::FromValueAndType(1, GridUnitType::Star));
+        g.RowDefinitions().Append(bodyRow);
+        RowDefinition actionsRow;
+        actionsRow.Height(GridLengthHelper::Auto());
+        g.RowDefinitions().Append(actionsRow);
 
-        // 左侧:Grid 布局(图标列 Auto + 文本列 *),文本列获得有限宽度,
-        // 简介才能按卡片宽度分行显示(横向 StackPanel 会以无限宽度测量,
-        // 导致简介一行到底、被下载按钮遮罩)。
         Grid left;
         ColumnDefinition iconCol;
         iconCol.Width(GridLengthHelper::Auto());
@@ -279,47 +263,69 @@ namespace winrt::CCGSL::implementation
         Grid::SetColumn(texts, 1);
         m_descBoxes.push_back(descTb);
 
-        Button dl;
-        dl.Content(box_value(ccgsl::tr(L"下载")));
-        dl.MinWidth(64);
-        dl.HorizontalAlignment(HorizontalAlignment::Right);
-        dl.VerticalAlignment(VerticalAlignment::Center);
-        dl.Margin(ThicknessHelper::FromLengths(10, 0, 0, 0));
+        const auto openPage = [weak = get_weak()](const std::string& url) {
+            ccgsl::AppBus::instance().runWorker([weak, url]() {
+                if (ccgsl::openWebUrlChecked(url)) return;
+                ccgsl::AppBus::instance().dispatch([weak]() {
+                    if (const auto self = weak.get(); self && self->uiAlive())
+                        self->StatusText().Text(ccgsl::tr(L"无法打开默认浏览器。"));
+                });
+            });
+        };
+
+        SplitButton details;
+        const auto label = ccgsl::tr(project.kind == "plugin" ? L"插件详情" : L"模组详情");
+        details.Content(box_value(label));
+        details.HorizontalAlignment(HorizontalAlignment::Right);
         Microsoft::UI::Xaml::Automation::AutomationProperties::SetName(
-            dl, hstring(ccgsl::trs(L"下载 ") + ccgsl::utf8ToWide(project.title)));
+            details, hstring(std::wstring(label.c_str()) + L" · " + ccgsl::utf8ToWide(project.title)));
+        const bool hasWikiPage = !project.mcmodUrl.empty();
+        const auto wiki = hasWikiPage ? project.mcmodUrl
+            : "https://search.mcmod.cn/s?key=" + urlEncode(project.title) + "&filter=0";
+        const auto primary = project.publisherUrl.empty() ? project.mcmodUrl : project.publisherUrl;
+        details.IsEnabled(!primary.empty());
+        ToolTipService::SetToolTip(details, box_value(H(primary)));
+        details.Click([openPage, primary](auto&&, auto&&) { openPage(primary); });
+        MenuFlyout platforms;
+        MenuFlyoutItem encyclopedia;
+        encyclopedia.Text(ccgsl::tr(hasWikiPage ? L"MC百科详情" : L"搜索 MC百科"));
+        encyclopedia.Click([openPage, wiki](auto&&, auto&&) { openPage(wiki); });
+        platforms.Items().Append(encyclopedia);
+        details.Flyout(platforms);
+
+        Button add;
+        add.Content(box_value(ccgsl::tr(L"加入队列")));
+        add.HorizontalAlignment(HorizontalAlignment::Right);
+        Microsoft::UI::Xaml::Automation::AutomationProperties::SetName(
+            add, hstring(ccgsl::trs(L"加入队列") + L" · " + ccgsl::utf8ToWide(project.title)));
         if (Application::Current().Resources().HasKey(box_value(L"AccentButtonStyle"))) {
-            if (const auto st = Application::Current()
-                                    .Resources()
-                                    .Lookup(box_value(L"AccentButtonStyle"))
+            if (const auto st = Application::Current().Resources().Lookup(box_value(L"AccentButtonStyle"))
                                     .try_as<winrt::Microsoft::UI::Xaml::Style>()) {
-                dl.Style(st);
+                add.Style(st);
             }
         }
-        const ProjectInfo proj = project;
-        dl.Click([this, proj](auto&&, auto&&) { OpenServerPicker(proj); });
+        add.Click([weak = get_weak(), project](auto&&, auto&&) {
+            if (const auto self = weak.get()) self->AddToQueue(project);
+        });
 
+        StackPanel actions;
+        actions.Spacing(8);
+        actions.Margin(ThicknessHelper::FromLengths(0, 8, 0, 0));
+        actions.HorizontalAlignment(HorizontalAlignment::Right);
+        actions.Orientation(Orientation::Horizontal);
+        actions.Children().Append(details);
+        actions.Children().Append(add);
         g.Children().Append(left);
-        Grid::SetRow(left, 0);
-        Grid::SetColumn(left, 0);
-        Grid::SetColumnSpan(left, 1);
-        g.Children().Append(dl);
-        Grid::SetRow(dl, 0);
-        Grid::SetColumn(dl, 1);
-        Grid::SetColumnSpan(dl, 1);
-
+        Grid::SetRow(actions, 1);
+        g.Children().Append(actions);
         card.Child(g);
-        // 与下载核心卡片一致:悬停上浮 + 底部强调色横条淡入。
         ccgsl::ui::styleCardFlat(card);
-        // 挤压自适应(单一来源,见 ui/Pages/AdaptiveCardLayout.h):
-        // 卡片宽 < 300 时按钮移到下行(上下布局),否则并排(左列固定 232px)。
-        ccgsl::ui::wireAdaptiveCardLayout(card, left, dl, c0,
-                                          ccgsl::ui::AdaptiveCardMetrics{ 300, 232 });
-        // 点击卡片展开/收起简介(多行显示)。
-        card.Tapped([descTb](auto&&, auto&&) {
-            try {
-                descTb.MaxLines(descTb.MaxLines() == 8 ? 0 : 8);
-            } catch (...) {
-            }
+        card.SizeChanged([actions, details, add](auto&&, const SizeChangedEventArgs& args) {
+            const auto needed = details.DesiredSize().Width + add.DesiredSize().Width + 8 + 26;
+            actions.Orientation(args.NewSize().Width < needed ? Orientation::Vertical : Orientation::Horizontal);
+        });
+        left.Tapped([descTb](auto&&, auto&&) {
+            descTb.MaxLines(descTb.MaxLines() == 8 ? 0 : 8);
         });
         ModCardGrid().Items().Append(card);
     }
@@ -370,102 +376,6 @@ namespace winrt::CCGSL::implementation
                 });
             });
         }
-    }
-
-    void ModPage::OpenServerPicker(const ProjectInfo& project)
-    {
-        std::vector<json> servers;
-        for (const auto& entry : ccgsl::CCGSLServerManager::instance().serverList()) {
-            if (!ccgsl::jget(entry, "name", std::string()).empty()) servers.push_back(entry);
-        }
-        if (servers.empty()) {
-            ShowResult(L"还没有服务器:请先到「新建」或「管理」页创建服务器,再回来下载模组 / 插件。");
-            return;
-        }
-
-        // F-505:用户主动打开"下载到服务器"弹窗时清一次版本探测缓存 ——
-        // 弹窗里的"游戏版本"提示必须反映**当前磁盘**(例如服务器刚启动过、
-        // version.json 才出现),而不是本次会话里更早那次探测的结果;
-        // 清空后本流程(提示 → 开始安装)仍共用一次探测结果。
-        ccgsl::ui::clearMcVersionCache();
-
-        ContentDialog dialog;
-
-        ccgsl::ui::applyDialogTheme(dialog);
-        dialog.Title(box_value(H(ccgsl::wideToUtf8(ccgsl::trs(L"下载「")) + project.title + ccgsl::wideToUtf8(ccgsl::trs(L"」到服务器")))));
-        dialog.PrimaryButtonText(ccgsl::tr(L"确认"));
-        dialog.CloseButtonText(ccgsl::tr(L"取消"));
-        dialog.DefaultButton(ContentDialogButton::Primary);
-        dialog.XamlRoot(XamlRoot());
-
-        ccgsl::ui::applyDialogTheme(dialog);
-        StackPanel panel;
-        panel.Spacing(10);
-        panel.MinWidth(460);
-
-        TextBlock tip;
-        tip.Text(ccgsl::tr(L"将按该服务器的游戏版本与加载器类型自动选择文件,并下载到对应的模组 / 插件目录。"));
-        tip.Opacity(0.75);
-        tip.TextWrapping(TextWrapping::Wrap);
-        panel.Children().Append(tip);
-
-        ComboBox combo;
-        combo.MinWidth(440);
-        for (const auto& server : servers) {
-            std::string typeLabel = ccgsl::jget(server, "server_type", std::string());
-            if (typeLabel.empty()) {
-                typeLabel = ccgsl::detectCoreTypeByName(ccgsl::jget(server, "core_file_name", std::string()));
-            }
-            if (typeLabel.empty()) typeLabel = "未识别类型";
-            combo.Items().Append(box_value(H(ccgsl::jget(server, "name", std::string()) + "(" + typeLabel + ")")));
-        }
-        combo.SelectedIndex(0);
-        panel.Children().Append(combo);
-
-        TextBlock hint;
-        hint.Opacity(0.75);
-        hint.TextWrapping(TextWrapping::Wrap);
-        auto updateHint = [servers, hint, dialog](int idx) {
-            if (idx < 0 || idx >= static_cast<int>(servers.size())) {
-                dialog.IsPrimaryButtonEnabled(false);
-                return;
-            }
-            const auto target = ccgsl::ui::resolveModInstallTarget(servers[idx]);
-            dialog.IsPrimaryButtonEnabled(target.error.empty());
-            if (!target.error.empty()) {
-                hint.Text(hstring(target.error));
-                return;
-            }
-            const std::string mc = ccgsl::ui::mcVersionForServer(target.root, target.coreName);
-            std::wstring text = L"目标目录:" + ccgsl::utf8ToWide(target.directory);
-            text += mc.empty() ? L";游戏版本:未知(将下载最新版本)"
-                               : (L";游戏版本:" + ccgsl::utf8ToWide(mc));
-            hint.Text(hstring(text));
-        };
-        updateHint(0);
-        auto picked = std::make_shared<int>(0);
-        combo.SelectionChanged([picked, updateHint](IInspectable const& sender,
-                                                     SelectionChangedEventArgs const&) {
-            const auto cb = sender.try_as<ComboBox>();
-            if (!cb) return;
-            *picked = cb.SelectedIndex();
-            updateHint(*picked);
-        });
-        panel.Children().Append(hint);
-
-        dialog.Content(panel);
-
-        const auto weak = get_weak();
-        dialog.Closed([weak, project, servers, picked](ContentDialog const&,
-                                                       ContentDialogClosedEventArgs const& args) {
-            if (args.Result() != ContentDialogResult::Primary) return;
-            const int idx = *picked;
-            if (idx < 0 || idx >= static_cast<int>(servers.size())) return;
-            if (const auto strong = weak.get()) {
-                strong->OpenInstallOptions(project, ccgsl::jget(servers[idx], "name", std::string()));
-            }
-        });
-        ccgsl::ui::showDialogTotal(dialog);
     }
 
 }
