@@ -4,6 +4,7 @@
 
 #include <algorithm>
 #include <map>
+#include <optional>
 #include <set>
 #include <stdexcept>
 #include <tuple>
@@ -24,6 +25,8 @@ struct Release {
     std::string installedName;
     std::vector<Relation> relations;
     std::string metadataError;
+    std::string versionLabel;
+    std::optional<std::pair<std::int64_t, int>> publishedUtc; // Unix seconds and fractional nanoseconds.
 };
 
 using Key = std::tuple<std::filesystem::path, std::string, std::string>;
@@ -36,6 +39,13 @@ inline Key key(const AddonInstallRequest& request)
 inline void checkCancel(const std::function<bool()>& cancelled)
 {
     if (cancelled && cancelled()) throw std::runtime_error("已取消安装。");
+}
+
+inline bool preferredRelease(const Release& a, const Release& b)
+{
+    // A known date takes precedence over an unknown date within the same channel.
+    // When both dates are equal or missing, keep the publisher's relative order.
+    return std::tie(a.stable, a.publishedUtc) > std::tie(b.stable, b.publishedUtc);
 }
 
 inline const Release& choose(const AddonInstallRequest& request, const std::vector<Release>& releases)
@@ -53,7 +63,7 @@ inline const Release& choose(const AddonInstallRequest& request, const std::vect
                 installed = &release;
         }
         if (release.compatible && (request.versionId.empty() || request.versionId == release.file.versionId) &&
-            !release.file.url.empty() && (!available || (!available->stable && release.stable)))
+            !release.file.url.empty() && (!available || preferredRelease(release, *available)))
             available = &release;
     }
     if (installed && (!installed->compatible ||

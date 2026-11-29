@@ -98,40 +98,69 @@ private:
     }
 };
 
+class PublisherHttpError : public std::runtime_error {
+public:
+    explicit PublisherHttpError(int statusCode)
+        : std::runtime_error("发布平台请求失败（HTTP " + std::to_string(statusCode) + "）。"), status(statusCode) {}
+    const int status;
+};
+
+addonplan::ReadJson publisherReader(const std::function<bool()>& cancelled)
+{
+    using namespace winrt::Windows::Web::Http;
+    Filters::HttpBaseProtocolFilter filter;
+    filter.AllowAutoRedirect(false);
+    HttpClient client(filter);
+    client.DefaultRequestHeaders().UserAgent().TryParseAdd(kHttpUserAgent);
+    return [client, cancelled](const std::string& url, bool officialCf) -> json {
+        checkCancel(cancelled);
+        try {
+            HttpRequestMessage msg(HttpMethod::Get(), winrt::Windows::Foundation::Uri(utf8ToWide(url)));
+            if (officialCf) {
+                const auto key = curseForgeApiKey();
+                if (key.empty()) throw std::runtime_error("CurseForge API 暂不可用，请开启镜像后重试。");
+                msg.Headers().Append(L"x-api-key", utf8ToWide(key));
+            }
+            const auto response = awaitMetadata(client.SendRequestAsync(msg), cancelled);
+            if (!response.IsSuccessStatusCode())
+                throw PublisherHttpError(static_cast<int>(response.StatusCode()));
+            auto body = awaitMetadata(response.Content().ReadAsStringAsync(), cancelled);
+            auto value = json::parse(winrt::to_string(body), nullptr, false);
+            if (value.is_discarded()) throw std::runtime_error("发布平台返回了无效的数据。");
+            return value;
+        } catch (const winrt::hresult_error&) {
+            throw std::runtime_error("无法连接发布平台，请检查网络后重试。");
+        }
+    };
+}
+
 } // namespace
+
+std::vector<std::pair<std::string, std::string>> listAddonVersions(
+    const AddonInstallRequest& request, bool mirror, const std::function<bool()>& cancelled)
+{
+    addonplan::Catalog catalog(mirror, publisherReader(cancelled),
+        {[](const auto&) { return false; }, [](const auto&) { return addonplan::LocalMatch{}; }}, cancelled);
+    std::vector<std::pair<std::string, std::string>> options;
+    try {
+        for (const auto& release : catalog.versions(request)) {
+            if (release.compatible && !release.file.url.empty())
+                options.emplace_back(release.file.versionId,
+                                     release.versionLabel.empty() ? release.file.fileName : release.versionLabel);
+        }
+    } catch (const PublisherHttpError& error) {
+        // MCIM returns 404 for combinations with no files.
+        if (error.status != 404) throw;
+    }
+    return options;
+}
 
 AddonInstallPlan resolveAddonInstallPlan(const std::vector<AddonInstallRequest>& roots,
                                         bool mirror, const std::function<bool()>& cancelled)
 {
-    using namespace winrt::Windows::Web::Http;
     try {
-        Filters::HttpBaseProtocolFilter filter;
-        filter.AllowAutoRedirect(false);
-        HttpClient client(filter);
-        client.DefaultRequestHeaders().UserAgent().TryParseAdd(kHttpUserAgent);
-        const auto get = [&](const std::string& url, bool officialCf) -> json {
-            checkCancel(cancelled);
-            try {
-                HttpRequestMessage msg(HttpMethod::Get(), winrt::Windows::Foundation::Uri(utf8ToWide(url)));
-                if (officialCf) {
-                    const auto key = curseForgeApiKey();
-                    if (key.empty()) throw std::runtime_error("CurseForge API 暂不可用，请开启镜像后重试。");
-                    msg.Headers().Append(L"x-api-key", utf8ToWide(key));
-                }
-                const auto response = awaitMetadata(client.SendRequestAsync(msg), cancelled);
-                if (!response.IsSuccessStatusCode())
-                    throw std::runtime_error("发布平台请求失败（HTTP " +
-                                             std::to_string(static_cast<int>(response.StatusCode())) + "）。");
-                auto body = awaitMetadata(response.Content().ReadAsStringAsync(), cancelled);
-                auto value = json::parse(winrt::to_string(body), nullptr, false);
-                if (value.is_discarded()) throw std::runtime_error("发布平台返回了无效的数据。");
-                return value;
-            } catch (const winrt::hresult_error&) {
-                throw std::runtime_error("无法连接发布平台，请检查网络后重试。");
-            }
-        };
         LocalJars local(cancelled);
-        addonplan::Catalog catalog(mirror, get,
+        addonplan::Catalog catalog(mirror, publisherReader(cancelled),
             {[&](const auto& dir) { return local.any(dir); },
              [&](const auto& file) { return local.match(file); }}, cancelled);
         return addonplan::resolve(roots, catalog, cancelled);

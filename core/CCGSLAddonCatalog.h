@@ -4,8 +4,52 @@
 #include "CCGSLCloudInit.h"
 #include "CCGSLJsonSafe.h"
 #include "CCGSLTextUtils.h"
+#include <chrono>
+#include <string_view>
 
 namespace ccgsl::addonplan {
+
+// These publishers use RFC 3339 with differing UTC offsets and fractional precision.
+inline std::optional<std::pair<std::int64_t, int>> publicationTime(std::string_view text)
+{
+    if (text.size() < 20 || text[4] != '-' || text[7] != '-' || text[10] != 'T' ||
+        text[13] != ':' || text[16] != ':') return {};
+    auto number = [&](size_t start, size_t digits) {
+        int value = 0;
+        for (const char c : text.substr(start, digits)) {
+            if (c < '0' || c > '9') return -1;
+            value = value * 10 + c - '0';
+        }
+        return value;
+    };
+    const int y = number(0, 4), m = number(5, 2), d = number(8, 2);
+    const int hh = number(11, 2), mm = number(14, 2), ss = number(17, 2);
+    if (y < 1 || m < 1 || d < 1 || hh < 0 || hh > 23 || mm < 0 || mm > 59 || ss < 0 || ss > 59)
+        return {};
+    using namespace std::chrono;
+    const year_month_day date = year(y) / static_cast<unsigned>(m) / static_cast<unsigned>(d);
+    if (!date.ok()) return {};
+    size_t pos = 19;
+    int nanos = 0;
+    if (text[pos] == '.') {
+        const auto first = ++pos;
+        int scale = 100000000;
+        while (pos < text.size() && text[pos] >= '0' && text[pos] <= '9') {
+            nanos += (text[pos++] - '0') * scale;
+            scale /= 10;
+        }
+        if (pos == first) return {};
+    }
+    int offsetMinutes = 0;
+    if (text.substr(pos) != "Z") {
+        if (text.size() != pos + 6 || (text[pos] != '+' && text[pos] != '-') || text[pos+3] != ':') return {};
+        const int hours = number(pos+1, 2), minutes = number(pos+4, 2);
+        if (hours < 0 || hours > 23 || minutes < 0 || minutes > 59) return {};
+        offsetMinutes = (text[pos] == '+' ? 1 : -1) * (hours * 60 + minutes);
+    }
+    const auto point = sys_days(date) + seconds(hh * 3600 + mm * 60 + ss - offsetMinutes * 60);
+    return std::pair<std::int64_t, int>{point.time_since_epoch().count(), nanos};
+}
 
 inline bool includes(const json& values, const std::string& wanted)
 {
@@ -83,7 +127,12 @@ inline void readModrinth(Release& r, const AddonInstallRequest& req, const json&
     auto& f = r.file;
     if (field(v, "project_id") != req.projectId) throw std::runtime_error("Modrinth 返回了其他项目的版本。");
     f.versionId = field(v, "id");
-    r.stable = field(v, "version_type") == "release";
+    const auto channel = field(v, "version_type");
+    r.stable = channel == "release";
+    r.publishedUtc = publicationTime(field(v, "date_published"));
+    const auto version = field(v, "version_number");
+    r.versionLabel = version.empty() ? f.versionId : version;
+    if (!channel.empty()) r.versionLabel += " (" + channel + ")";
     const auto& files = v.at("files");
     if (!files.is_array()) return;
     const json* pick = nullptr;
@@ -109,6 +158,8 @@ inline void readCurseForge(Release& r, const AddonInstallRequest& req, const jso
         throw std::runtime_error("CurseForge 返回了其他项目或游戏的版本。");
     f.versionId = positiveId(v, "id");
     r.stable = jget(v, "releaseType", 0) == 1;
+    r.publishedUtc = publicationTime(field(v, "fileDate"));
+    r.versionLabel = field(v, "displayName");
     f.fileName = field(v, "fileName");
     f.url = field(v, "downloadUrl");
     f.size = byteCount(v, "fileLength");
@@ -132,6 +183,8 @@ inline void readHangar(Release& r, const AddonInstallRequest& req, const json& v
     f.versionId = field(v, "name");
     const auto channel = v.find("channel");
     r.stable = channel != v.end() && iequals(field(*channel, "name"), "Release");
+    r.publishedUtc = publicationTime(field(v, "createdAt"));
+    r.versionLabel = f.versionId;
     const auto& downloads = v.at("downloads");
     if (!downloads.contains(req.loader)) return;
     const auto& file = downloads.at(req.loader);
@@ -219,6 +272,8 @@ public:
         } else {
             throw std::runtime_error("该发布平台尚未提供安装接口。");
         }
+        // Mirror APIs may return unordered pages. Sort after collecting every matching page.
+        std::stable_sort(output.begin(), output.end(), preferredRelease);
         return cache_.emplace(k, std::move(output)).first->second;
     }
 
@@ -291,9 +346,6 @@ private:
             const auto& rows = page.at(cf ? "data" : "result");
             if (!rows.is_array()) throw std::runtime_error("发布平台的版本列表无效。");
             for (const auto& row : rows) append(req, row, plugin, output);
-            if (!hasInstalled && std::any_of(output.begin(), output.end(), [](const auto& r) {
-                return r.compatible && r.stable && !r.file.url.empty();
-            })) return;
             const auto total = jget(page.at("pagination"), cf ? "totalCount" : "count", -1);
             offset += rows.size();
             if (total < 0 || (rows.empty() && offset < static_cast<size_t>(total)))

@@ -87,6 +87,7 @@ namespace {
         TextBox proxyVersion{ nullptr };
         std::string previousVersion;
         bool closed = false;
+        std::shared_ptr<std::atomic<bool>> cancelVersions;
         TextBlock rvHint{ nullptr };
         StackPanel custom{ nullptr };
         // F-511:下拉框每一项的**值 + 词表**(不再只存裸字符串 —— 下游要靠词表

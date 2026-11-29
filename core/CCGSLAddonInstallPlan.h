@@ -5,6 +5,7 @@
 #include <functional>
 #include <string>
 #include <vector>
+#include <utility>
 
 namespace ccgsl {
 
@@ -28,6 +29,10 @@ struct AddonInstallPlan {
     std::vector<AddonInstallFile> files;
     std::string error;
 };
+
+// On a background MTA thread, return installable version IDs and labels, sorted like automatic selection.
+std::vector<std::pair<std::string, std::string>> listAddonVersions(
+    const AddonInstallRequest& request, bool mirror, const std::function<bool()>& cancelled);
 
 // Call on a background MTA thread. Installed files carry their actual local names.
 AddonInstallPlan resolveAddonInstallPlan(const std::vector<AddonInstallRequest>& roots,

@@ -249,7 +249,7 @@ void ModPage::OpenInstallOptions(const ProjectInfo& project, const std::string& 
     dialog.Content(buildInstallDialogContent(project, true, loader,
                                                environment.cfLoader, mc, st));
     const auto weak = get_weak();
-    const auto reload = makeVersionReloader(weak, project, mirror, st);
+    const auto reload = makeVersionReloader(weak, project, mirror, st, environment);
     auto gvToken = st->gvBox.SelectionChanged([reload](auto&&, auto&&) { reload(false); });
     auto ldToken = st->loaderBox.SelectionChanged([reload](auto&&, auto&&) { reload(false); });
     const auto old = findItem(project);
@@ -287,6 +287,7 @@ void ModPage::OpenInstallOptions(const ProjectInfo& project, const std::string& 
                    versionTimer, timerToken, proxyToken]
                   (ContentDialog const&, ContentDialogClosedEventArgs const& args) {
         st->closed = true;
+        if (st->cancelVersions) st->cancelVersions->store(true);
         versionTimer.Stop();
         versionTimer.Tick(timerToken);
         st->proxyVersion.TextChanged(proxyToken);

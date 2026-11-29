@@ -209,132 +209,74 @@ namespace {
     // 发布版本列表:随游戏版本/加载器变化刷新;loadedKey 记录当前已加载的组合。
     std::function<void(bool)> makeVersionReloader(
         const winrt::weak_ref<winrt::CCGSL::implementation::ModPage>& weak,
-        const ProjectInfo& project, bool mcim, const std::shared_ptr<InstallDialogState>& st)
+        const ProjectInfo& project, bool mirror, const std::shared_ptr<InstallDialogState>& st,
+        const ccgsl::ui::ModInstallEnvironment& environment)
     {
-        return [weak, project, mcim, st](bool force) {
+        return [weak, project, mirror, st, environment](bool force) {
             if (st->closed || st->loaderBox.SelectedIndex() < 0) return;
             const auto mc = selectedGameVersion(st);
-            if (mc.empty()) {
-                st->loadedKey->clear();
-                st->verKeys->clear();
-                st->verBox.Items().Clear();
-                return;
-            }
-            // F-511:值走 LoaderOption(缓存键与查询串都用平台原样值 value)。
-            const std::string loader = (*st->loaderValues)[st->loaderBox.SelectedIndex()].value;
-            const std::string key = releaseListKey(project.source, project.id, mc, loader);
-            if (!force && *st->loadedKey == key) {
-                return;
-            }
+            const auto& option = st->loaderValues->at(st->loaderBox.SelectedIndex());
+            const auto key = releaseListKey(project.source, project.id, mc, option.value);
+            if (!force && *st->loadedKey == key) return;
+            if (st->cancelVersions) st->cancelVersions->store(true);
             *st->loadedKey = key;
             st->verBox.Items().Clear();
             st->verKeys->clear();
-            ccgsl::AppBus::instance().dispatch([st]() {
-                try { st->rvHint.Text(ccgsl::tr(L"正在查询发布版本…")); } catch (...) {}
-            });
-            std::wstring u;
-            std::string curseForgePath;
-            if (project.source == "modrinth") {
-                const std::string base = mcim ? mcimModrinthBase() : std::string("https://api.modrinth.com");
-                std::string us = base + "/v2/project/" + urlEncode(project.id) + "/version?";
-                us += "loaders=%5B%22" + loader + "%22%5D&";
-                us += "game_versions=%5B%22" + urlEncode(mc) + "%22%5D";
-                u = ccgsl::utf8ToWide(us);
-            } else if (project.source == "curseforge") {
-                curseForgePath = "/v1/mods/" + project.id + "/files?pageSize=50&gameVersion=" + urlEncode(mc);
-                if (loader != "0") curseForgePath += "&modLoaderType=" + loader;
-            } else {
-                u = ccgsl::utf8ToWide(
-                    "https://hangar.papermc.io/api/v1/projects/" + urlEncode(project.slug)
-                    + "/versions?limit=50&platform=" + loader + "&platformVersion=" + urlEncode(mc));
+            if (mc.empty()) return;
+
+            int cfLoader = 0;
+            auto loader = option.value;
+            if (project.source == "curseforge") {
+                cfLoader = option.curseForgeLoaderType();
+                loader = cfLoader > 0 ? ccgsl::toLower(ccgsl::wideToUtf8(option.label)) : environment.loader;
+                if (loader.empty() && project.kind == "plugin") loader = "bukkit";
             }
-            const auto fill = [weak, project, st, key](const json& v) {
-                if (hasError(v)) {
-                    // MCIM 镜像对「无匹配版本」返回 404:等同空列表,
-                    // 显示「该组合没有可用发布版本」而非网络错误。
-                    const std::string err = v["__error"].get<std::string>();
-                    if (err.find("404") != std::string::npos) {
-                        ccgsl::AppBus::instance().dispatch(
-                            [weak, st, key]() {
-                                if (const auto strong = weak.get()) {
-                                    try {
-                                        if (st->closed || *st->loadedKey != key) return;
-                                        st->verBox.Items().Clear();
-                                        st->verKeys->clear();
-                                        st->rvHint.Text(ccgsl::tr(L"该组合没有可用发布版本。"));
-                                    } catch (...) {
-                                    }
-                                }
-                            });
-                        return;
+            ccgsl::AddonInstallRequest request{project.source, project.id, project.slug, project.title, mc,
+                loader, {}, cfLoader, std::filesystem::path(ccgsl::utf8ToWide(environment.directory))};
+            auto cancelled = std::make_shared<std::atomic<bool>>(false);
+            st->cancelVersions = cancelled;
+            st->rvHint.Text(ccgsl::tr(L"正在查询发布版本…"));
+            try {
+                std::thread([weak, state = std::weak_ptr<InstallDialogState>(st), key, request = std::move(request), mirror, cancelled] {
+                    std::vector<std::pair<std::string, std::string>> versions;
+                    std::string error;
+                    try {
+                        winrt::init_apartment(winrt::apartment_type::multi_threaded);
+                        struct ApartmentExit { ~ApartmentExit() { winrt::uninit_apartment(); } } apartment;
+                        versions = ccgsl::listAddonVersions(request, mirror, [cancelled] { return cancelled->load(); });
+                    } catch (const std::runtime_error& e) {
+                        error = e.what();
+                    } catch (...) {
+                        error = "发布版本查询失败，请检查网络后重试。";
                     }
-                    ccgsl::AppBus::instance().dispatch([st, key]() {
-                        if (st->closed || *st->loadedKey != key) return;
-                        try { st->rvHint.Text(ccgsl::tr(L"发布版本查询失败:请检查网络后重试。")); } catch (...) {}
-                    });
-                    return;
-                }
-                std::vector<std::pair<std::string, std::wstring>> items;
-                if (project.source == "modrinth" && v.is_array()) {
-                    for (const auto& e : v) {
-                        if (!e.is_object()) continue;
-                        const std::string vn = ccgsl::jget(e, "version_number", std::string());
-                        if (vn.empty()) continue;
-                        const std::string vt = ccgsl::jget(e, "version_type", std::string());
-                        const auto id = ccgsl::jget(e, "id", std::string());
-                        if (!id.empty()) items.push_back({ id, ccgsl::utf8ToWide(vn + " (" + vt + ")") });
-                    }
-                } else if (project.source == "curseforge" && v.is_object() && v.contains("data")
-                           && v["data"].is_array()) {
-                    for (const auto& f : v["data"]) {
-                        if (!f.is_object()) continue;
-                        const std::string dn = ccgsl::jget(f, "displayName", std::string());
-                        if (dn.empty()) continue;
-                        const auto id = ccgsl::jget(f, "id", 0LL);
-                        if (id > 0) items.push_back({ std::to_string(id), ccgsl::utf8ToWide(dn) });
-                    }
-                } else if (project.source == "hangar" && v.is_object() && v.contains("result")
-                           && v["result"].is_array()) {
-                    for (const auto& e : v["result"]) {
-                        if (!e.is_object()) continue;
-                        const std::string nm = ccgsl::jget(e, "name", std::string());
-                        if (nm.empty()) continue;
-                        items.push_back({ nm, ccgsl::utf8ToWide(nm) });
-                    }
-                }
-                ccgsl::AppBus::instance().dispatch(
-                    [weak, st, items, key]() {
-                        if (const auto strong = weak.get()) {
-                            try {
-                                if (st->closed || *st->loadedKey != key) return; // 组合已切换,丢弃过期响应
-                                st->verBox.Items().Clear();
-                                st->verKeys->clear();
-                                for (const auto& it : items) {
-                                    st->verBox.Items().Append(box_value(hstring(it.second)));
-                                    st->verKeys->push_back(it.first);
-                                }
-                                if (!items.empty()) {
-                                    const auto prev = std::find(st->verKeys->begin(), st->verKeys->end(), st->previousVersion);
-                                    st->verBox.SelectedIndex(prev == st->verKeys->end()
-                                        ? 0 : static_cast<int>(prev - st->verKeys->begin()));
-                                    st->rvHint.Text(hstring(L"共 " + std::to_wstring(items.size())
-                                                        + L" 个发布版本"));
-                                } else {
-                                    st->rvHint.Text(ccgsl::tr(L"该组合没有可用发布版本。"));
-                                }
-                            } catch (...) {
-                            }
+                    if (cancelled->load()) return;
+                    ccgsl::AppBus::instance().dispatch([weak, state, key, cancelled, versions = std::move(versions), error] {
+                        const auto st = state.lock();
+                        const auto page = weak.get();
+                        if (!st || !page || !page->uiAlive() || st->closed || cancelled->load() || *st->loadedKey != key) return;
+                        if (!error.empty()) {
+                            st->loadedKey->clear();
+                            st->rvHint.Text(hstring(ccgsl::utf8ToWide(error)));
+                            return;
                         }
+                        for (const auto& [id, label] : versions) {
+                            st->verKeys->push_back(id);
+                            st->verBox.Items().Append(box_value(hstring(ccgsl::utf8ToWide(label))));
+                        }
+                        if (versions.empty()) {
+                            st->rvHint.Text(ccgsl::tr(L"该组合没有可用发布版本。"));
+                            return;
+                        }
+                        const auto prev = std::find(st->verKeys->begin(), st->verKeys->end(), st->previousVersion);
+                        st->verBox.SelectedIndex(prev == st->verKeys->end() ? 0 : static_cast<int>(prev - st->verKeys->begin()));
+                        st->rvHint.Text(hstring(L"共 " + std::to_wstring(versions.size()) + L" 个发布版本"));
                     });
-            };
-            if (!curseForgePath.empty()) {
-                if (!fetchCurseForge(curseForgePath, mcim, fill))
-                    st->rvHint.Text(ccgsl::tr(L"请先在设置中填写 CurseForge API Key。"));
-            } else {
-                ccgsl::CCGSLDownloadApi::instance().fetchJson(u, fill);
+                }).detach();
+            } catch (...) {
+                st->loadedKey->clear();
+                st->rvHint.Text(ccgsl::tr(L"发布版本查询失败:请检查网络后重试。"));
             }
         };
     }
 
 } // namespace
-
