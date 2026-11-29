@@ -12,6 +12,7 @@
 #include "CCGSLSyncHttp.h"
 #include "CCGSLThreading.h"
 #include "CCGSLUpdateSources.h"
+#include "CCGSLUpdateStaging.h"
 #include "CCGSLVersion.h"
 #include "CCGSLVersionGenerated.h"
 #include "CCGSLZipUtils.h"
@@ -31,6 +32,7 @@ namespace {
 
 // 当前版本(轮次号与交付 rNN 一致;发布新版本时 tag 用更大的轮次号)。
 constexpr auto kCurrentVersion = CCGSL_VERSION_TEXT;
+UpdateStaging updateStaging;
 
 // 同步 GET:统一走 ccgsl::syncHttpRequest(CCGSLSyncHttp.h 单一实现)。
 // status 可空:要写"为什么失败"时传进来(403/404/302…)。
@@ -288,41 +290,49 @@ void CCGSLUpdateService::applyUpdate(
     std::function<void(const std::string &phase, int percent, const std::string &detail)> progress,
     std::function<void(bool, const std::string &)> done)
 {
-    // 更新说明必须在更新之前落盘:更新器替换文件并重启进程,进程内的缓存
-    // 活不到重启之后。落盘放在下载之前 —— 下载/解压失败时程序不会重启,
-    // 文件留着也不会误弹(首启比对版本号,对不上直接跳过)。
-    try {
-        const std::string text = changelogFor(version);
-        if (text.empty()) {
-            CCGSL_LOG_INFO("update: 没有可用的更新说明(" + version + "),跳过待展示文件");
-        } else {
-            writePendingChangelog(version, text);
-        }
-    } catch (...) {
-    }
     runDetached([this, version, assetUrl, progress = std::move(progress), done = std::move(done)]() {
-        winrt::init_apartment(winrt::apartment_type::multi_threaded);
-        CCGSL_LOG_INFO("update: apply worker start");
+        if (!updateStaging.tryBegin()) {
+            if (done) done(false, "已有更新正在进行，请稍候");
+            return;
+        }
         const auto report = [&](const std::string& phase, int pct, const std::string& detail) {
             if (progress) {
                 progress(phase, pct, detail);
             }
         };
-        try {
+        std::string staging;
+        const char* failurePhase = "更新失败";
+        const auto prepare = [&]() -> std::string {
+            winrt::init_apartment(winrt::apartment_type::multi_threaded);
+            CCGSL_LOG_INFO("update: apply worker start");
+            // 更新器会重启进程，所以需在下载前落盘。失败时版本不匹配，不会弹出旧说明。
+            try {
+                const std::string text = changelogFor(version);
+                if (text.empty()) {
+                    CCGSL_LOG_INFO("update: 没有可用的更新说明(" + version + "),跳过待展示文件");
+                } else {
+                    writePendingChangelog(version, text);
+                }
+            } catch (...) {
+            }
             const std::string root = exeDir();
             CCGSL_LOG_INFO("update: exeDir=" + root);
             if (root.empty()) {
-                report("error", 0, "无法确定应用目录");
-                if (done) done(false, "无法确定应用目录");
-                return;
+                return "无法确定应用目录";
             }
-            const std::string staging = root + "\\.update";
+            const std::string stagingPath = root + "\\.update";
+            // 清理上次残留(上次更新失败留下的半成品)。
+            if (!removePath(stagingPath)) {
+                return "无法清理上次更新的临时文件，请稍后重试";
+            }
+            staging = stagingPath;
             const std::string newDir = staging + "\\new";
             const std::string zipPath = staging + "\\update.zip";
-            // 清理上次残留(上次更新失败留下的半成品)。
-            removePath(staging);
             std::error_code ec;
             std::filesystem::create_directories(std::filesystem::path(utf8ToWide(newDir)), ec);
+            if (ec) {
+                return "无法创建更新临时目录，请检查安装目录是否可写";
+            }
 
             // 1) 下载更新包。
             report("download", 0, "正在下载更新包…");
@@ -344,46 +354,49 @@ void CCGSLUpdateService::applyUpdate(
             };
             std::string err;
             if (!httpDownloadFile(spec, &err)) {
-                removePath(staging);
-                report("error", 0, "下载失败");
-                if (done) done(false, "下载更新包失败: " + err);
-                return;
+                failurePhase = "下载失败";
+                return "下载更新包失败: " + err;
             }
             if (fileSize(zipPath) < 1024 * 1024) {
-                removePath(staging);
-                report("error", 0, "更新包不完整");
-                if (done) done(false, "更新包不完整,请稍后重试");
-                return;
+                failurePhase = "更新包不完整";
+                return "更新包不完整,请稍后重试";
             }
 
             // 2) 解压到暂存目录。
             report("extract", 100, "正在解压更新包…");
             const ZipExtractResult zr = extractZip(zipPath, newDir);
             if (!zr.ok) {
-                removePath(staging);
-                report("error", 0, "解压失败");
-                if (done) done(false, "解压更新包失败: " + zr.error);
-                return;
+                failurePhase = "解压失败";
+                return "解压更新包失败: " + zr.error;
             }
             if (!fileExists(newDir + "\\CCGSL.exe")) {
-                removePath(staging);
-                report("error", 0, "更新包内容异常");
-                if (done) done(false, "更新包内容异常(缺少 CCGSL.exe)");
-                return;
+                failurePhase = "更新包内容异常";
+                return "更新包内容异常(缺少 CCGSL.exe)";
             }
+            return {};
+        };
 
-            // 3) 更新包就绪:由调用方启动 CCGSLUpdater.exe(原生 GUI
-            //    进度窗口,不弹 CMD),主程序退出后更新器负责覆盖与重启。
-            CCGSL_LOG_INFO("update: package staged for " + version);
-            report("done", 100, "更新已就绪");
-            if (done) done(true, staging);
+        std::string error;
+        try {
+            error = prepare();
         } catch (const std::exception &e) {
-            report("error", 0, std::string("更新异常: ") + e.what());
-            if (done) done(false, std::string("更新异常: ") + e.what());
+            error = std::string("更新异常: ") + e.what();
         } catch (...) {
-            report("error", 0, "更新异常(未知错误)");
-            if (done) done(false, "更新异常(未知错误)");
+            error = "更新异常(未知错误)";
         }
+        if (!error.empty()) {
+            if (!staging.empty()) {
+                removePath(staging);
+            }
+            updateStaging.failed();
+            report("error", 0, failurePhase);
+            if (done) done(false, error);
+            return;
+        }
+        // 保留对暂存目录的占用，直到调用方启动更新器并退出主进程。
+        CCGSL_LOG_INFO("update: package staged for " + version);
+        report("done", 100, "更新已就绪");
+        if (done) done(true, staging);
     });
 }
 
@@ -455,8 +468,10 @@ void CCGSLUpdateService::cleanupStaging()
         }
         const std::string staging = root + "\\.update";
         for (int i = 0; i < 10; ++i) {
-            removePath(staging);
-            if (!fileExists(staging)) {
+            if (updateStaging.finishPreviousUpdateCleanup([&]() {
+                    removePath(staging);
+                    return !fileExists(staging);
+                })) {
                 return;
             }
             std::this_thread::sleep_for(std::chrono::seconds(3));

@@ -81,8 +81,10 @@ namespace winrt::CCGSL::implementation
         } catch (...) {
             CCGSL_LOG_INFO("app theme set failed at startup");
         }
-        // 清理上次自更新残留的暂存目录(apply.bat 无法删除自身所在目录)。
-        ccgsl::CCGSLUpdateService::cleanupStaging();
+        // 只有单实例 GUI 才能清理更新残留。并行运行的 MCP 进程可能与 GUI 共用目录。
+        if (!isHeadlessMode()) {
+            ccgsl::CCGSLUpdateService::cleanupStaging();
+        }
 
         // 云存档:回收上次进程崩溃留下的临时件(staging/卷 zip/恢复工作目录)。
         // 只扫 CloudBackupTemp/、只删白名单、绝不删本进程自己的、跑在 detached

@@ -325,19 +325,6 @@ bool verifyCritical(const fs::path& staging, const fs::path& target, std::wstrin
     return true;
 }
 
-bool removeStaging(const fs::path& staging)
-{
-    for (int i = 0; i < 6; ++i) {
-        std::error_code ec;
-        fs::remove_all(staging, ec);
-        if (!fs::exists(staging, ec)) {
-            return true;
-        }
-        std::this_thread::sleep_for(std::chrono::milliseconds(500));
-    }
-    return false;
-}
-
 bool launchApp(const fs::path& target)
 {
     const std::wstring exe = (target / L"CCGSL.exe").wstring();
@@ -435,7 +422,7 @@ UINT runApply(const Options& options, const ProgressFn& onProgress)
 
     std::vector<std::wstring> failed;
     const bool copied = copyAll(staging, target, staged, report, &failed);
-    trustedPayload.reset(); // Allow the later staging cleanup after copying.
+    trustedPayload.reset();
     if (!copied) {
         std::wstring list;
         for (size_t i = 0; i < failed.size() && i < 6; ++i) {
@@ -473,9 +460,7 @@ UINT runApply(const Options& options, const ProgressFn& onProgress)
     logLine(L"已启动新版本");
 
     report({ Phase::Done, 100, tr(L"更新完成"), L"" });
-    if (!removeStaging(staging)) {
-        logLine(L"暂存目录清理失败(下次启动会重试)");
-    }
+    // 执行体还在暂存目录内运行。重启后的主进程负责清理，避免与下一次更新重叠。
     logLine(L"=== CCGSLApply 结束(成功) ===");
     return ccgsl_update::kExitOk;
 }
