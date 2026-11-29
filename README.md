@@ -2,7 +2,7 @@
 
 CCGSL（CoreCreateGameServerLauncher）是 Windows 游戏服务器管理工具，提供核心与 Java 下载、创建与导入、模组/插件管理、控制台、备份和 AI 助手。公开源码位于 [GitHub 主仓](https://github.com/CoreCreate-Team/CCGSL) 和 [Gitee 镜像](https://gitee.com/shanghai-xinchuang-and-network/ccgsl)；安装器与 ZIP 请到 [Gitee 发行版](https://gitee.com/shanghai-xinchuang-and-network/ccgsl/releases)下载。日常开发以 GitHub 为主，软件内更新仍从 Gitee 获取。
 
-当前源码版本：**1.0.0.359 Preview**。普通用户可先阅读“安装与使用”，开发者可直接阅读“代码结构与开发”。
+当前源码版本：**1.0.0.360 Preview**。普通用户可先阅读“安装与使用”，开发者可直接阅读“代码结构与开发”。
 
 ## 安装与使用
 
@@ -18,8 +18,8 @@ CCGSL（CoreCreateGameServerLauncher）是 Windows 游戏服务器管理工具�
 
 | 方式 | 使用方法 | 适合场景 |
 | --- | --- | --- |
-| 安装器 | 下载 `CCGSL-1.0.0.359-x64-setup.exe`，按向导安装，再启动 CCGSL。 | 希望通过安装向导管理程序。 |
-| ZIP | 下载 `CCGSL-1.0.0.359-x64.zip`，完整解压到可写目录，运行 `CCGSL.exe`。 | 自行选择程序目录、便于整体备份与迁移。 |
+| 安装器 | 下载 `CCGSL-1.0.0.360-x64-setup.exe`，按向导安装，再启动 CCGSL。 | 希望通过安装向导管理程序。 |
+| ZIP | 下载 `CCGSL-1.0.0.360-x64.zip`，完整解压到可写目录，运行 `CCGSL.exe`。 | 自行选择程序目录、便于整体备份与迁移。 |
 
 ZIP 中的 DLL、PRI、XBF、语言资源和子目录都是程序的一部分，请一起保留。不要在压缩包内直接运行，也不要只复制 `CCGSL.exe`。
 
