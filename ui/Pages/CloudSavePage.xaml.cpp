@@ -221,7 +221,7 @@ namespace winrt::CCGSL::implementation
         //    应用内**没有**手机号输入框、**没有**发码按钮 —— 手机号与短信验证码都只在
         //    系统浏览器里的站点页面输入,本机只等 127.0.0.1 回环回调(见 CCGSLBrowserLogin.h)。
         TextBlock hint;
-        hint.Text(ccgsl::tr(L"登录会在系统浏览器里完成,请在那里输入手机号与短信验证码。"));
+        hint.Text(ccgsl::tr(L"请在浏览器中输入手机号和短信验证码以登录。"));
         hint.Opacity(0.8);
         hint.TextWrapping(TextWrapping::Wrap);
         LoginPanel().Children().Append(hint);
@@ -260,7 +260,7 @@ namespace winrt::CCGSL::implementation
         LoginPanel().Children().Append(r1);
 
         TextBlock hint2;
-        hint2.Text(ccgsl::tr(L"这里会自动等待(最多 180 秒)。"));
+        hint2.Text(ccgsl::tr(L"请在 3 分钟内完成登录。"));
         hint2.Opacity(0.6);
         hint2.FontSize(12);
         hint2.TextWrapping(TextWrapping::Wrap);
@@ -280,7 +280,7 @@ namespace winrt::CCGSL::implementation
             BackupsHint().Text(ccgsl::tr(L"登录后查看云端备份。"));
             return;
         }
-        std::wstring hint = ccgsl::trs(L"可恢复、改名或立即删除文件。");
+        std::wstring hint = ccgsl::trs(L"选择一份云端备份，即可恢复、重命名或删除。");
         if (m_trashedBytes > 0) {
             hint += L" ";
             hint += cloudRecycleSentence();
@@ -400,7 +400,7 @@ namespace winrt::CCGSL::implementation
             auto attempt = std::make_shared<std::atomic<bool>>(false);
             const auto weak = get_weak();
             if (m_busy.exchange(true)) {
-                SetStatus(ccgsl::trs(L"已有云存档任务在执行,请等它结束。"));
+                SetStatus(ccgsl::trs(L"云存档正在处理其他任务，请稍后再试。"));
                 return;
             }
             m_loginAttempt = attempt;
@@ -420,11 +420,11 @@ namespace winrt::CCGSL::implementation
                         try {
                             if (opened) {
                                 strong->SetStatus(ccgsl::trs(
-                                    L"已在浏览器中打开,请在那里完成登录。这里会自动等待(最多 180 秒)。"));
+                                    L"请在浏览器中完成登录。CCGSL 最多等待 3 分钟。"));
                                 return;
                             }
                             strong->SetStatus(
-                                ccgsl::trs(L"无法打开系统浏览器。请手动访问下面这个地址完成登录:"));
+                                ccgsl::trs(L"无法打开默认浏览器。请复制下方地址到浏览器中完成登录。"));
                             // 可选中复制:只读 TextBox(URL 含一次性 state,**不写日志**)。
                             winrt::Microsoft::UI::Xaml::Controls::TextBox box;
                             box.Text(ccgsl::utf8ToWide(manual));
@@ -474,7 +474,7 @@ namespace winrt::CCGSL::implementation
                         strong->BuildLoginSection();
                         strong->RunBackupButton().IsEnabled(!strong->m_cards.empty() && !strong->m_cardScanInFlight);
                         if (canceled) {
-                            strong->SetStatus(ccgsl::trs(L"已取消浏览器登录。"));
+                            strong->SetStatus(ccgsl::trs(L"已取消登录。"));
                             return;
                         }
                         // 启动失败(begin 就失败)与"等了一半没完成"是两种口径,
@@ -507,7 +507,7 @@ namespace winrt::CCGSL::implementation
         ccgsl::ui::runUiAction("CloudSavePage", "CancelBrowserLogin", [this] {
             if (!m_loginAttempt) return;
             m_loginAttempt->store(true);
-            SetStatus(ccgsl::trs(L"已取消浏览器登录。"));
+            SetStatus(ccgsl::trs(L"已取消登录。"));
             if (m_cancelLoginButton) {
                 m_cancelLoginButton.IsEnabled(false);
             }
@@ -537,10 +537,10 @@ namespace winrt::CCGSL::implementation
                 return;
             }
             if (m_busy.exchange(true)) {
-                SetStatus(ccgsl::trs(L"已有云存档任务在执行,请等它结束。"));
+                SetStatus(ccgsl::trs(L"云存档正在处理其他任务，请稍后再试。"));
                 return;
             }
-            SetStatus(ccgsl::trs(L"正在登出…"));
+            SetStatus(ccgsl::trs(L"正在退出登录…"));
             const auto weak = get_weak();
             ccgsl::AppBus::instance().runWorker([weak, token]() {
                 // logout() 内部**无条件**清本地密文凭据(见 CCGSLAuthClient.h:53-59)。
@@ -555,8 +555,8 @@ namespace winrt::CCGSL::implementation
                         strong->BuildLoginSection();
                         strong->BuildBackupListSection();
                         strong->SetStatus(serverOk
-                                              ? ccgsl::trs(L"已登出云存档账号。")
-                                              : ccgsl::trs(L"已在本地登出(服务端未确认,本地凭据已删除)。"));
+                                              ? ccgsl::trs(L"已退出云存档账号。")
+                                              : ccgsl::trs(L"已清除本机登录信息。云端尚未确认退出。"));
                     } catch (...) {
                     }
                 });
@@ -633,7 +633,7 @@ namespace winrt::CCGSL::implementation
     void CloudSavePage::ResumeBackupUpload(const std::string& id)
     {
         if (!ccgsl::cloud::configured() || !ccgsl::cloud::isLoggedIn()) {
-            SetStatus(ccgsl::trs(L"请先登录云存档账号,再继续上传。"));
+            SetStatus(ccgsl::trs(L"请先登录云存档账号，再继续上传。"));
             return;
         }
         runCloudTask(
@@ -647,7 +647,7 @@ namespace winrt::CCGSL::implementation
             },
             [this, id](bool ok, const std::string& err) {
                 if (ok) {
-                    SetStatus(ccgsl::trs(L"继续上传完成。"));
+                    SetStatus(ccgsl::trs(L"上传已完成。"));
                     // 列表(状态/卷数):这是**自动**跟进的刷新 ⇒ 走 BackgroundRefresh,
                     // 它盖不动粘着的安全拒绝消息(见 SetStatusEx)。
                     RefreshBackups(ccgsl::cloud::StatusOrigin::BackgroundRefresh);
@@ -771,7 +771,7 @@ namespace winrt::CCGSL::implementation
         }
         if (records.empty()) {
             TextBlock empty;
-            empty.Text(ccgsl::tr(L"云端还没有备份:在下面勾选服务器,再点「立即上传」。"));
+            empty.Text(ccgsl::tr(L"暂无云端备份。勾选下方的服务器后，选择「立即上传」。"));
             empty.Opacity(0.7);
             empty.TextWrapping(TextWrapping::Wrap);
             BackupsPanel().Children().Append(empty);
@@ -804,7 +804,7 @@ namespace winrt::CCGSL::implementation
         }
         const auto servers = SelectedServers();
         if (servers.empty()) {
-            SetStatus(ccgsl::trs(L"请选择要上传的服务器。"));
+            SetStatus(ccgsl::trs(L"请选择需要备份的服务器。"));
             return;
         }
         m_uploadChoosing = true;
@@ -903,7 +903,7 @@ namespace winrt::CCGSL::implementation
         try {
             if (m_cancelSource) {
                 m_cancelSource->store(true);
-                SetStatus(ccgsl::trs(L"正在取消:当前分片结束后停止。"));
+                SetStatus(ccgsl::trs(L"正在取消。当前文件分片处理完毕后停止。"));
             }
             CancelBackupButton().IsEnabled(false);
         } catch (...) {
@@ -982,7 +982,7 @@ namespace winrt::CCGSL::implementation
                                      const std::function<void(bool, const std::string&)>& done)
     {
         if (m_busy.exchange(true)) {
-            SetStatus(ccgsl::trs(L"已有云存档任务在执行,请等它结束。"));
+            SetStatus(ccgsl::trs(L"云存档正在处理其他任务，请稍后再试。"));
             return;
         }
         SetStatus(startText);

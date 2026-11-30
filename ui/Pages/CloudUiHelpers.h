@@ -483,7 +483,7 @@ bool cloudResumeImpossible(const std::string& error)
 
 std::wstring cloudResumeUnavailableText()
 {
-    return ccgsl::trs(L"这台设备没有这次上传的分卷清单,无法续传;可放弃并删除后重新备份。");
+    return ccgsl::trs(L"本机缺少有效的续传记录。请选择「放弃并删除」移除未完成的备份，再重新备份。");
 }
 
 } // namespace

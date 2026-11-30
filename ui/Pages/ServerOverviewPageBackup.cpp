@@ -99,7 +99,7 @@ namespace winrt::CCGSL::implementation
         }
         const std::string srcDir = ccgsl::ui::serverDetailDirectory(snapshot);
         if (srcDir.empty() || !snapshot.current()) return;
-        StatusText().Text(ccgsl::tr(L"正在备份服务器…(可在任务中心查看进度)"));
+        StatusText().Text(ccgsl::tr(L"正在备份服务器。可在任务中心查看进度。"));
         const auto weak = get_weak();
         ccgsl::AppBus::instance().runWorker([weak, name, srcDir, outPath, snapshot]() {
             auto lease = snapshot.acquireLease();
@@ -139,7 +139,7 @@ namespace winrt::CCGSL::implementation
         }
         const std::string srcDir = ccgsl::ui::serverDetailDirectory(snapshot);
         if (srcDir.empty() || !snapshot.current()) return;
-        StatusText().Text(ccgsl::tr(L"正在备份存档…(可在任务中心查看进度)"));
+        StatusText().Text(ccgsl::tr(L"正在备份存档。可在任务中心查看进度。"));
         const auto weak = get_weak();
         ccgsl::AppBus::instance().runWorker([weak, name, srcDir, outPath, snapshot]() {
             auto lease = snapshot.acquireLease();

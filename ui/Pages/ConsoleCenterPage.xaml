@@ -15,7 +15,7 @@
 
         <StackPanel Grid.Row="0" Spacing="4" Margin="0,0,0,16">
             <TextBlock Text="监控" FontSize="28" FontWeight="SemiBold" />
-            <TextBlock Text="全部服务器的总占用(最近 10 分钟):不同服务器用不同颜色折线表示,可在下方勾选是否纳入统计。"
+            <TextBlock Text="选择要统计的服务器，查看最近 10 分钟的资源占用。各条曲线的颜色与下方服务器对应。"
                        Opacity="0.7" TextWrapping="Wrap" />
         </StackPanel>
 
@@ -59,7 +59,7 @@
                         <StackPanel Grid.Column="0" VerticalAlignment="Center" Spacing="2">
                             <StackPanel Orientation="Horizontal" Spacing="8">
                                 <FontIcon Glyph="&#xEDA2;" FontSize="16" VerticalAlignment="Center" />
-                                <TextBlock Text="内存 总占用" VerticalAlignment="Center"
+                                <TextBlock Text="内存总占用" VerticalAlignment="Center"
                                            Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                             </StackPanel>
                             <TextBlock x:Name="MemTotalText" Text="-" FontSize="20" FontWeight="SemiBold" />
@@ -87,7 +87,7 @@
             <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
                 <StackPanel Spacing="12">
                     <StackPanel Spacing="6">
-                        <TextBlock Text="服务器(勾选 = 纳入总占用统计;颜色与上图折线一致)" Opacity="0.7" />
+                        <TextBlock Text="统计范围（勾选要计入的服务器）" Opacity="0.7" />
                         <StackPanel x:Name="LegendPanel" Spacing="4" />
                     </StackPanel>
                     <TextBlock x:Name="EmptyTip" Text="当前没有运行中的服务器" Opacity="0.6"

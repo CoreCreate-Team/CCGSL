@@ -100,7 +100,7 @@ inline void modrinthRelations(Release& release, const json& deps)
         if (type == "embedded" || type == "optional") continue;
         Relation edge{field(dep, "project_id"), field(dep, "version_id"), type == "incompatible"};
         if ((type != "required" && !edge.incompatible) || (edge.projectId.empty() && edge.versionId.empty())) {
-            release.metadataError = "有一项依赖缺少可验证的发布信息。";
+            release.metadataError = "发布平台未提供核验依赖项所需的版本信息。";
             return;
         }
         release.relations.push_back(std::move(edge));
@@ -115,7 +115,7 @@ inline void curseforgeRelations(Release& release, const json& deps)
         if (type == 1 || type == 2 || type == 4 || type == 6) continue;
         Relation edge{positiveId(dep, "modId"), {}, type == 5};
         if ((type != 3 && !edge.incompatible) || edge.projectId.empty()) {
-            release.metadataError = "有一项依赖缺少可验证的发布信息。";
+            release.metadataError = "发布平台未提供核验依赖项所需的版本信息。";
             return;
         }
         release.relations.push_back(std::move(edge));
@@ -215,7 +215,7 @@ inline void readHangar(Release& r, const AddonInstallRequest& req, const json& v
         if (!dep.at("required").get<bool>()) continue;
         const auto id = positiveId(dep, "projectId");
         if (id.empty()) {
-            r.metadataError = "请先手动安装外部前置插件 " + field(dep, "name") + "。";
+            r.metadataError = "请先手动安装所需的外部插件：" + field(dep, "name") + "。";
             return;
         }
         r.relations.push_back({id, {}, false});
@@ -238,12 +238,12 @@ public:
 
     std::string projectForVersion(const AddonInstallRequest& req, const std::string& version)
     {
-        if (req.source != "modrinth" || version.empty()) throw std::runtime_error("前置依赖缺少项目编号。");
+        if (req.source != "modrinth" || version.empty()) throw std::runtime_error("依赖项缺少发布平台的项目编号。");
         const auto it = pinnedProjects_.find(version);
         if (it != pinnedProjects_.end()) return it->second;
         const auto v = get_(mrBase() + "/version/" + urlEncode(version), false);
         const auto project = field(v, "project_id");
-        if (field(v, "id") != version || project.empty()) throw std::runtime_error("无法核对前置依赖的指定版本。");
+        if (field(v, "id") != version || project.empty()) throw std::runtime_error("无法核验依赖项的指定版本。");
         pinnedProjects_[version] = project;
         return project;
     }
@@ -270,7 +270,7 @@ public:
         } else if (req.source == "curseforge" || req.source == "hangar") {
             pagedVersions(req, output, allGameVersions);
         } else {
-            throw std::runtime_error("该发布平台尚未提供安装接口。");
+            throw std::runtime_error("暂不支持从此平台安装。");
         }
         // Mirror APIs may return unordered pages. Sort after collecting every matching page.
         std::stable_sort(output.begin(), output.end(), preferredRelease);
@@ -349,10 +349,10 @@ private:
             const auto total = jget(page.at("pagination"), cf ? "totalCount" : "count", -1);
             offset += rows.size();
             if (total < 0 || (rows.empty() && offset < static_cast<size_t>(total)))
-                throw std::runtime_error("发布平台返回的分页信息不完整，请重试。");
+                throw std::runtime_error("发布平台未返回完整的版本列表，请重试。");
             if (offset >= static_cast<size_t>(total)) return;
         }
-        throw std::runtime_error("发布平台的版本数量超出查询范围，暂时无法确认依赖。");
+        throw std::runtime_error("版本过多，无法核验所有依赖项。");
     }
 };
 } // namespace ccgsl::addonplan

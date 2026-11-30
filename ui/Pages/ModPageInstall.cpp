@@ -99,7 +99,7 @@ void ModPage::RefreshCart(bool rebuildRows)
     rows.Clear();
     if (cart.items.empty()) {
         TextBlock empty;
-        empty.Text(ccgsl::tr(L"队列为空。浏览模组或插件，点击「加入队列」。"));
+        empty.Text(ccgsl::tr(L"队列为空。请在模组或插件卡片上点击“加入队列”。"));
         empty.TextWrapping(TextWrapping::Wrap);
         rows.Append(empty);
         return;
@@ -120,14 +120,14 @@ void ModPage::RefreshCart(bool rebuildRows)
         title.TextWrapping(TextWrapping::Wrap);
         detail.Opacity(0.7);
         detail.TextWrapping(TextWrapping::Wrap);
-        const auto mode = item.versionLabel.empty() ? ccgsl::trs(L"自动选版本") : item.versionLabel;
+        const auto mode = item.versionLabel.empty() ? ccgsl::trs(L"自动选择版本") : item.versionLabel;
         detail.Text(hstring(ccgsl::utf8ToWide(item.project.source) + L" · " + mode));
         labels.Children().Append(title);
         labels.Children().Append(detail);
         row.Children().Append(labels);
         const auto weak = get_weak();
         Button edit, remove;
-        edit.Content(box_value(ccgsl::tr(L"选版本")));
+        edit.Content(box_value(ccgsl::tr(L"选择版本")));
         edit.IsEnabled(!busy && bool(cart.owner));
         edit.Click([weak, project = item.project](auto&&, auto&&) {
             if (auto self = weak.get(); self && !cart.cancel && cart.owner)
@@ -197,7 +197,7 @@ void ModPage::QueueServer_SelectionChanged(winrt::Windows::Foundation::IInspecta
 void ModPage::AddToQueue(const ProjectInfo& project)
 {
     if (cart.cancel) {
-        cart.notice = ccgsl::trs(L"正在安装，请完成后再添加。");
+        cart.notice = ccgsl::trs(L"正在安装。安装完成后可继续添加。");
     } else if (findItem(project) != cart.items.end()) {
         cart.notice = ccgsl::utf8ToWide(project.title) + L" · " + ccgsl::trs(L"已在队列中");
     } else {
@@ -230,7 +230,7 @@ void ModPage::OpenInstallOptions(const ProjectInfo& project, const std::string& 
     if (!environment.error.empty()) { ShowResult(environment.error); return; }
     const auto loader = project.source == "hangar" ? upperPlatform(environment.loader) : environment.loader;
     if (project.source == "hangar" && !environment.loader.empty() && loader.empty()) {
-        ShowResult(ccgsl::trs(L"这个服务器不支持该平台的插件。")); return;
+        ShowResult(ccgsl::trs(L"所选服务器不支持此平台的插件。")); return;
     }
     const auto mc = project.source == "hangar" && hangarProxy(loader) ? std::string{} :
         ccgsl::ui::mcVersionForServer(target.root, target.coreName);
@@ -349,7 +349,7 @@ void ModPage::QueueInstall_Click(winrt::Windows::Foundation::IInspectable const&
         }
         if (p.source == "hangar" && hangarProxy(loader) && item.versionId.empty()) {
             cart.notice = ccgsl::utf8ToWide(p.title) + L" · " +
-                ccgsl::trs(L"请点击「选版本」填写代理软件版本。");
+                ccgsl::trs(L"请点击“选择版本”并填写代理软件版本。");
             RefreshCart(false);
             return;
         }
@@ -363,7 +363,7 @@ void ModPage::QueueInstall_Click(winrt::Windows::Foundation::IInspectable const&
         }
         if (loader.empty() || mc.empty()) {
             cart.notice = ccgsl::utf8ToWide(p.title) + L" · " +
-                ccgsl::trs(L"未识别到可用的游戏版本或加载器，请选择版本。");
+                ccgsl::trs(L"无法识别游戏版本或加载器。请点击“选择版本”手动设置。");
             RefreshCart(false);
             return;
         }
@@ -374,7 +374,7 @@ void ModPage::QueueInstall_Click(winrt::Windows::Foundation::IInspectable const&
     const bool mirror = mcimOn(McimToggle());
     cart.cancel = cancelled;
     cart.done = cart.total = 0;
-    cart.notice = ccgsl::trs(L"正在检查服务器上已有的文件和必需前置…");
+    cart.notice = ccgsl::trs(L"正在检查已安装文件和必需的依赖项…");
     RefreshCart(true);
     auto progress = [cancelled](const std::string& message, size_t done, size_t total) {
         ccgsl::AppBus::instance().dispatch([cancelled, message, done, total] {
@@ -403,7 +403,7 @@ void ModPage::QueueInstall_Click(winrt::Windows::Foundation::IInspectable const&
                 if (result.error.empty()) {
                     cart.notice = ccgsl::utf8ToWide(name) + L" · " + ccgsl::trs(L"已安装") +
                         L" " + std::to_wstring(result.added) + ccgsl::trs(L" 个文件");
-                    if (result.dependenciesAdded) cart.notice += L"（" + ccgsl::trs(L"含前置") +
+                    if (result.dependenciesAdded) cart.notice += L"（" + ccgsl::trs(L"其中依赖项") +
                         L" " + std::to_wstring(result.dependenciesAdded) + L"）";
                     if (result.present) cart.notice += L" · " + ccgsl::trs(L"已存在") +
                         L" " + std::to_wstring(result.present);

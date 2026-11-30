@@ -135,7 +135,7 @@ namespace winrt::CCGSL::implementation
                 CCGSL_LOG_WARNING("ov: server.properties 尚未读到稳定内容 size="
                                   + std::to_string(size) + " path=" + path);
                 if (emptyText) {
-                    emptyText.Text(hstring{ ccgsl::tr(L"正在读取 server.properties(文件正被服务端重写),稍后自动重试…") });
+                    emptyText.Text(hstring{ ccgsl::tr(L"服务器正在更新 server.properties。请稍候，或稍后刷新页面。") });
                     emptyText.Visibility(Visibility::Visible);
                 }
                 if (m_configRetryCount < kMaxConfigRetry) {
@@ -151,7 +151,7 @@ namespace winrt::CCGSL::implementation
             // 免得"未找到"三个字让人无从下手。
             CCGSL_LOG_INFO("ov: 未找到 server.properties name=" + name + " path=" + path);
             if (emptyText) {
-                emptyText.Text(hstring{ ccgsl::trs(L"未找到 server.properties(启动服务器后自动生成)")
+                emptyText.Text(hstring{ ccgsl::trs(L"未找到 server.properties。服务器启动后会自动生成此文件。")
                                         + L"\n" + ccgsl::trs(L"查找位置:") + H(path) });
                 emptyText.Visibility(Visibility::Visible);
             }
@@ -159,7 +159,7 @@ namespace winrt::CCGSL::implementation
         }
         m_configRetryCount = 0;
         if (emptyText) {
-            emptyText.Text(hstring{ ccgsl::tr(L"未找到 server.properties(启动服务器后自动生成)") });
+            emptyText.Text(hstring{ ccgsl::tr(L"未找到 server.properties。服务器启动后会自动生成此文件。") });
             emptyText.Visibility(Visibility::Collapsed);
         }
         // F-570:改调 core 的单一解析实现。这里用**保序**视图

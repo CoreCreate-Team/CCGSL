@@ -47,9 +47,9 @@ namespace winrt::CCGSL::implementation
         TaskNameBox().Header(box_value(ccgsl::tr(L"任务名称")));
         TaskNameBox().PlaceholderText(ccgsl::tr(L"例如: 每日备份"));
         TriggerTypeBox().Header(box_value(ccgsl::tr(L"触发方式")));
-        PatternBox().Header(box_value(ccgsl::tr(L"匹配正则 / Cron 表达式")));
+        PatternBox().Header(box_value(ccgsl::tr(L"正则表达式或 Cron 表达式")));
         ActionBox().Header(box_value(ccgsl::tr(L"执行动作")));
-        CommandBox().Header(box_value(ccgsl::tr(L"指令内容 (仅发送指令)")));
+        CommandBox().Header(box_value(ccgsl::tr(L"要发送的指令")));
         CommandBox().PlaceholderText(ccgsl::tr(L"例如: say 大家好"));
         RefreshTasks();
     }
@@ -234,7 +234,7 @@ namespace winrt::CCGSL::implementation
         const auto request = m_owner->snapshot();
         auto lease = request.acquireLease();
         if (!lease) {
-            StatusText().Text(ccgsl::tr(L"服务器正忙或已失效，请稍后重试或重新打开详情。"));
+            StatusText().Text(ccgsl::tr(L"服务器正忙或当前页面已过期。请稍后重试，或重新打开服务器详情。"));
             return;
         }
         const std::string name = request.name;
@@ -373,9 +373,9 @@ namespace winrt::CCGSL::implementation
 nextRun.Text(H(ccgsl::wideToUtf8(ccgsl::trs(L"下次执行: ")) + ccgsl::CCGSLScheduler::instance().cronNextRun(expr)));
             }
         } else if (type == "interval") {
-            nextRun.Text(ccgsl::tr(L"间隔执行:保存后每到一个间隔自动执行(首轮一个间隔后)。"));
+            nextRun.Text(ccgsl::tr(L"保存后开始计时，每隔指定时间执行一次。"));
         } else if (type == "once") {
-            nextRun.Text(ccgsl::tr(L"延时单次:保存后开始计时,到时执行一次并标记已执行。"));
+            nextRun.Text(ccgsl::tr(L"保存后开始计时，在指定时间后执行一次。"));
         } else {
             nextRun.Text(ccgsl::tr(L""));
         }
@@ -599,7 +599,7 @@ nextRun.Text(H(ccgsl::wideToUtf8(ccgsl::trs(L"下次执行: ")) + ccgsl::CCGSLSc
                 }
                 const int64_t seconds = static_cast<int64_t>(valueBox.Value()) * std::stoll(unitTag);
                 m_smartPreview.Text(hstring(
-                    ccgsl::trs(L"即每 ") + ccgsl::utf8ToWide(ccgsl::ui::formatDuration(seconds)) + ccgsl::trs(L" 自动执行一次(首轮一个间隔后)。")));
+                    ccgsl::trs(L"每隔 ") + ccgsl::utf8ToWide(ccgsl::ui::formatDuration(seconds)) + ccgsl::trs(L" 执行一次，首次在该间隔结束时执行。")));
             };
             valueBox.ValueChanged([update](NumberBox const&, NumberBoxValueChangedEventArgs const&) { update(); });
             unitBox.SelectionChanged([update](IInspectable const&, SelectionChangedEventArgs const&) { update(); });
@@ -645,7 +645,7 @@ nextRun.Text(H(ccgsl::wideToUtf8(ccgsl::trs(L"下次执行: ")) + ccgsl::CCGSLSc
                 const int64_t seconds = d * 86400 + h * 3600 + s;
                 m_smartPreview.Text(hstring(
                     seconds > 0
-                        ? (ccgsl::trs(L"即 ") + ccgsl::utf8ToWide(ccgsl::ui::formatDuration(seconds)) + ccgsl::trs(L" 后执行一次,执行后自动标记为已执行。"))
+                        ? (ccgsl::trs(L"即 ") + ccgsl::utf8ToWide(ccgsl::ui::formatDuration(seconds)) + ccgsl::trs(L" 后执行一次。"))
                         : ccgsl::trs(L"请设置大于 0 的延时。")));
             };
             if (m_onceDayBox) {

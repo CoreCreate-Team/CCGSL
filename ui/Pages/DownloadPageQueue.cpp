@@ -216,8 +216,8 @@ namespace winrt::CCGSL::implementation
                 text = L"该版本需要 Java " + std::to_wstring(need) + L" 及以上，当前已检测到 Java "
                      + std::to_wstring(m_bestJavaMajor) + L"。";
             } else {
-                text = L"⚠ 该版本需要 Java " + std::to_wstring(need) + L" 或更高，当前最高仅 Java "
-                     + std::to_wstring(m_bestJavaMajor) + L"，启动会失败。请到「Java 下载」页安装更高版本。";
+                text = L"此版本需要 Java " + std::to_wstring(need) + L" 或更高版本。当前检测到的最高版本为 Java "
+                     + std::to_wstring(m_bestJavaMajor) + L"。请先在“Java 下载”中安装所需版本，再启动服务器。";
             }
         } else {
             text = L"该版本需要 Java " + std::to_wstring(need) + L" 及以上。";
@@ -340,7 +340,7 @@ namespace winrt::CCGSL::implementation
                 if (QueueList()) {
                     RenderQueue();
                 }
-                SourceStatus().Text(ccgsl::tr(L"下载失败: 下载地址为空"));
+                SourceStatus().Text(ccgsl::tr(L"缺少下载链接，无法开始下载。"));
                 return;
             }
             QueueItem item;
@@ -390,7 +390,7 @@ namespace winrt::CCGSL::implementation
                     if (!task.start(item.url, dest)) {
                         // 起始失败(地址/目标为空)不能静默:留在队列里标明原因。
                         item.state = ccgsl::ui::DownloadState::Error;
-                        item.error = "下载无法启动：地址或保存路径无效";
+                        item.error = "无法开始下载。请检查下载链接和保存位置。";
                         RenderQueue();
                         return;
                     }

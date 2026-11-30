@@ -106,7 +106,7 @@
                  Java/基岩/Steam 等一切服务器类型都显示,留空即用默认 stop。 -->
             <StackPanel Spacing="6">
                 <TextBlock Text="关闭命令" FontWeight="SemiBold" />
-                <TextBox x:Name="StopCommandBox" PlaceholderText="留空则使用默认 stop" MaxWidth="420"
+                <TextBox x:Name="StopCommandBox" PlaceholderText="留空时使用默认命令 stop" MaxWidth="420"
                          HorizontalAlignment="Left" />
                 <TextBlock Text="点击「关闭服务器」时向控制台发送的命令，默认 stop。使用 Ctrl-C 关闭或外部脚本启动的服务器不受此项影响。"
                            FontSize="12" Opacity="0.7" TextWrapping="Wrap" />

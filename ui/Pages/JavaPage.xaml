@@ -16,7 +16,7 @@
         <!-- 顶部:标题 + Java 软件来源 + 自动识别信息;窄窗口自动换行 -->
         <StackPanel Grid.Row="0" Spacing="12" Margin="0,0,0,12">
             <TextBlock Text="Java 下载" FontSize="28" FontWeight="SemiBold" />
-            <TextBlock Text="开服需要 Java 运行环境。选择软件来源,点击版本卡片即可自动识别系统、下载安装并配置 PATH。"
+            <TextBlock Text="选择来源和 Java 版本。安装时会自动匹配 Windows 架构并配置 PATH。"
                        Opacity="0.7" TextWrapping="Wrap" />
             <ItemsControl>
                 <ItemsControl.ItemsPanel>
@@ -37,7 +37,7 @@
                 <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center"
                             Margin="0,0,12,8">
                     <FontIcon Glyph="&#xE9D9;" FontSize="14" VerticalAlignment="Center" />
-                    <TextBlock x:Name="ArchText" Text="自动识别: Windows x64"
+                    <TextBlock x:Name="ArchText" Text="当前系统：Windows x64"
                                VerticalAlignment="Center" Opacity="0.8" />
                 </StackPanel>
                 <Button x:Name="OracleButton" Content="Oracle 官网"
@@ -91,7 +91,7 @@
                 </Grid.RowDefinitions>
                 <StackPanel Grid.Row="0" Orientation="Horizontal" Spacing="12"
                             Margin="0,0,0,8">
-                    <TextBlock Text="芯创云 · 版本卡片(一键下载)" FontWeight="SemiBold"
+                    <TextBlock Text="芯创云 Java 版本" FontWeight="SemiBold"
                                VerticalAlignment="Center" />
                     <Button x:Name="OpenlistButton" Content="打开网页"
                             Click="OpenlistButton_Click" />

@@ -33,7 +33,7 @@
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
                 <TextBox x:Name="SearchBox" Grid.Column="0" MinWidth="120"
-                         PlaceholderText="搜索模组 / 插件名称…"
+                         PlaceholderText="搜索模组或插件名称…"
                          KeyDown="SearchBox_KeyDown" VerticalAlignment="Center" />
                 <Button x:Name="SearchButton" Grid.Column="1" Content="搜索"
                         Style="{StaticResource AccentButtonStyle}"
@@ -66,10 +66,10 @@
                           SelectionChanged="VersionBox_SelectionChanged">
                     <ComboBoxItem Content="全部版本" />
                 </ComboBox>
-                <CheckBox x:Name="McimToggle" Content="MCIM 翻译/加速" IsChecked="True"
+                <CheckBox x:Name="McimToggle" Content="使用 MCIM 镜像和翻译" IsChecked="True"
                           MinWidth="150" Margin="0,0,12,8" VerticalAlignment="Center"
                           Checked="McimToggle_Changed" Unchecked="McimToggle_Changed" />
-                <CheckBox x:Name="ServerOnlyToggle" Content="过滤仅客户端模组" IsChecked="True"
+                <CheckBox x:Name="ServerOnlyToggle" Content="隐藏仅限客户端的模组" IsChecked="True"
                           MinWidth="150" Margin="0,0,12,8" VerticalAlignment="Center"
                           Checked="ServerOnlyToggle_Changed" Unchecked="ServerOnlyToggle_Changed" />
             </ItemsControl>

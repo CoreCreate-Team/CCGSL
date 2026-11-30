@@ -67,7 +67,7 @@ inline constexpr const char* kAiQuotaExhaustedText =
 //   PLAN §4「Retry-After is a lie」):照字面遵守就变成每秒一次的请求风暴。
 //   客户端的重试预算由 kAiQueuedRetries 单独限死,与这个头无关。
 inline constexpr const char* kAiQueuedText =
-    "前方还有人在使用公共额度,正在排队,请稍候…";
+    "访客服务已达到同时使用人数上限。请求正在排队。";
 
 struct AiEndpoint {
     std::string baseUrl;

@@ -64,7 +64,7 @@ namespace winrt::CCGSL::implementation
             op = nlohmann::json::parse(opJson);
         } catch (...) {
             sess.setOpJson("");
-            sess.appendMessage("assistant", "操作卡解析失败,请让 AI 重新生成。");
+            sess.appendMessage("assistant", "无法读取此方案，请重新生成。");
             return;
         }
         sess.setOpJson("");
@@ -95,7 +95,7 @@ namespace winrt::CCGSL::implementation
         ccgsl::CCGSLAiSession::instance().loadPersisted();
         // 输入框占位符:走 tr,英文模式显示英文(遍历替换不覆盖 PlaceholderText)。
         try {
-            InputBox().PlaceholderText(ccgsl::tr(L"描述你的开服需求…(Enter 发送)"));
+            InputBox().PlaceholderText(ccgsl::tr(L"输入服务器需求，按 Enter 发送"));
         } catch (const winrt::hresult_error&) {
         }
         // 空状态图标:与「AI 思考中」状态一致的火花图标(见 CardUtils)。
@@ -204,7 +204,7 @@ namespace winrt::CCGSL::implementation
                 note.Foreground(ccgsl::ui::themeBrush(L"TextFillColorSecondaryBrush", 0x666666));
                 if (loginNeed() == LoginNeed::CredentialMissing) {
                     // 已登录、账号凭据没取到:这一句与登录条的状态句一致(同一状态).
-                    note.Text(ccgsl::tr(L"已登录 CCGSL 通行证,但官方 AI 凭据还没取到。"));
+                    note.Text(ccgsl::tr(L"已登录 CCGSL 通行证，暂时无法获取官方 AI 服务授权。"));
                 } else {
                     // 未登录:报**免登录通道**的状态(机器码 → 文案;都没有 ⇒ "正在获取")。
                     // 「免登录体验未开放」(ai_unavailable)这类状态只有在这里才说得出口,
@@ -262,7 +262,7 @@ namespace winrt::CCGSL::implementation
                 // + 一个明确的去处(设置页的自有 API 配置就是这条路的出口)。
                 const std::wstring key = ccgsl::utf8ToWide(ccgsl::kAiQuotaExhaustedText);
                 note.Text(hstring(ccgsl::trs(key.c_str())
-                                  + ccgsl::trs(L" 可在「设置 → AI 服务器助手」填写自己的 API 地址与 Key 继续使用。")));
+                                  + ccgsl::trs(L" 也可在“设置 → AI 服务器助手”配置其他服务的 API 地址和密钥。")));
                 // 额度用尽是**独立状态**:这里**不**给登录入口(凭据已就绪,再登录一次
                 // 也换不来额度),登录条由 loginNeed() 收成 None。
                 ApplyAiLoginAffordance();
@@ -270,7 +270,7 @@ namespace winrt::CCGSL::implementation
             }
             bar.Foreground(ccgsl::ui::themeBrush(L"AccentFillColorDefaultBrush", 0x005FB8));
             note.Foreground(ccgsl::ui::themeBrush(L"TextFillColorSecondaryBrush", 0x666666));
-            note.Text(ccgsl::tr(L"官方 AI 服务剩余试用额度(满格表示额度充足)。"));
+            note.Text(ccgsl::tr(L"官方 AI 服务剩余试用额度。"));
             ApplyAiLoginAffordance();
         } catch (...) {
             // 额度条是**装饰性**信息:任何异常都不许影响页面其余部分(更不许崩)。
@@ -362,8 +362,8 @@ namespace winrt::CCGSL::implementation
             if (m_aiLoginBusy) {
                 btn.Content(box_value(ccgsl::tr(L"取消登录")));
                 hint.Text(ccgsl::tr((need == LoginNeed::CredentialMissing)
-                                        ? L"正在重新获取官方 AI 凭据…"
-                                        : L"正在等待浏览器完成登录…(最多 180 秒)"));
+                                        ? L"正在重新获取官方 AI 服务授权…"
+                                        : L"等待浏览器登录，最长 180 秒…"));
                 return;
             }
             if (need == LoginNeed::Anonymous) {
@@ -382,7 +382,7 @@ namespace winrt::CCGSL::implementation
             if (need == LoginNeed::CredentialMissing) {
                 // 已登录、只是凭据没取到 ⇒ 给「重试获取」,**不是**再登录一次。
                 btn.Content(box_value(ccgsl::tr(L"重试获取")));
-                hint.Text(ccgsl::tr(L"已登录 CCGSL 通行证,但官方 AI 凭据还没取到。"));
+                hint.Text(ccgsl::tr(L"已登录 CCGSL 通行证，暂时无法获取官方 AI 服务授权。"));
             }
         } catch (...) {
             // 登录条是**引导性**信息:任何异常都不许影响对话区。
@@ -427,7 +427,7 @@ namespace winrt::CCGSL::implementation
             m_aiLoginDialogOpen = true;
             ContentDialog dlg;
             ccgsl::ui::applyDialogTheme(dlg);
-            dlg.Title(box_value(upgrade ? ccgsl::tr(L"登录后可获得你自己的额度")
+            dlg.Title(box_value(upgrade ? ccgsl::tr(L"登录后可使用个人额度")
                                         : ccgsl::tr(L"需要登录 CCGSL 通行证")));
             StackPanel panel;
             panel.Spacing(10);
@@ -435,17 +435,13 @@ namespace winrt::CCGSL::implementation
             TextBlock msg;
             msg.Text(upgrade
                          ? ccgsl::tr(
-                               L"你现在使用的是公共体验额度(多人共享,最多 2 人同时使用,"
-                               L"其他人排队)。登录 CCGSL 通行证后,可获得你账号自己的每天 ¥10 "
-                               L"额度,且不受并发限制。登录在系统浏览器里完成"
-                               L"(这里会自动等待,最多 180 秒)。")
+                               L"访客共用体验额度，最多支持 2 人同时使用，其他请求需排队。登录 CCGSL 通行证后可使用个人额度。请在浏览器中完成登录，本窗口最多等待 180 秒。")
                          : ccgsl::tr(
-                               L"官方 AI 服务由 CCGSL 通行证账号开通:登录后会自动为你的账号开通官方 AI 服务,"
-                               L"每位用户赠送试用额度。登录在系统浏览器里完成(这里会自动等待,最多 180 秒)。"));
+                               L"登录 CCGSL 通行证后可使用个人 AI 试用额度。请在浏览器中完成登录，本窗口最多等待 180 秒。"));
             msg.TextWrapping(TextWrapping::Wrap);
             TextBlock hint;
             hint.Text(ccgsl::tr(
-                L"一次登录,云存档与 AI 开服共用同一个账号,不需要再去「云存档」页登录一次。"));
+                L"同一次登录适用于云存档和 AI 开服。"));
             hint.Opacity(0.75);
             hint.FontSize(12);
             hint.TextWrapping(TextWrapping::Wrap);
@@ -486,15 +482,13 @@ namespace winrt::CCGSL::implementation
             m_aiLoginDialogOpen = true;
             ContentDialog dlg;
             ccgsl::ui::applyDialogTheme(dlg);
-            dlg.Title(box_value(ccgsl::tr(L"官方 AI 凭据还没就绪")));
+            dlg.Title(box_value(ccgsl::tr(L"暂时无法获取 AI 服务授权")));
             StackPanel panel;
             panel.Spacing(10);
             panel.MinWidth(420);
             TextBlock msg;
             msg.Text(ccgsl::tr(
-                L"你已经登录 CCGSL 通行证,但官方 AI 凭据还没有取到(账号服务可能暂时不可达)。"
-                L"点「重试获取」再试一次;若仍不行,可在「设置 → AI 服务器助手」"
-                L"填写自己的 OpenAI 兼容服务继续使用 AI 开服助手。"));
+                L"通行证已登录。请选择“重试获取”重新获取 AI 服务授权，也可在“设置 → AI 服务器助手”配置其他 OpenAI 兼容服务。"));
             msg.TextWrapping(TextWrapping::Wrap);
             panel.Children().Append(msg);
             dlg.Content(panel);
@@ -536,7 +530,7 @@ namespace winrt::CCGSL::implementation
             panel.Spacing(10);
             panel.MinWidth(420);
             TextBlock msg;
-            msg.Text(ccgsl::tr(L"请手动访问下面这个地址完成登录(这里会继续等待,最多 180 秒):"));
+            msg.Text(ccgsl::tr(L"请在浏览器中打开以下地址，并在 180 秒内完成登录。"));
             msg.TextWrapping(TextWrapping::Wrap);
             TextBox box;
             box.Text(ccgsl::utf8ToWide(manualUrl));
@@ -546,7 +540,7 @@ namespace winrt::CCGSL::implementation
             panel.Children().Append(msg);
             panel.Children().Append(box);
             dlg.Content(panel);
-            dlg.CloseButtonText(ccgsl::tr(L"知道了"));
+            dlg.CloseButtonText(ccgsl::tr(L"关闭"));
             dlg.XamlRoot(XamlRoot());
             ccgsl::ui::applyDialogTheme(dlg);
             ccgsl::ui::showDialogTotal(dlg);
@@ -595,17 +589,14 @@ namespace winrt::CCGSL::implementation
                             ccgsl::CCGSLAiSession::instance().appendMessage(
                                 "assistant",
                                 ccgsl::wideToUtf8(ccgsl::trs(
-                                    L"已登录 CCGSL 通行证,官方 AI 服务已为你的账号开通:"
-                                    L"现在直接描述你的开服需求即可。这次登录云存档与 AI 共用同一个账号。")));
+                                    L"登录成功，官方 AI 服务已就绪。云存档将使用同一通行证。")));
                             if (!r.aiCredentialOk) {
                                 // 登录成立但第 ④ 步没成功 ⇒ 明确说出"凭据还没取到",
                                 // **不**说"未登录"(那会把用户引回登录,而登录不是原因)。
                                 ccgsl::CCGSLAiSession::instance().appendMessage(
                                     "assistant",
                                     ccgsl::wideToUtf8(ccgsl::trs(
-                                        L"不过官方 AI 凭据这一次没有取到(账号服务可能暂时不可达):"
-                                        L"请点顶部「重试获取」再试一次,"
-                                        L"或在「设置 → AI 服务器助手」填写自己的 OpenAI 兼容服务。")));
+                                        L"通行证已登录，暂时无法获取 AI 服务授权。请选择“重试获取”，或在“设置 → AI 服务器助手”配置其他 OpenAI 兼容服务。")));
                             }
                             return;
                         }
@@ -653,10 +644,8 @@ namespace winrt::CCGSL::implementation
                         ccgsl::CCGSLAiSession::instance().appendMessage(
                             "assistant",
                             ccgsl::wideToUtf8(ccgsl::trs(
-                                ok ? L"官方 AI 凭据已重新获取,现在可以使用官方 AI 服务了。"
-                                   : L"仍然没能获取官方 AI 凭据:账号服务可能暂时不可达,请稍后重试;"
-                                     L"也可以在「设置 → AI 服务器助手」填写自己的"
-                                     L" OpenAI 兼容服务继续使用 AI 开服助手。")));
+                                ok ? L"已获取授权，可以使用官方 AI 服务。"
+                                   : L"暂时无法获取官方 AI 服务授权。请稍后重试，或在“设置 → AI 服务器助手”配置其他 OpenAI 兼容服务。")));
                     } catch (...) {
                     }
                 });
@@ -927,9 +916,7 @@ namespace winrt::CCGSL::implementation
                 ccgsl::CCGSLAiSession::instance().appendMessage(
                     "assistant",
                     ccgsl::wideToUtf8(ccgsl::trs(
-                        L"已登录 CCGSL 通行证,但官方 AI 凭据还没取到(账号服务可能暂时不可达)。"
-                        L"已为你打开重试窗口;也可以在「设置 → AI 服务器助手」"
-                        L"填写自己的 OpenAI 兼容服务信息。")));
+                        L"通行证已登录，暂时无法获取 AI 服务授权。可在当前对话框中重试，或在“设置 → AI 服务器助手”配置其他 OpenAI 兼容服务。")));
                 ShowAiCredentialMissingDialog();
             } else {
                 // 免登录通道:后台取一份公共池凭据;这一次先把状态说清楚,让用户再发一次。
@@ -939,8 +926,7 @@ namespace winrt::CCGSL::implementation
                 ccgsl::CCGSLAiSession::instance().appendMessage(
                     "assistant",
                     ccgsl::wideToUtf8(
-                        anonAiText(key[0] == '\0' ? ccgsl::ai::kAiAnonPreparingText : key)
-                        + L" " + anonAiText(ccgsl::ai::kAiAnonUpgradeButton)));
+                        anonAiText(key[0] == '\0' ? ccgsl::ai::kAiAnonPreparingText : key)));
             }
             return;
         }
@@ -965,7 +951,7 @@ namespace winrt::CCGSL::implementation
                         "assistant",
                         blocked
                             + ccgsl::wideToUtf8(ccgsl::trs(
-                                  L" 可在「设置 → AI 服务器助手」填写自己的 API 地址与 Key 继续使用。")));
+                                  L" 也可在“设置 → AI 服务器助手”配置其他服务的 API 地址和密钥。")));
                     showAiFailureDialog(blocked); // 复用额度用完弹窗(独立标题 + 「前往设置」)
                 }
                 return;
@@ -978,9 +964,7 @@ namespace winrt::CCGSL::implementation
             []() {
                 ccgsl::CCGSLAiSession::instance().appendMessage(
                     "assistant",
-                    "您未接受《CCGSL AI服务条款》,无法使用官方 AI 服务。"
-                    "可重新发送并点击「接受并继续」,或在「设置 → AI 服务器助手」"
-                    "填写自己的 OpenAI 兼容服务信息。");
+                    "使用官方 AI 服务前，请阅读并接受《CCGSL AI服务条款》。如需其他服务，可在“设置 → AI 服务器助手”中配置。");
             });
     }
 
@@ -1058,8 +1042,7 @@ namespace winrt::CCGSL::implementation
                                                                          ? ccgsl::ai::kAiAnonUnavailableText
                                                                          : ccgsl::ai::kAiAnonThrottledText)));
                 const std::wstring anon = anonAiText(anonKey);
-                msg.Text(hstring(anon + L"\n\n"
-                                 + anonAiText(ccgsl::ai::kAiAnonUpgradeButton)));
+                msg.Text(hstring(anon));
             } else if (quotaExhausted) {
                 // **产品定稿文案,逐字显示**:「您的试用额度用完，请自行配置api以继续
                 // 使用Agent」。取值 = core 的常量 kAiQuotaExhaustedText(**全局唯一一份**,
@@ -1069,9 +1052,7 @@ namespace winrt::CCGSL::implementation
                 // 「需求溯源」注释块;把它当文案拼进来就是上一轮的用户可见缺陷。
                 const std::wstring key = ccgsl::utf8ToWide(ccgsl::kAiQuotaExhaustedText);
                 msg.Text(hstring(ccgsl::trs(key.c_str())
-                                 + ccgsl::trs(L"\n\n官方赠送的试用额度每位用户只发一次,用完不补;"
-                                              L"在「设置 → AI 服务器助手」填好自己的 API 地址与 Key "
-                                              L"即可继续使用 AI 开服助手。")));
+                                 + ccgsl::trs(L"\n\n如需继续使用其他 AI 服务，请在“设置 → AI 服务器助手”填写服务地址、模型名称和 API 密钥。")));
             } else {
                 // Show the classified cause. A network/auth/protocol failure
                 // does not establish a problem with official server capacity.
@@ -1084,18 +1065,18 @@ namespace winrt::CCGSL::implementation
             // 只有额度用完(账号)才给 —— 那一句产品定稿本身就是"去配置你自己的 API"。
             const bool goSettings = quotaExhausted && !anonExhausted;
             if (queued) {
-                dlg.CloseButtonText(ccgsl::tr(L"知道了"));
+                dlg.CloseButtonText(ccgsl::tr(L"关闭"));
             } else if (anonExhausted) {
                 // 公共额度用完:**登录**才是出路(而且这一按就走同一个登录流程)。
                 dlg.PrimaryButtonText(ccgsl::tr(L"登录 / 注册"));
-                dlg.CloseButtonText(ccgsl::tr(L"知道了"));
+                dlg.CloseButtonText(ccgsl::tr(L"关闭"));
                 dlg.DefaultButton(ContentDialogButton::Primary);
             } else if (goSettings) {
                 dlg.PrimaryButtonText(ccgsl::tr(L"前往设置"));
-                dlg.CloseButtonText(ccgsl::tr(L"知道了"));
+                dlg.CloseButtonText(ccgsl::tr(L"关闭"));
                 dlg.DefaultButton(ContentDialogButton::Primary);
             } else {
-                dlg.CloseButtonText(ccgsl::tr(L"知道了"));
+                dlg.CloseButtonText(ccgsl::tr(L"关闭"));
             }
             dlg.XamlRoot(XamlRoot());
             ccgsl::ui::applyDialogTheme(dlg);
@@ -1234,7 +1215,7 @@ namespace winrt::CCGSL::implementation
             return;
         }
         sess.setPlanJson("");
-        sess.appendMessage("assistant", "好的,已放弃该方案。你可以继续提出新的需求。");
+        sess.appendMessage("assistant", "已取消此方案。可输入新的服务器需求。");
     }
 
     void AiServerPage::executePlan()
@@ -1403,7 +1384,7 @@ namespace winrt::CCGSL::implementation
                     ContentDialog dlg;
                     ccgsl::ui::applyDialogTheme(dlg);
                     dlg.Title(box_value(ccgsl::tr(L"开服完成")));
-                    dlg.Content(box_value(ccgsl::tr(L"AI 开服任务已执行完成,可以在管理页启动服务器。")));
+                    dlg.Content(box_value(ccgsl::tr(L"方案已执行完成。可在服务器管理页查看结果。")));
                     dlg.PrimaryButtonText(ccgsl::tr(L"前往管理"));
                     dlg.CloseButtonText(ccgsl::tr(L"稍后"));
                     dlg.DefaultButton(ContentDialogButton::Primary);

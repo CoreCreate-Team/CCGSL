@@ -456,31 +456,23 @@ inline int aiPercentRemaining(double grantedYuan, double remainingYuan)
 // 文案口径(与 core/CCGSLLocalAgent.h 的 kAiQuotaExhaustedText 同一套办法):
 //   · 中文原文就是词条 key(core/CCGSLI18nDict.cpp 里 zh_CN = 原文,en_US = 译文);
 //   · 每句**全局只有一份定义**(就是下面这些常量),代码里不许再抄字符串;
-//   · 额度条铁律「只画条、不显示任何数字」:下面提到 ¥10 的两句只出现在**升级引导**
-//     (登录后能领多少是产品事实),额度条与"用尽"句里**不出现任何金额**。
+//   · 额度条不显示金额，个人额度由账户服务决定。
 // ---------------------------------------------------------------------------
 inline constexpr const char* kAiAnonPoolBarLabel =
-    "公共体验额度(多人共享):所有人共用同一份额度,别人在用时会变少;"
-    "最多 2 人同时使用,其他人排队。";
-inline constexpr const char* kAiAnonUpgradeButton = "登录后每天领 ¥10,且不限并发";
+    "访客共用体验额度，最多支持 2 人同时使用。其余请求将排队。";
+inline constexpr const char* kAiAnonUpgradeButton = "登录使用个人额度";
 inline constexpr const char* kAiAnonPoolExhaustedText =
-    "今天的公共体验额度已用完(多人共享,可能被别人用完)。"
-    "登录 CCGSL 通行证后,每个账号每天有自己的额度,且不受并发限制;"
-    "公共额度每天 00:00 重置。";
+    "今日访客共享额度已用完，将于 00:00 重置。";
 inline constexpr const char* kAiAnonPoolDegradedText =
-    "官方 AI 服务当前额度不足,暂时无法使用(与您本人无关,所有人都一样)。"
-    "请稍后重试,或登录使用属于你自己的额度。";
+    "官方 AI 服务当前额度不足。请稍后重试。";
 inline constexpr const char* kAiAnonDisabledText =
-    "官方 AI 服务的免登录体验当前未开放。"
-    "登录 CCGSL 通行证后即可继续使用官方 AI 服务;"
-    "也可以在「设置 → AI 服务器助手」填写自己的 OpenAI 兼容服务。";
+    "访客体验暂未开放。请登录 CCGSL 通行证，或在“设置 → AI 服务器助手”配置其他 AI 服务。";
 inline constexpr const char* kAiAnonUnavailableText =
-    "官方 AI 服务暂时不可用(服务端暂时出了问题),请稍后重试;"
-    "也可以登录 CCGSL 通行证或改用自己配置的 OpenAI 兼容服务。";
+    "官方 AI 服务暂时不可用。请稍后重试，或在设置中选择其他 AI 服务。";
 inline constexpr const char* kAiAnonThrottledText =
-    "获取免登录体验凭据太频繁了,请稍等一会儿再试。";
+    "访客授权请求过于频繁。请稍后重试。";
 inline constexpr const char* kAiAnonPreparingText =
-    "正在获取官方 AI 服务的免登录体验凭据,请稍候再发送一次。";
+    "正在获取访客授权。请稍后重新发送。";
 
 // 匿名通道的**失败态** ⇒ 文案 key(词条表里的中文原文);没有失败文案时返回空串
 // (空串是"这话不存在",调用方不该把它当文案显示;绝不用 nullptr:那会逼出第二份判空)。

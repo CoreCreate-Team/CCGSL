@@ -56,7 +56,7 @@
                             <FontIcon x:Name="CreateCardIcon" Glyph="&#xE710;" FontSize="40"
                                       Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
                             <TextBlock Text="新建服务器" FontSize="24" FontWeight="SemiBold" />
-                            <TextBlock Text="创建我的世界或 Steam 游戏服务器,快速开始你的开服之旅"
+                            <TextBlock Text="创建 Minecraft 或 Steam 游戏服务器。"
                                        FontSize="14" Opacity="0.7" TextWrapping="Wrap" />
                         </StackPanel>
                     </Border>
@@ -76,7 +76,7 @@
                             <FontIcon Glyph="&#xE71D;" FontSize="40"
                                       Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
                             <TextBlock Text="管理服务器" FontSize="24" FontWeight="SemiBold" />
-                            <TextBlock Text="管理、启动与配置已创建的服务器,查看运行状态"
+                            <TextBlock Text="查看服务器状态，启动服务器或修改配置。"
                                        FontSize="14" Opacity="0.7" TextWrapping="Wrap" />
                         </StackPanel>
                     </Border>
@@ -104,7 +104,7 @@
                                VerticalAlignment="Center" />
                 </StackPanel>
                 <TextBox x:Name="AiInputBox" Grid.Column="1" Margin="4,8" MinWidth="0"
-                         PlaceholderText="描述你的开服需求,AI 帮你定制核心与插件…(Enter 发送)"
+                         PlaceholderText="输入服务器版本、玩家人数和玩法，按 Enter 发送"
                          IsSpellCheckEnabled="False"
                          KeyDown="AiInputBox_KeyDown" />
                 <Button Grid.Column="2" Margin="0,8,8,8" Content="发送"

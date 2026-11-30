@@ -96,7 +96,7 @@ namespace winrt::CCGSL::implementation
             return;
         }
         if (ccgsl::CCGSLServerManager::instance().serverExists(name)) {
-            BedrockStatusText().Text(ccgsl::tr(L"已存在同名服务器,请更换名称"));
+            BedrockStatusText().Text(ccgsl::tr(L"该服务器名称已被使用，请输入其他名称。"));
             return;
         }
         // 镜像源选择(默认创云镜像);本地包免下载时仅保留记录,不参与下载。
@@ -124,7 +124,7 @@ namespace winrt::CCGSL::implementation
         }
         if (version.empty()) {
             BedrockStatusText().Text(
-                ccgsl::tr(L"无法确定基岩版版本(请点「刷新版本」选择,或重新选择服务端包)"));
+                ccgsl::tr(L"无法识别基岩版版本。请选择「刷新版本」后重新选择版本，或重新选择服务端压缩包。"));
             return;
         }
         if (!useLocal) {
@@ -150,7 +150,7 @@ namespace winrt::CCGSL::implementation
                     strong->m_bedrockCreating = true;
                     strong->BedrockCreateButton().IsEnabled(false);
                     strong->BedrockStatusText().Text(
-                        useLocal ? ccgsl::trs(L"正在从本地服务端包解压安装(免下载)…")
+                        useLocal ? ccgsl::trs(L"正在从本地服务端压缩包安装…")
                                  : ccgsl::trs(L"正在从") + srcLabel
                                        + ccgsl::trs(L"下载 BDS 服务端(约 95MB,视网速需数分钟)…"));
                 }

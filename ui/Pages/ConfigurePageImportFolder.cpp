@@ -116,7 +116,7 @@ namespace winrt::CCGSL::implementation
             ImportFolderBatBox().Items().Clear();
             const std::wstring msg = ccgsl::trs(L"识别失败: ") + why;
             ImportFolderDetectText().Text(hstring(msg));
-            ImportFolderStatusText().Text(hstring(msg + ccgsl::trs(L"(请重新选择服务端文件夹再试)")));
+            ImportFolderStatusText().Text(hstring(msg + ccgsl::trs(L"（请重新选择服务端文件夹后重试）")));
         };
         try {
             // exists 与 ok 是两件事,必须分开判:
@@ -232,7 +232,7 @@ namespace winrt::CCGSL::implementation
             m_importFolderSummary = std::move(summary);
             ChooseJavaPath(SelectedJavaPath());
             // 把 UI 从「等待识别」复位成明确的完成态。
-            ImportFolderStatusText().Text(ccgsl::tr(L"识别完成,可以创建并导入服务器了。"));
+            ImportFolderStatusText().Text(ccgsl::tr(L"识别完成。确认启动设置后，选择「导入服务器」。"));
 
             // 名称默认取文件夹名。
             if (ccgsl::trim(winrt::to_string(NameBox().Text())).empty()) {
@@ -319,7 +319,7 @@ namespace winrt::CCGSL::implementation
             const std::string detectErr = ccgsl::jget(det, "error", std::string());
             if (detectErr.empty()) {
                 ImportFolderStatusText().Text(
-                    ccgsl::tr(L"尚未识别到服务端核心:请重新选择服务端文件夹,待识别完成后再创建"));
+                    ccgsl::tr(L"尚未识别到服务器核心。请重新选择服务端文件夹，等待识别完成后再导入。"));
             } else {
                 ImportFolderStatusText().Text(hstring(ccgsl::trs(L"识别未完成,无法创建: ")
                                           + ccgsl::utf8ToWide(detectErr)));
@@ -330,7 +330,7 @@ namespace winrt::CCGSL::implementation
             // 没有核心 jar 时「CCGSL 启动命令」没有可跑的目标,只能用文件夹内的脚本。
             // 口径与 Linux 版一致(那边同样是「请改用脚本启动方式」)。
             ImportFolderStatusText().Text(
-                ccgsl::tr(L"未识别到服务端核心(.jar):请把启动方式改为「使用文件夹内的 .bat 脚本」后重试"));
+                ccgsl::tr(L"未识别到服务器核心 JAR。请选择「使用原目录中的 .bat 启动脚本」后重试。"));
             return;
         }
         const std::string javaPath = SelectedJavaPath();
@@ -415,7 +415,7 @@ namespace winrt::CCGSL::implementation
                                 return;
                             }
                             strong->ImportFolderStatusText().Text(
-                                ccgsl::tr(L"导入成功!(已直接管理原文件夹,未复制任何文件)"));
+                                ccgsl::tr(L"服务器已导入。CCGSL 将在原目录管理文件。"));
                             ccgsl::AppBus::instance().setCurrentServerName(name);
                             ccgsl::AppBus::instance().requestNav("manager");
                         }

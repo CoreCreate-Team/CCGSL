@@ -40,24 +40,24 @@
                     <TextBox x:Name="TaskNameBox" Header="任务名称" PlaceholderText="例如: 每日备份" />
                     <ComboBox x:Name="TriggerTypeBox" Header="触发方式" SelectedIndex="0"
                               SelectionChanged="TriggerTypeBox_SelectionChanged">
-                        <ComboBoxItem Content="输出匹配 (正则)" Tag="pattern" />
-                        <ComboBoxItem Content="Cron 定时" Tag="cron" />
-                        <ComboBoxItem Content="间隔执行 (每 N 秒/分/时/天)" Tag="interval" />
-                        <ComboBoxItem Content="延时单次 (X天X时X秒后执行一次)" Tag="once" />
+                        <ComboBoxItem Content="终端输出匹配正则表达式" Tag="pattern" />
+                        <ComboBoxItem Content="按 Cron 计划执行" Tag="cron" />
+                        <ComboBoxItem Content="按固定间隔重复执行" Tag="interval" />
+                        <ComboBoxItem Content="延时执行一次" Tag="once" />
                     </ComboBox>
                     <!-- Cron 视觉化快速设置(代码构建:预设频率/时/分/星期),自动生成五段表达式 -->
                     <StackPanel x:Name="CronPickerPanel" Spacing="6" />
                     <!-- 智能触发器(代码构建:间隔执行/延时单次) -->
                     <StackPanel x:Name="SmartTriggerPanel" Spacing="6" />
-                    <TextBox x:Name="PatternBox" Header="匹配正则 / Cron 表达式"
+                    <TextBox x:Name="PatternBox" Header="正则表达式或 Cron 表达式"
                              PlaceholderText="例如: ^Done 或 */5 * * * *" />
                     <ComboBox x:Name="ActionBox" Header="执行动作" SelectedIndex="0">
                         <ComboBoxItem Content="发送指令" Tag="command" />
                         <ComboBoxItem Content="保存存档 (save-all)" Tag="save" />
                         <ComboBoxItem Content="关闭服务器" Tag="stop" />
-                        <ComboBoxItem Content="开启服务器" Tag="start" />
+                        <ComboBoxItem Content="启动服务器" Tag="start" />
                     </ComboBox>
-                    <TextBox x:Name="CommandBox" Header="指令内容 (仅发送指令)" PlaceholderText="例如: say 大家好" />
+                    <TextBox x:Name="CommandBox" Header="要发送的指令" PlaceholderText="例如: say 大家好" />
                     <TextBlock x:Name="NextRunText" Opacity="0.7" TextWrapping="Wrap" />
                     <StackPanel Orientation="Horizontal" Spacing="8">
                         <Button x:Name="SaveTaskButton" Content="保存任务" Style="{StaticResource AccentButtonStyle}"

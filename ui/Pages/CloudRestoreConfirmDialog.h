@@ -84,7 +84,7 @@ inline RestoreConfirmControls makeRestoreConfirmControls(
         : (!preview.cloudInit.present
             ? ccgsl::trs(L"缺少 CCGSL-CLOUD-INIT.json，必须手动配置核心、Java 和启动命令。")
             : (preview.smartRestoreUnavailableReason.empty()
-                ? ccgsl::trs(L"这份清单暂不支持智能恢复，请手动配置。")
+                ? ccgsl::trs(L"此备份的环境清单暂不支持智能恢复。请手动配置核心、Java 和启动命令。")
                 : utf8ToWide(preview.smartRestoreUnavailableReason)));
     panel.Children().Append(text(environment, L"RestoreEnvironmentSummary"));
 

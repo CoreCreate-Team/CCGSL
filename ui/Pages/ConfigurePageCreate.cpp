@@ -210,12 +210,12 @@ namespace winrt::CCGSL::implementation
             ChooseJavaPath({});
         }
         if (mode == "simple") {
-            ModeTitleText().Text(ccgsl::tr(L"简易模式"));
-            CreateButton().Content(box_value(ccgsl::tr(L"保存！")));
+            ModeTitleText().Text(ccgsl::tr(L"简易配置"));
+            CreateButton().Content(box_value(ccgsl::tr(L"创建服务器")));
             CreateButton().Visibility(Visibility::Visible);
         } else if (mode == "advanced") {
-            ModeTitleText().Text(ccgsl::tr(L"进阶模式"));
-            CreateButton().Content(box_value(ccgsl::tr(L"保存！")));
+            ModeTitleText().Text(ccgsl::tr(L"高级配置"));
+            CreateButton().Content(box_value(ccgsl::tr(L"创建服务器")));
             CreateButton().Visibility(Visibility::Visible);
         } else if (mode == "custom") {
             ModeTitleText().Text(ccgsl::tr(L"自定义命令(.bat)"));
@@ -251,7 +251,7 @@ namespace winrt::CCGSL::implementation
             }
         } else {
             ModeTitleText().Text(ccgsl::tr(L"导入服务器"));
-            CreateButton().Content(box_value(ccgsl::tr(L"导入！")));
+            CreateButton().Content(box_value(ccgsl::tr(L"导入服务器")));
             CreateButton().Visibility(Visibility::Visible);
         }
         // 向导 → 表单子页的平滑入场(延迟到下一 UI tick 等面板挂载)。
@@ -669,7 +669,7 @@ namespace winrt::CCGSL::implementation
                     return false;
                 }
                 if (!m_coreForgeZip) {
-                    StatusText().Text(ccgsl::tr(L"该压缩包是整合包（非 Forge 预装包），请返回选择「导入服务器」方式导入。"));
+                    StatusText().Text(ccgsl::tr(L"此文件是整合包。请返回并选择「整合包开服」中的「服务端压缩包开服」。"));
                     return false;
                 }
             }

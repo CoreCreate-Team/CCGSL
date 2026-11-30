@@ -44,7 +44,7 @@
                         <StackPanel Spacing="10" VerticalAlignment="Center">
                             <PathIcon x:Name="McGuideIcon" Width="36" Height="36" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
                             <TextBlock Text="新建我的世界服务器" FontSize="20" FontWeight="SemiBold" />
-                            <TextBlock Text="新手模式、老手模式或整合包开服,多种方式任你选择"
+                            <TextBlock Text="选择简易配置、高级配置或导入整合包。"
                                        FontSize="13" Opacity="0.7" TextWrapping="Wrap" />
                         </StackPanel>
                     </Border>
@@ -60,7 +60,7 @@
                         <StackPanel Spacing="10" VerticalAlignment="Center">
                             <PathIcon x:Name="SteamGuideIcon" Width="36" Height="36" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
                             <TextBlock Text="新建 Steam 游戏服务器" FontSize="20" FontWeight="SemiBold" />
-                            <TextBlock Text="幻兽帕鲁、泰拉瑞亚等 Steam 游戏服务器,一键下载部署"
+                            <TextBlock Text="下载并配置幻兽帕鲁、泰拉瑞亚等 Steam 游戏服务器。"
                                        FontSize="13" Opacity="0.7" TextWrapping="Wrap" />
                         </StackPanel>
                     </Border>
@@ -77,7 +77,7 @@
                         <StackPanel Spacing="10" VerticalAlignment="Center">
                             <FontIcon Glyph="&#xE756;" FontSize="36" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
                             <TextBlock Text="自定义命令服务器" FontSize="20" FontWeight="SemiBold" />
-                            <TextBlock Text="用自己的 .bat 启动脚本开服,CCGSL 提供启动/停止与快捷终端"
+                            <TextBlock Text="使用已有的 .bat 或 .cmd 脚本启动服务器，并在快捷终端查看输出。"
                                        FontSize="13" Opacity="0.7" TextWrapping="Wrap" />
                         </StackPanel>
                     </Border>
@@ -94,7 +94,7 @@
                         <StackPanel Spacing="10" VerticalAlignment="Center">
                             <FontIcon Glyph="&#xE8B7;" FontSize="36" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
                             <TextBlock Text="导入服务端文件夹" FontSize="20" FontWeight="SemiBold" />
-                            <TextBlock Text="导入设备上已存在的服务端文件夹,自动识别核心/模组/插件/Java,可用 .bat 脚本启动"
+                            <TextBlock Text="从现有文件夹识别核心、模组、插件和 Java。也可使用原有启动脚本。"
                                        FontSize="13" Opacity="0.7" TextWrapping="Wrap" />
                         </StackPanel>
                     </Border>
@@ -115,7 +115,7 @@
                     <muxc:VariableSizedWrapGrid Orientation="Horizontal" ItemWidth="266" ItemHeight="276">
 
                     <Button Margin="8" Click="NoviceGuide_Click"
-                            AutomationProperties.Name="新手模式"
+                            AutomationProperties.Name="简易配置"
                             Background="Transparent" BorderThickness="0" Padding="0"
                             CornerRadius="12"
                             HorizontalAlignment="Stretch" VerticalAlignment="Center"
@@ -126,15 +126,15 @@
                             <StackPanel Spacing="8" VerticalAlignment="Center">
                                 <FontIcon Glyph="&#xE7C3;" FontSize="30"
                                           Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
-                                <TextBlock Text="新手模式" FontSize="20" FontWeight="SemiBold" />
-                                <TextBlock Text="下载核心后自动进入简易开服,核心与 Java 自动填好"
+                                <TextBlock Text="简易配置" FontSize="20" FontWeight="SemiBold" />
+                                <TextBlock Text="下载后自动选择核心，并匹配所需的 Java。"
                                            FontSize="12" Opacity="0.7" TextWrapping="Wrap" />
                             </StackPanel>
                         </Border>
                     </Button>
 
                     <Button Margin="8" Click="ExpertGuide_Click"
-                            AutomationProperties.Name="老手模式"
+                            AutomationProperties.Name="高级配置"
                             Background="Transparent" BorderThickness="0" Padding="0"
                             CornerRadius="12"
                             HorizontalAlignment="Stretch" VerticalAlignment="Center"
@@ -145,8 +145,8 @@
                             <StackPanel Spacing="8" VerticalAlignment="Center">
                                 <FontIcon Glyph="&#xE713;" FontSize="30"
                                           Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
-                                <TextBlock Text="老手模式" FontSize="20" FontWeight="SemiBold" />
-                                <TextBlock Text="进阶配置:JVM 参数、编码、内存单位随心调"
+                                <TextBlock Text="高级配置" FontSize="20" FontWeight="SemiBold" />
+                                <TextBlock Text="自定义 JVM 参数、控制台编码和内存设置。"
                                            FontSize="12" Opacity="0.7" TextWrapping="Wrap" />
                             </StackPanel>
                         </Border>
@@ -165,7 +165,7 @@
                                 <FontIcon Glyph="&#xE8B7;" FontSize="30"
                                           Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
                                 <TextBlock Text="整合包开服" FontSize="20" FontWeight="SemiBold" />
-                                <TextBlock Text="服务端压缩包导入,或客户端整合包智能转服务端"
+                                <TextBlock Text="导入服务端压缩包，或将客户端整合包转换为服务端。"
                                            FontSize="12" Opacity="0.7" TextWrapping="Wrap" />
                             </StackPanel>
                         </Border>
@@ -184,7 +184,7 @@
                                 <FontIcon Glyph="&#xE7FC;" FontSize="30"
                                           Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
                                 <TextBlock Text="基岩版开服" FontSize="20" FontWeight="SemiBold" />
-                                <TextBlock Text="Mojang 官方 BDS 服务端一键下载开服,手机/电脑基岩版可联机,无需 Java"
+                                <TextBlock Text="下载 Mojang 官方基岩版服务端。支持手机和电脑上的基岩版，无需安装 Java。"
                                            FontSize="12" Opacity="0.7" TextWrapping="Wrap" />
                             </StackPanel>
                         </Border>
@@ -217,7 +217,7 @@
                                 <FontIcon Glyph="&#xE8B7;" FontSize="36"
                                           Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
                                 <TextBlock Text="服务端压缩包开服" FontSize="20" FontWeight="SemiBold" />
-                                <TextBlock Text="导入现成的服务端压缩包,解压后直接开服"
+                                <TextBlock Text="解压现有服务端压缩包，创建服务器。"
                                            FontSize="13" Opacity="0.7" TextWrapping="Wrap" />
                             </StackPanel>
                         </Border>
@@ -236,7 +236,7 @@
                                 <FontIcon Glyph="&#xE895;" FontSize="36"
                                           Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
                                 <TextBlock Text="客户端整合包智能开服" FontSize="20" FontWeight="SemiBold" />
-                                <TextBlock Text="客户端整合包自动过滤模组,智能转为可直接开服的服务端"
+                                <TextBlock Text="转换客户端整合包，自动过滤仅供客户端使用的模组。"
                                            FontSize="13" Opacity="0.7" TextWrapping="Wrap" />
                             </StackPanel>
                         </Border>
@@ -285,7 +285,7 @@
                                 <!-- 未检测到 Java 时的下载引导 -->
                                 <StackPanel x:Name="JavaHintPanel" Orientation="Horizontal" Spacing="12"
                                             Visibility="Collapsed">
-                                    <TextBlock Text="未检测到 Java,开服需要 Java 运行环境。"
+                                    <TextBlock Text="未检测到 Java。请先安装服务器所需的 Java 版本。"
                                                Opacity="0.8" VerticalAlignment="Center" />
                                     <Button Content="前往下载 Java"
                                             Style="{StaticResource AccentButtonStyle}"
@@ -332,14 +332,14 @@
                                         <ColumnDefinition Width="Auto" />
                                     </Grid.ColumnDefinitions>
                                     <TextBox x:Name="CorePathBox" Grid.Column="0"
-                                             PlaceholderText="选择服务器核心文件 (jar / zip 整合包)，可直接粘贴路径"
+                                             PlaceholderText="选择核心 JAR 文件或 ZIP 整合包，也可粘贴文件路径。"
                                              TextChanged="CorePathBox_TextChanged" />
                                     <Button x:Name="PickCoreButton" Grid.Column="1" Content="浏览…" Margin="8,0,0,0"
                                             Click="PickCoreButton_Click" />
                                     <Button x:Name="PickDownloadedButton" Grid.Column="2" Content="从下载的核心中导入"
                                             Margin="8,0,0,0" Click="PickDownloadedButton_Click" />
                                 </Grid>
-                                <CheckBox x:Name="AcceptEulaBox" Content="自动同意 Mojang EULA" IsChecked="True" />
+                                <CheckBox x:Name="AcceptEulaBox" Content="创建时自动接受 Mojang 最终用户许可协议（EULA）" IsChecked="True" />
                             </StackPanel>
 
                             <StackPanel Spacing="6">
@@ -347,7 +347,7 @@
                                 <TextBox x:Name="NameBox" PlaceholderText="例如: 我的生存服" MaxLength="64" />
                             </StackPanel>
 
-                            <Button x:Name="CreateButton" Content="保存！" Style="{StaticResource AccentButtonStyle}"
+                            <Button x:Name="CreateButton" Content="创建服务器" Style="{StaticResource AccentButtonStyle}"
                                     HorizontalAlignment="Left" MinWidth="130" Click="CreateButton_Click" />
                             <TextBlock x:Name="StatusText" Opacity="0.7" TextWrapping="Wrap" />
                         </StackPanel>
@@ -369,7 +369,7 @@
                                     <Button x:Name="BedrockRefreshButton" Grid.Column="1" Content="刷新版本"
                                             Margin="8,0,0,0" Click="BedrockRefreshButton_Click" />
                                 </Grid>
-                                <TextBlock Text="版本列表来自 Minecraft Wiki 的 BDS 版本库,自动缓存 24 小时。"
+                                <TextBlock Text="版本列表来自 Minecraft Wiki 的基岩版服务端版本库，每次缓存 24 小时。"
                                            FontSize="12" Opacity="0.7" TextWrapping="Wrap" />
                             </StackPanel>
 
@@ -377,10 +377,10 @@
                                 <TextBlock Text="下载镜像源" FontWeight="SemiBold" />
                                 <ComboBox x:Name="BedrockMirrorBox" SelectedIndex="0"
                                           MinWidth="280" HorizontalAlignment="Left">
-                                    <ComboBoxItem Content="创云镜像 (默认, 国内高速)" Tag="coreyun" />
+                                    <ComboBoxItem Content="创云镜像（默认）" Tag="coreyun" />
                                     <ComboBoxItem Content="Minecraft 官方" Tag="official" />
                                 </ComboBox>
-                                <TextBlock Text="创云镜像提供国内直链,速度快;所选源下载失败时自动回退到另一源。"
+                                <TextBlock Text="如果所选来源下载失败，CCGSL 会自动尝试另一个来源。"
                                            FontSize="12" Opacity="0.7" TextWrapping="Wrap" />
                             </StackPanel>
 
@@ -393,15 +393,15 @@
                                 <TextBlock Text="说明" FontWeight="SemiBold" />
                                 <TextBlock Text="• Mojang 官方 BDS 服务端,免 Java,手机/电脑基岩版直接联机(可经创云镜像高速下载)"
                                            FontSize="12" Opacity="0.7" TextWrapping="Wrap" />
-                                <TextBlock Text="• 默认端口 UDP 19132(IPv6 19133),请确保路由器已放行"
+                                <TextBlock Text="• 默认使用 UDP 端口 19132（IPv4）和 19133（IPv6）。如需公网连接，请检查路由器端口设置。"
                                            FontSize="12" Opacity="0.7" TextWrapping="Wrap" />
                                 <TextBlock Text="• 插件/模组使用行为包与资源包(.mcpack/.mcaddon),AI 可代为安装"
                                            FontSize="12" Opacity="0.7" TextWrapping="Wrap" />
-                                <TextBlock Text="• 不需要同意 EULA(下载即视为接受 Mojang 条款)"
+                                <TextBlock Text="• 下载即表示接受 Mojang 的许可条款。"
                                            FontSize="12" Opacity="0.7" TextWrapping="Wrap" />
                             </StackPanel>
 
-                            <Button x:Name="BedrockCreateButton" Content="下载并创建！"
+                            <Button x:Name="BedrockCreateButton" Content="下载并创建服务器"
                                     Style="{StaticResource AccentButtonStyle}"
                                     HorizontalAlignment="Left" MinWidth="160"
                                     Click="BedrockCreateButton_Click" />
@@ -458,7 +458,7 @@
                     <!-- 自定义命令(.bat)服务器:仅提供 启动/停止 + 快捷终端 -->
                     <Grid x:Name="CustomGrid" Visibility="Collapsed">
                         <StackPanel Spacing="12" MaxWidth="560" HorizontalAlignment="Left">
-                            <TextBlock Text="选择你的 .bat/.cmd 启动脚本:CCGSL 不会复制文件,只在原位置代为管理启动/关闭,输出接入快捷终端。"
+                            <TextBlock Text="选择 .bat 或 .cmd 脚本。CCGSL 在原目录运行脚本，并在快捷终端显示输出。"
                                        Opacity="0.7" TextWrapping="Wrap" />
                             <TextBox x:Name="CustomNameBox" PlaceholderText="服务器名称(例如: 我的联机房)" MaxLength="64" />
                             <Grid>
@@ -482,7 +482,7 @@
                          核心/模组/插件/Java/配置文件;启动方式可选 CCGSL 命令或 .bat 脚本 -->
                     <Grid x:Name="ImportFolderGrid" Visibility="Collapsed">
                         <StackPanel Spacing="12" MaxWidth="620" HorizontalAlignment="Left">
-                            <TextBlock Text="选择设备上已存在的服务端文件夹:CCGSL 自动识别服务器核心、模组/插件、Java 版本与配置文件。不会复制任何文件,直接管理原文件夹;启动方式可选 CCGSL 命令(自动管理)或文件夹内的 .bat 脚本。"
+                            <TextBlock Text="选择现有的服务端文件夹。CCGSL 会在原目录管理文件，并识别核心、模组、插件、Java 版本及配置。启动时可使用 CCGSL 命令或文件夹内的脚本。"
                                        Opacity="0.7" TextWrapping="Wrap" />
                             <Grid>
                                 <Grid.ColumnDefinitions>
@@ -499,8 +499,8 @@
                             <StackPanel Spacing="6">
                                 <TextBlock Text="启动方式" FontWeight="SemiBold" />
                                 <ComboBox x:Name="ImportFolderLaunchBox" SelectedIndex="0" MinWidth="260">
-                                    <ComboBoxItem Content="CCGSL 启动命令(自动管理,不复制文件)" />
-                                    <ComboBoxItem Content="使用文件夹内的 .bat 脚本(代为启动/关闭,不复制文件)" />
+                                    <ComboBoxItem Content="使用 CCGSL 启动命令" />
+                                    <ComboBoxItem Content="使用原目录中的 .bat 启动脚本" />
                                 </ComboBox>
                                 <ComboBox x:Name="ImportFolderBatBox" PlaceholderText="选择 .bat 启动脚本" Visibility="Collapsed"
                                           SelectionChanged="ImportFolderBatBox_SelectionChanged" />
@@ -510,7 +510,7 @@
                                  所有字段之后(窗口较窄时经外层 ScrollViewer 滚动即可看到
                                  整个按钮区,不再被夹在字段中间)。 -->
                             <StackPanel Spacing="8" Margin="0,8,0,0">
-                                <Button x:Name="ImportFolderCreateButton" Content="导入！"
+                                <Button x:Name="ImportFolderCreateButton" Content="导入服务器"
                                         Style="{StaticResource AccentButtonStyle}"
                                         HorizontalAlignment="Left" MinWidth="130"
                                         Click="ImportFolderCreateButton_Click" />

@@ -17,7 +17,7 @@
 
         <StackPanel Grid.Row="0" Spacing="4" Margin="0,0,0,12">
             <TextBlock Text="AI 开服" FontSize="20" FontWeight="SemiBold" />
-            <TextBlock Text="用自然语言描述你的开服需求,AI 会确认需求、推荐核心与插件/模组,经你同意后自动完成下载与安装。"
+            <TextBlock Text="输入游戏版本、玩家人数和玩法。AI 将推荐服务端核心和扩展内容，确认方案后开始下载安装。"
                        Opacity="0.7" TextWrapping="Wrap" />
             <!-- 官方 AI 服务剩余额度。两种凭据共用这一根条,颜色与文案不同:
                    · 账号(登录后,每位用户每天 ¥10)⇒ 主题蓝 Accent + "剩余试用额度";
@@ -68,7 +68,7 @@
                     <PathIcon x:Name="AiEmptyIcon" Width="40" Height="40"
                               Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
                     <TextBlock MaxWidth="440" TextAlignment="Center" TextWrapping="Wrap"
-                               Text="和 AI 聊聊你想开什么服务器吧。例如:「我想开一个 1.21 的生存服,10 个朋友一起玩,要领地和经济插件」" />
+                               Text="例如 Minecraft 1.21 生存服务器，支持 10 名玩家，需要领地保护和经济插件。" />
                 </StackPanel>
             </Grid>
         </Border>
@@ -108,7 +108,7 @@
                 <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
             <TextBox x:Name="InputBox" Grid.Column="0"
-                     PlaceholderText="描述你的开服需求…(Enter 发送)"
+                     PlaceholderText="输入服务器需求，按 Enter 发送"
                      IsSpellCheckEnabled="False"
                      KeyDown="InputBox_KeyDown" />
             <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8"

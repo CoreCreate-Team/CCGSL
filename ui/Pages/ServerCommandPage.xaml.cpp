@@ -47,7 +47,7 @@ namespace winrt::CCGSL::implementation
             return;
         }
         // 占位符不走遍历替换,按语言设置。
-        CommandInput().PlaceholderText(ccgsl::tr(L"输入指令，回车发送 (↑↓ 浏览历史)"));
+        CommandInput().PlaceholderText(ccgsl::tr(L"输入指令并按 Enter 发送，按 ↑ 或 ↓ 查看历史指令。"));
         const auto snapshot = ownerSnapshot();
         if (!snapshot.current()) return;
         const std::string name = snapshot.name;
@@ -189,7 +189,7 @@ namespace winrt::CCGSL::implementation
     {
         ContentDialog dialog;
         dialog.Title(box_value(ccgsl::tr(L"提示")));
-        dialog.Content(box_value(ccgsl::tr(L"服务器并未开启")));
+        dialog.Content(box_value(ccgsl::tr(L"服务器尚未启动。")));
         dialog.CloseButtonText(ccgsl::tr(L"确定"));
         dialog.XamlRoot(XamlRoot());
         ccgsl::ui::applyDialogTheme(dialog);
@@ -389,7 +389,7 @@ namespace winrt::CCGSL::implementation
             return;
         }
         ContentDialog dialog;
-        dialog.Title(box_value(ccgsl::tr(L"踢人")));
+        dialog.Title(box_value(ccgsl::tr(L"移出玩家")));
         dialog.PrimaryButtonText(ccgsl::tr(L"确定"));
         dialog.CloseButtonText(ccgsl::tr(L"取消"));
         dialog.DefaultButton(ContentDialogButton::Primary);
@@ -499,7 +499,7 @@ namespace winrt::CCGSL::implementation
         }
         ContentDialog dialog;
         dialog.Title(box_value(ccgsl::tr(L"强制关闭")));
-        dialog.Content(box_value(ccgsl::tr(L"确定要强制关闭服务器吗？此操作不会保存存档。")));
+        dialog.Content(box_value(ccgsl::tr(L"立即强制关闭服务器？存档不会保存。")));
         dialog.PrimaryButtonText(ccgsl::tr(L"确定"));
         dialog.CloseButtonText(ccgsl::tr(L"取消"));
         dialog.DefaultButton(ContentDialogButton::Primary);

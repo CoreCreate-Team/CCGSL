@@ -32,7 +32,7 @@ inline CloudUploadModeControls makeCloudUploadModeControls()
     Automation::AutomationProperties::SetAutomationId(controls.selector, L"CloudUploadModeSelector");
     controls.panel.Children().Append(controls.selector);
     TextBlock help;
-    help.Text(ccgsl::tr(L"智能：Minecraft Java 的世界、模组、插件和配置，恢复时补齐环境。\n全量：同时包含核心和依赖文件。\n自定义：逐台选择目录，保存后上传。"));
+    help.Text(ccgsl::tr(L"智能上传：备份 Minecraft Java 版的世界、模组、插件和配置，恢复时补齐运行环境。\n全量上传：同时备份核心和依赖文件。\n自定义：分别为每台服务器选择要备份的目录。"));
     help.TextWrapping(TextWrapping::Wrap);
     controls.panel.Children().Append(help);
     return controls;

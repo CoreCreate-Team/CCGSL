@@ -26,31 +26,31 @@
     std::string coreDescriptionZh(const std::string& coreName)
     {
         static const std::map<std::string, std::string> kDesc = {
-            {"paper", "PaperMC 出品的高性能服务器核心，支持 Bukkit/Spigot 插件，性能远超原版，是目前使用最广泛的插件服核心。"},
-            {"purpur", "基于 Paper 的深度可配置核心，内置大量有趣的游戏机制开关（飞行、鞘翅等），可玩性与性能兼得。"},
-            {"pufferfish", "Paper 的性能特化分支，针对实体与区块处理进一步优化，适合高负载生存服务器。"},
-            {"spigot", "经典插件服务器核心，Bukkit 的官方优化分支，插件兼容性最广，教程资料最多。"},
-            {"folia", "Paper 的多线程区域化分支，把不同区块分散到多核并行处理，专为大型服务器设计。"},
-            {"leaves", "基于 Paper 修复原版特性的高性能核心，面向生电玩家做了大量原版向修复与优化。"},
-            {"canvas", "Folia 的性能特化分支，在区域化多线程基础上进一步优化，追求极致性能。"},
-            {"vanilla", "Minecraft 官方原版服务器，无插件、无模组，纯净原版体验。"},
-            {"forge", "历史最悠久的模组加载器，模组生态最丰富，覆盖 1.8 至今的全部版本。"},
-            {"neoforge", "Forge 的社区主导分支，1.20.1 起的主力模组加载器，开发活跃、更新迅速。"},
-            {"fabric", "轻量级模组加载器，启动快、更新快，现代模组服的热门选择。"},
-            {"quilt", "基于 Fabric 的社区分支，完全兼容 Fabric 模组生态。"},
-            {"mohist", "混合核心：同时支持 Forge/NeoForge 模组与 Bukkit/Spigot 插件，适合模组+插件服。"},
-            {"arclight", "基于 Mixin 的混合核心，支持多种模组加载器与插件并存。"},
-            {"sponge", "面向模组服的 API 平台，数据驱动设计，跨版本兼容。"},
-            {"banner", "基于 Mohist 的高性能混合核心，同时支持模组与插件。"},
-            {"catserver", "国产混合核心，支持 Forge 模组与 Bukkit 插件，曾广泛使用。"},
-            {"bungeecord", "群组服代理核心，将多个子服务器连接成一个网络。"},
-            {"waterfall", "BungeeCord 的性能优化分支，群组服代理核心。"},
-            {"velocity", "现代高性能群组服代理，支持更好的安全性与转发功能。"},
+            {"paper", "PaperMC 的服务端核心，支持 Bukkit 和 Spigot 插件。"},
+            {"purpur", "基于 Paper，可调整飞行、鞘翅等游戏机制。"},
+            {"pufferfish", "基于 Paper，优化实体和区块处理，适合高负载生存服。"},
+            {"spigot", "支持 Bukkit 和 Spigot 插件的服务端核心。"},
+            {"folia", "基于 Paper，可在多个 CPU 核心上并行处理不同区域。"},
+            {"leaves", "基于 Paper，针对原版机制和生电玩法进行优化。"},
+            {"canvas", "基于 Folia，针对多线程区域处理进行优化。"},
+            {"vanilla", "Minecraft 官方服务端，适合原版玩法。"},
+            {"forge", "用于加载 Forge 模组的 Minecraft 服务端。"},
+            {"neoforge", "源自 Forge，用于加载 NeoForge 模组。"},
+            {"fabric", "用于加载 Fabric 模组的轻量级服务端。"},
+            {"quilt", "基于 Fabric，支持 Quilt 和兼容的 Fabric 模组。"},
+            {"mohist", "可同时运行 Forge 或 NeoForge 模组与 Bukkit 或 Spigot 插件，具体取决于核心版本。"},
+            {"arclight", "基于 Mixin，可在同一服务器上运行模组和插件。"},
+            {"sponge", "为模组服务器提供 Sponge API。"},
+            {"banner", "基于 Mohist，可同时运行模组和插件。"},
+            {"catserver", "可同时运行 Forge 模组和 Bukkit 插件。"},
+            {"bungeecord", "连接多台 Minecraft 服务器的代理。"},
+            {"waterfall", "基于 BungeeCord 的群组服代理。"},
+            {"velocity", "连接多台 Minecraft 服务器，支持玩家信息转发。"},
         };
         const auto it = kDesc.find(ccgsl::ui::coreKeyOf(coreName));
         const std::string zh = it != kDesc.end()
             ? it->second
-            : "高性能 Minecraft 服务器核心，点击卡片选择版本并下载。";
+            : "选择核心版本后即可下载。";
         // 简介是应用内置文案:英文模式走翻译表,未命中回退中文。
         return ccgsl::wideToUtf8(ccgsl::trs(ccgsl::utf8ToWide(zh).c_str()));
     }

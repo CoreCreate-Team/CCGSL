@@ -69,8 +69,7 @@ namespace winrt::CCGSL::implementation
             if (m && GetLastError() == ERROR_ALREADY_EXISTS) {
                 CloseHandle(m);
                 MessageBoxW(nullptr,
-                            L"CCGSL 已经在运行。\n\n同一台计算机上同时只能运行一个 CCGSL 实例。\n"
-                            L"请使用已经打开的 CCGSL 窗口;如需重新启动,请先退出当前实例。",
+                            L"CCGSL 已在运行。请使用已打开的窗口。如需重新启动，请先退出 CCGSL。",
                             L"CCGSL 已在运行",
                             MB_OK | MB_ICONINFORMATION);
                 ExitProcess(0);
@@ -326,11 +325,9 @@ namespace winrt::CCGSL::implementation
         // 这里直接对照安装包留下的清单元数据,把结论讲清楚并给出唯一有效的处置办法。
         if (const std::string issue = ccgsl::installIntegrityIssue(); !issue.empty()) {
             CCGSL_LOG_ERROR("install integrity: " + issue);
-            const std::wstring text = L"检测到安装文件不完整(新旧文件混杂):\n\n"
+            const std::wstring text = L"安装目录中的文件版本不一致。\n\n"
                 + ccgsl::utf8ToWide(issue)
-                + L"\n\n这会导致启动后闪退,而且不会弹出错误提示。\n\n"
-                  L"处置办法:把整个安装目录改名备份,再把最新安装包解压到一个**空的**"
-                  L"目录后运行(不要解压到旧目录上覆盖)。";
+                + L"\n\n请退出 CCGSL，将当前安装目录重命名为备份，然后将最新便携包解压到空文件夹并运行 CCGSL.exe。";
             MessageBoxW(nullptr, text.c_str(), L"CCGSL 安装文件不完整",
                         MB_OK | MB_ICONWARNING | MB_TOPMOST);
         } else {

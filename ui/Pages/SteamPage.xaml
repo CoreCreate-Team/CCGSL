@@ -40,7 +40,7 @@
                     BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
                     Background="{ThemeResource CardBackgroundFillColorDefaultBrush}">
                 <StackPanel Spacing="10">
-                    <TextBlock Text="自定义 AppID 部署" FontWeight="SemiBold" />
+                    <TextBlock Text="按 Steam AppID 部署" FontWeight="SemiBold" />
                     <StackPanel Orientation="Horizontal" Spacing="8">
                         <muxc:NumberBox x:Name="AppIdBox" Minimum="1" Value="1"
                                         SpinButtonPlacementMode="Compact" MinWidth="140" />
@@ -81,7 +81,7 @@
 
             <!-- 已部署服务器 grid -->
             <TextBlock Text="已部署服务器" FontSize="18" FontWeight="SemiBold" />
-            <TextBlock x:Name="EmptyDeployedTip" Text="还没有部署 Steam 服务器。"
+            <TextBlock x:Name="EmptyDeployedTip" Text="尚未部署 Steam 服务器。"
                        Opacity="0.6" Visibility="Collapsed" />
             <ItemsControl x:Name="DeployedList">
                 <ItemsControl.ItemsPanel>

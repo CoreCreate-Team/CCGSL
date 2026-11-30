@@ -137,7 +137,7 @@ namespace winrt::CCGSL::implementation
             info.uFlags = NIF_INFO;
             info.dwInfoFlags = NIIF_INFO;
             wcscpy_s(info.szInfoTitle, L"CCGSL 已最小化到系统托盘");
-            wcscpy_s(info.szInfo, L"单击托盘图标恢复主窗口;右键菜单可退出程序。");
+            wcscpy_s(info.szInfo, L"单击托盘图标可恢复窗口，右键菜单可退出 CCGSL。");
             Shell_NotifyIconW(NIM_MODIFY, &info);
         }
 
@@ -170,8 +170,8 @@ namespace winrt::CCGSL::implementation
                 ContentDialog dlg;
                 dlg.Title(box_value(ccgsl::tr(L"已最小化到系统托盘")));
                 dlg.Content(box_value(ccgsl::trs(
-                    L"CCGSL 仍在后台运行并托管服务器。\n\n单击系统托盘(通知区域)的 CCGSL 图标即可恢复窗口;右键托盘图标可退出程序。")));
-                dlg.CloseButtonText(ccgsl::tr(L"知道了"));
+                    L"CCGSL 正在后台运行。单击系统托盘中的 CCGSL 图标可恢复窗口，右键菜单可退出应用。")));
+                dlg.CloseButtonText(ccgsl::tr(L"关闭"));
                 dlg.XamlRoot(RootGrid().XamlRoot());
                 ccgsl::ui::applyDialogTheme(dlg);
                 ccgsl::ui::showDialogTotal(dlg);

@@ -68,19 +68,19 @@ using json = nlohmann::json;
             TextBlock msg;
             msg.TextWrapping(TextWrapping::Wrap);
             msg.Text(hstring(ccgsl::trs(L"「") + ccgsl::utf8ToWide(name)
-                            + ccgsl::trs(L"」服务器貌似异常崩溃(")
+                            + ccgsl::trs(L"」可能已异常退出（")
                             + ccgsl::utf8ToWide(detail)
-                            + ccgsl::trs(L"),是否需要 AI 协助排查?")));
+                            + ccgsl::trs(L"）。")));
             panel.Children().Append(msg);
             TextBlock hint;
-            hint.Text(ccgsl::tr(L"点「是」将跳转到 AI 服务器助手,自动读取该服务器日志并定位问题。"));
+            hint.Text(ccgsl::tr(L"AI 将读取该服务器的日志，分析异常退出的原因。"));
             hint.FontSize(12);
             hint.Opacity(0.7);
             hint.TextWrapping(TextWrapping::Wrap);
             panel.Children().Append(hint);
             dlg.Content(panel);
-            dlg.PrimaryButtonText(ccgsl::tr(L"是,让 AI 排查"));
-            dlg.CloseButtonText(ccgsl::tr(L"否"));
+            dlg.PrimaryButtonText(ccgsl::tr(L"分析服务器日志"));
+            dlg.CloseButtonText(ccgsl::tr(L"关闭"));
             dlg.DefaultButton(ContentDialogButton::Primary);
             dlg.XamlRoot(RootGrid().XamlRoot());
             ccgsl::ui::applyDialogTheme(dlg);
@@ -105,8 +105,7 @@ using json = nlohmann::json;
                         [weak]() {
                             ccgsl::AppBus::instance().showGlobalDialog(
                                 L"未接受服务条款",
-                                L"您未接受《CCGSL AI服务条款》,无法使用官方 AI 服务。"
-                                L"可在「AI 开服」页重新发起并接受条款,或在设置页填写自己的 AI 服务商。");
+                                L"使用官方 AI 服务前，请在“AI 开服”中阅读并接受《CCGSL AI服务条款》。也可在设置中配置其他 AI 服务。");
                         });
                 }
             });
@@ -169,9 +168,9 @@ using json = nlohmann::json;
         ContentDialog dlg;
         dlg.Title(box_value(ccgsl::tr(L"服务器仍在运行")));
         dlg.Content(box_value(hstring(
-            ccgsl::trs(L"以下服务器仍在运行:") + names
-            + ccgsl::trs(L"\n\n退出 CCGSL 将终止这些服务器进程(不保存进度)。建议先到各服务器页面正常关闭后再退出。"))));
-        dlg.PrimaryButtonText(ccgsl::tr(L"仍然退出"));
+            ccgsl::trs(L"以下服务器仍在运行：") + names
+            + ccgsl::trs(L"\n\n直接退出将终止这些服务器，未保存的进度将丢失。要保存进度，请先在服务器页面正常停服。"))));
+        dlg.PrimaryButtonText(ccgsl::tr(L"终止服务器并退出"));
         dlg.CloseButtonText(ccgsl::tr(L"取消"));
         dlg.DefaultButton(ContentDialogButton::Close);
         dlg.XamlRoot(RootGrid().XamlRoot());
@@ -211,8 +210,7 @@ using json = nlohmann::json;
         StackPanel panel;
         panel.Spacing(10);
         TextBlock msg;
-        msg.Text(ccgsl::tr(L"确定要退出 CCGSL 吗?\n\n选择「最小化到系统托盘」可让软件在后台继续运行服务器,"
-                          L"随时点击托盘图标恢复窗口。"));
+        msg.Text(ccgsl::tr(L"退出将关闭 CCGSL。选择“最小化到系统托盘”可保持服务器运行，单击托盘图标可恢复窗口。"));
         msg.TextWrapping(TextWrapping::Wrap);
         panel.Children().Append(msg);
         panel.Children().Append(remember);
@@ -288,8 +286,8 @@ using json = nlohmann::json;
             ContentDialog dlg;
             dlg.Title(box_value(ccgsl::tr(L"服务器仍在运行")));
             dlg.Content(box_value(hstring(
-                ccgsl::trs(L"以下服务器正在运行:") + names
-                + ccgsl::trs(L"\n\n「强制关闭」将先终止所有运行中的服务器进程,再退出软件。"))));
+                ccgsl::trs(L"以下服务器正在运行：") + names
+                + ccgsl::trs(L"\n\n强制关闭将终止这些服务器并退出 CCGSL。未保存的进度将丢失。"))));
             dlg.PrimaryButtonText(ccgsl::tr(L"强制关闭"));
             dlg.CloseButtonText(ccgsl::tr(L"取消"));
             dlg.DefaultButton(ContentDialogButton::Close);

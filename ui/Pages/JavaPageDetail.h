@@ -149,13 +149,13 @@ namespace {
                                reinterpret_cast<const BYTE*>(path.c_str()),
                                static_cast<DWORD>((path.size() + 1) * sizeof(wchar_t)))
                 == ERROR_SUCCESS) {
-                note += L",已把 %JAVA_HOME%\\bin 加进你的 PATH";
+                note += L"，已将 %JAVA_HOME%\\bin 添加到 PATH";
                 pathReady = true;
             } else {
-                note += L",PATH 追加失败";
+                note += L"，未能更新 PATH";
             }
         } else {
-            note += L",你的 PATH 里已经有这个 JDK";
+            note += L"，PATH 已包含此 JDK";
             pathReady = true;
         }
         RegCloseKey(key);

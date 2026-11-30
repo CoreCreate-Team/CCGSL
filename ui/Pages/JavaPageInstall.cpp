@@ -50,7 +50,7 @@ namespace winrt::CCGSL::implementation
     void JavaPage::StartInstall(const std::string& version)
     {
         if (m_installing) {
-            StatusText().Text(ccgsl::tr(L"已有 Java 正在下载安装,请稍候…"));
+            StatusText().Text(ccgsl::tr(L"Java 安装任务正在进行，请稍后再试。"));
             return;
         }
         if (m_source == "openlist") {
@@ -113,7 +113,7 @@ namespace winrt::CCGSL::implementation
                         err = "未找到 Windows " + arch + " 的安装包";
                     }
                 } else {
-                    err = "Adoptium 返回数据异常";
+                    err = "无法读取 Adoptium 返回的版本信息。";
                 }
                 ccgsl::AppBus::instance().dispatch([weak, version, link, name, err, operation]() {
                     if (const auto strong = weak.get()) {
@@ -180,13 +180,13 @@ namespace winrt::CCGSL::implementation
                             };
                             strong->AppendJavaCard(
                                 { grid, hstring(L"Java " + std::to_wstring(c.ver)),
-                                hstring(ccgsl::trs(L"芯创云 · Windows 自动选择 · 点击下载安装并配置 PATH")),
-                                hstring(ccgsl::trs(L"下载安装 OpenList Java ") + std::to_wstring(c.ver)),
+                                hstring(ccgsl::trs(L"芯创云 · 自动匹配 Windows 架构并配置 PATH")),
+                                hstring(ccgsl::trs(L"安装芯创云 Java ") + std::to_wstring(c.ver)),
                                 onInstall });
                         }
                         strong->OpenlistStatus().Text(hstring(
                             ccgsl::trs(L"共 ") + std::to_wstring(cards.size())
-                            + ccgsl::trs(L" 个版本(点击卡片一键下载安装)")));
+                            + ccgsl::trs(L" 个可安装版本")));
                     }
                 });
             });
@@ -195,7 +195,7 @@ namespace winrt::CCGSL::implementation
     void JavaPage::ResolveOpenlistAndInstall(const std::string& dirName)
     {
         if (m_installing) {
-            StatusText().Text(ccgsl::tr(L"已有 Java 正在下载安装,请稍候…"));
+            StatusText().Text(ccgsl::tr(L"Java 安装任务正在进行，请稍后再试。"));
             return;
         }
         if (!BeginInstall()) return;
@@ -237,8 +237,8 @@ namespace winrt::CCGSL::implementation
                     if (const auto strong = weak.get()) {
                         if (platDir.empty()) {
                             strong->EndInstall(operation);
-                            strong->StatusText().Text(ccgsl::tr(L"未找到 Windows 平台目录,请点击「打开网页」手动下载。"));
-                            strong->ShowResult(L"未找到 Windows 平台目录,请点击「打开网页」手动下载。");
+                            strong->StatusText().Text(ccgsl::tr(L"未找到 Windows 版本。请点击“打开网页”手动下载。"));
+                            strong->ShowResult(L"未找到 Windows 版本。请点击“打开网页”手动下载。");
                             return;
                         }
                         strong->PickOpenlistFile(verDir + "/" + platDir, dirName);
@@ -291,8 +291,8 @@ namespace winrt::CCGSL::implementation
                     if (const auto strong = weak.get()) {
                         if (pick.empty()) {
                             strong->EndInstall(operation);
-                            strong->StatusText().Text(ccgsl::tr(L"目录为空,请点击「打开网页」手动下载。"));
-                            strong->ShowResult(L"目录为空,请点击「打开网页」手动下载。");
+                            strong->StatusText().Text(ccgsl::tr(L"此目录没有安装包。请点击“打开网页”手动下载。"));
+                            strong->ShowResult(L"此目录没有安装包。请点击“打开网页”手动下载。");
                             return;
                         }
                         ccgsl::CCGSLDownloadApi::instance().postJsonBody(

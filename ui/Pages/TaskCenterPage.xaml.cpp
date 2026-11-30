@@ -93,7 +93,7 @@ namespace winrt::CCGSL::implementation
     {
         if (status == ccgsl::CCGSLAiTaskStore::kQueued) return ccgsl::trs(L"排队中");
         if (status == ccgsl::CCGSLAiTaskStore::kRunning) return ccgsl::trs(L"进行中");
-        if (status == ccgsl::CCGSLAiTaskStore::kCancelling) return ccgsl::trs(L"取消中");
+        if (status == ccgsl::CCGSLAiTaskStore::kCancelling) return ccgsl::trs(L"正在取消");
         if (status == ccgsl::CCGSLAiTaskStore::kSucceeded) return ccgsl::trs(L"成功");
         if (status == ccgsl::CCGSLAiTaskStore::kFailed) return ccgsl::trs(L"失败");
         if (status == ccgsl::CCGSLAiTaskStore::kCancelled) return ccgsl::trs(L"已取消");
@@ -260,8 +260,8 @@ namespace winrt::CCGSL::implementation
             const json records = ccgsl::CCGSLAiTaskStore::instance().listAll(servers);
             if (!records.is_array() || records.empty()) {
                 addEmpty(AiPanel(),
-                         ccgsl::trs(L"还没有 AI 开服任务。在「AI 开服」页让 AI 规划并执行后,"
-                                    L"每一步的进度都会显示在这里。"));
+                         ccgsl::trs(L"尚无 AI 开服任务。请在“AI 开服”页创建任务，"
+                                    L"即可在这里查看进度。"));
                 return;
             }
             for (const auto& rec : records) {
@@ -304,7 +304,7 @@ namespace winrt::CCGSL::implementation
                 info.Children().Append(title);
 
                 TextBlock desc;
-                std::wstring descText = ccgsl::trs(L"发起:AI") + L"  |  "
+                std::wstring descText = ccgsl::trs(L"由 AI 发起") + L"  |  "
                                       + aiStatusText(status);
                 if (!finished) {
                     descText += L"  " + std::to_wstring(stepIndex) + L"/"
@@ -377,7 +377,7 @@ namespace winrt::CCGSL::implementation
                 } else {
                     // 重跑 = **整体重跑**该方案/操作(不是从失败步续跑)。
                     Button retryBtn;
-                    retryBtn.Content(box_value(ccgsl::tr(L"重跑(整体)")));
+                    retryBtn.Content(box_value(ccgsl::tr(L"重新运行整个任务")));
                     setAid(retryBtn, aidBase + L":retry");
                     retryBtn.Click([server, id](IInspectable const&, RoutedEventArgs const&) {
                         ccgsl::ui::retryAiTask(server, id);
@@ -510,7 +510,7 @@ namespace winrt::CCGSL::implementation
                             auto lease = ccgsl::CCGSLServerManager::instance().acquireServerInstance(serverName, token);
                             if (!lease) {
                                 ccgsl::AppBus::instance().showGlobalDialog(ccgsl::trs(L"提示"),
-                                    ccgsl::trs(L"服务器正忙或已失效，请刷新后重试。"));
+                                    ccgsl::trs(L"服务器正忙或已不可用。请刷新后重试。"));
                                 return;
                             }
                             lease = {}; // The queued window request carries the original token.
@@ -524,7 +524,7 @@ namespace winrt::CCGSL::implementation
                         auto lease = ccgsl::CCGSLServerManager::instance().acquireServerInstance(serverName, token);
                         if (!lease) {
                             ccgsl::AppBus::instance().showGlobalDialog(ccgsl::trs(L"提示"),
-                                ccgsl::trs(L"服务器正忙或已失效，请刷新后重试。"));
+                                ccgsl::trs(L"服务器正忙或已不可用。请刷新后重试。"));
                             return;
                         }
                         json list = ccgsl::CCGSLScheduler::instance().tasks(serverName);
@@ -560,7 +560,7 @@ namespace winrt::CCGSL::implementation
             }
             if (!any) {
                 addEmpty(PendingPanel(),
-                         ccgsl::trs(L"所有服务器都没有计划任务。可在服务器详情 → 计划任务中创建。"));
+                         ccgsl::trs(L"尚无计划任务。可在“服务器详情 → 计划任务”中创建。"));
             }
         }
     }

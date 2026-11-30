@@ -32,54 +32,62 @@ constexpr Entry kEntries[] = {
     {L"正在替换程序文件", L"Replacing program files"},
     {L"更新完成", L"Update complete"},
     {L"更新未完成", L"Update incomplete"},
-    {L"更新失败", L"Update failed"},
+    {L"更新需要处理", L"Update needs attention"},
+    {L"处理建议", L"Next steps"},
     // —— 阶段细节 / footnote ——
     {L"正在准备…", L"Preparing…"},
-    {L"更新期间请勿关闭电脑。更新完成后 CCGSL 会自动启动。",
-     L"Do not turn off your computer during the update. CCGSL will start automatically when it "
+    {L"更新期间请保持电脑开机。更新程序会在安装完成后尝试启动 CCGSL。",
+     L"Keep your computer on during the update. The updater will try to start CCGSL when installation "
      L"finishes."},
-    {L"正在等待 CCGSL 退出…", L"Waiting for CCGSL to exit…"},
-    {L"正在等待 CCGSL 退出…(请关闭程序与托盘图标)",
-     L"Waiting for CCGSL to exit… (close the app and its tray icon)"},
-    {L"正在替换程序文件 {0} / {1}", L"Replacing program files {0} / {1}"},
+    {L"正在等待 CCGSL 退出。如已最小化，请右键单击托盘图标并选择「退出 CCGSL」。",
+     L"Waiting for CCGSL to exit. If the app is minimized, right-click its icon in the notification "
+     L"area and exit CCGSL."},
+    {L"请退出 CCGSL 并关闭其他更新窗口。若 CCGSL 在托盘中，请右键单击其图标并选择「退出 CCGSL」。",
+     L"Exit CCGSL and close any other update windows. If CCGSL is in the notification area, "
+     L"right-click its icon and exit the app."},
+    {L"正在处理程序文件（{0}/{1}）", L"Processing program files ({0} of {1})"},
     {L"正在清理旧版本文件…", L"Removing files left by the previous version…"},
-    {L"正在校验…", L"Verifying…"},
+    {L"正在检查更新后的程序文件…", L"Checking the updated program files…"},
     {L"正在启动 CCGSL…", L"Starting CCGSL…"},
     // —— 两个按钮 ——
     {L"打开日志文件夹", L"Open log folder"},
     {L"关闭", L"Close"},
     // —— 「从安装目录直接运行」的提示(运行目录 == 目标目录时弹的 InfoBar)——
     {L"提示", L"Tip"},
-    {L"当前是从安装目录直接运行的更新程序。个别正在被占用的文件可能无法替换,"
-     L"建议改用软件内的「检查更新」。",
-     L"This updater is running directly from the installation folder. Files that are in use may "
-     L"not be replaceable; use \"Check for updates\" inside the app instead."},
+    {L"从安装目录直接运行更新程序时，正在使用的文件可能无法替换。下次请在 CCGSL 中选择「检查更新」。",
+     L"Some files may be in use when you run the updater directly from the installation folder. Next "
+     L"time, select Check for updates in CCGSL."},
     // —— 失败原因:detail = 大标题下面那一行;error = InfoBar 正文 ——
     {L"更新包不完整", L"Update package is incomplete"},
-    {L"更新包缺少 CCGSL.exe,请重新下载完整安装包。",
-     L"The update package is missing CCGSL.exe. Please download the full package again."},
+    {L"更新包缺少 CCGSL.exe。请关闭此窗口，重新打开 CCGSL 并选择「检查更新」。",
+     L"CCGSL.exe is missing from the update package. Close this window, reopen CCGSL, and select "
+     L"Check for updates."},
     {L"找不到安装目录", L"Installation folder not found"},
-    {L"找不到安装目录,请重新下载完整安装包解压到空目录。",
-     L"The installation folder was not found. Please download the full package again and extract "
-     L"it to an empty folder."},
-    {L"更新已中止", L"Update aborted"},
-    {L"CCGSL 或更新程序仍在运行。请完全退出 CCGSL(含托盘图标)后重试。",
-     L"CCGSL or the updater is still running. Fully exit CCGSL (including its tray icon), then try "
-     L"again."},
-    {L"以下文件替换失败:\n{0}\n{1}", L"These files could not be replaced:\n{0}\n{1}"},
-    {L"请关闭杀毒软件后重试;若仍失败,请重新下载完整安装包解压到空目录。",
-     L"Turn off your antivirus and try again; if it still fails, please download the full package "
-     L"again and extract it to an empty folder."},
-    {L"更新校验失败", L"Update verification failed"},
-    {L"校验失败({0})。请重新下载完整安装包,解压到空目录使用。",
-     L"Verification failed ({0}). Please download the full package again and extract it to an "
-     L"empty folder."},
+    {L"请从官方发行页下载 Windows 安装器并重新安装。如果使用便携版，请将完整的 ZIP 解压到新的空文件夹。",
+     L"Download the Windows installer from the official releases page and reinstall CCGSL. For the "
+     L"portable version, extract the entire ZIP file to a new, empty folder."},
+    {L"等待程序退出超时", L"Timed out waiting for the app to exit"},
+    {L"请关闭此窗口及其他更新窗口，然后退出 CCGSL。若图标仍在托盘中，请右键单击并选择「退出 CCGSL」。重新打开 CCGSL 后选择「检查更新」。",
+     L"Close this window and any other update windows, then exit CCGSL. If its icon is still in the "
+     L"notification area, right-click it and exit the app. Reopen CCGSL and select Check for updates."},
+    {L"{1}\n\n未能更新的文件：\n{0}", L"{1}\n\nFiles that could not be updated:\n{0}"},
+    {L"部分文件可能已更新。请关闭正在使用这些文件的程序，然后重新运行更新。若仍然失败，请使用官方安装器重新安装。",
+     L"Some files may already have been updated. Close any apps using these files, then run the "
+     L"update again. If it still fails, reinstall CCGSL using the official installer."},
+    {L"无法验证更新包的签名", L"The update package signature could not be verified"},
+    {L"本次未替换程序文件。请从 CCGSL 官方发行页重新下载安装包。",
+     L"No program files were replaced. Download the installer again from the official CCGSL releases "
+     L"page."},
+    {L"更新后的程序文件不完整", L"The updated program files are incomplete"},
+    {L"文件检查未通过（{0}）。请使用官方安装器重新安装。如果使用便携版，请重新下载 ZIP 并将其完整解压到新的空文件夹。",
+     L"The file check failed ({0}). Reinstall CCGSL using the official installer. For the portable "
+     L"version, download the ZIP file again and extract it in full to a new, empty folder."},
     {L"缺少 {0}", L"Missing {0}"},
     {L"文件大小不符 {0}", L"Size mismatch: {0}"},
-    {L"启动失败", L"Could not start"},
-    {L"更新已完成,但启动新版本失败。请手动运行安装目录里的 CCGSL.exe。",
-     L"The update finished, but the new version could not be started. Please run CCGSL.exe in the "
-     L"installation folder manually."},
+    {L"新版 CCGSL 未能自动启动", L"The new version of CCGSL could not start automatically"},
+    {L"更新已安装。请打开安装目录，双击 CCGSL.exe 启动新版。",
+     L"The update is installed. Open the installation folder and double-click CCGSL.exe to start the "
+     L"new version."},
 };
 
 // 当前语言。只在启动时(建线程之前)写一次,之后全进程只读 ——

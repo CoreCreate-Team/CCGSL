@@ -128,7 +128,7 @@ void showDeployStatusDialog(XamlRoot const& root, const std::string& serverName)
     // 部署进行中点击服务器卡片:弹出实时部署状态弹窗(进度条按日志
     // 0-100%,状态 + 安装日志滚动刷新)。关闭弹窗不影响部署。
     auto& svc = ccgsl::CCGSLSteamService::instance();
-    showTaskStatusDialog(root, ccgsl::trs(L"部署进度") + L" - " + ccgsl::utf8ToWide(serverName), L"知道了",
+    showTaskStatusDialog(root, ccgsl::trs(L"部署进度") + L" - " + ccgsl::utf8ToWide(serverName), L"关闭",
                          420, 1000, false,
                          TaskStatusSource{
                              [&svc] { return svc.deployPercent(); },

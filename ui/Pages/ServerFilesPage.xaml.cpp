@@ -237,7 +237,7 @@ namespace winrt::CCGSL::implementation
                     page->AppendDirChildren(nullptr, "");
                     page->StatusText().Text(
                         hstring(ccgsl::trs(L"共 ") + std::to_wstring(page->m_dirIndex.size())
-                                + ccgsl::trs(L" 个目录(展开时才读取)")));
+                                + ccgsl::trs(L" 个目录，展开目录可查看文件。")));
                 }
             });
         });
@@ -278,7 +278,7 @@ namespace winrt::CCGSL::implementation
             TreeViewNode more;
             // H() 只接 std::string,这里已是宽串 → 直接构 hstring
             more.Content(box_value(hstring(ccgsl::trs(L"…还有 ") + std::to_wstring(total - limit)
-                                          + ccgsl::trs(L" 项未列出(用「文件夹」按钮在资源管理器里查看)"))));
+                                          + ccgsl::trs(L" 项未显示。选择「打开文件夹」可查看全部文件。"))));
             if (parent) {
                 parent.Children().Append(more);
             } else {
@@ -524,13 +524,13 @@ namespace winrt::CCGSL::implementation
             return;
         }
         if (plan.kind != ccgsl::editorText::SaveKind::Write) {
-            StatusText().Text(ccgsl::tr(L"无法无损保存此文本，请用系统编辑器修改。"));
+            StatusText().Text(ccgsl::tr(L"保存可能改变文件内容。请使用系统文本编辑器修改。"));
             return;
         }
         const auto request = m_owner->snapshot();
         const std::string dir = ccgsl::ui::serverDetailDirectory(request);
         if (dir.empty()) {
-            StatusText().Text(ccgsl::tr(L"服务器正忙或已失效，请稍后重试或重新打开详情。"));
+            StatusText().Text(ccgsl::tr(L"服务器正忙或当前页面已过期。请稍后重试，或重新打开服务器详情。"));
             return;
         }
         const auto weak = get_weak();
@@ -563,7 +563,7 @@ namespace winrt::CCGSL::implementation
                         // Further editor changes remain intact and dirty against
                         // the snapshot actually written, including same-size edits.
                         page->StatusText().Text(busy
-                            ? ccgsl::tr(L"服务器正忙或已失效，编辑内容已保留。")
+                            ? ccgsl::tr(L"服务器暂不可用，已保留编辑内容。")
                             : ok ? ccgsl::tr(L"已保存") : ccgsl::tr(L"保存失败，编辑内容已保留。"));
                     }
                 });

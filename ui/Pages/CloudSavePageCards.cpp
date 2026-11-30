@@ -114,7 +114,7 @@ namespace winrt::CCGSL::implementation
         info.Spacing(2);
         info.VerticalAlignment(VerticalAlignment::Center);
         TextBlock name;
-        name.Text(rec.name.empty() ? ccgsl::tr(L"(未命名备份)") : H(rec.name));
+        name.Text(rec.name.empty() ? ccgsl::tr(L"（未命名备份）") : H(rec.name));
         name.FontWeight(Microsoft::UI::Text::FontWeights::SemiBold());
         name.TextWrapping(TextWrapping::Wrap);
         info.Children().Append(name);
@@ -222,7 +222,7 @@ namespace winrt::CCGSL::implementation
     void CloudSavePage::OpenRenameDialog(const ccgsl::cloud::CloudBackupRecord& rec)
     {
         if (m_busy.load()) {
-            SetStatus(ccgsl::trs(L"已有云存档任务在执行,请等它结束。"));
+            SetStatus(ccgsl::trs(L"云存档正在处理其他任务，请稍后再试。"));
             return;
         }
         ContentDialog dlg;
@@ -238,7 +238,7 @@ namespace winrt::CCGSL::implementation
         panel.Spacing(8);
         panel.MinWidth(0);
         TextBlock tip;
-        tip.Text(ccgsl::tr(L"名字长度 1..80 个字符,不能包含控制字符。"));
+        tip.Text(ccgsl::tr(L"备份名称须为 1 至 80 个字符，不可包含控制字符。"));
         tip.Opacity(0.7);
         tip.TextWrapping(TextWrapping::Wrap);
         panel.Children().Append(tip);
@@ -260,7 +260,7 @@ namespace winrt::CCGSL::implementation
                 if (chars < 1 || chars > 80) {
                     args.Cancel(true); // 保持弹窗打开,让用户改
                     if (const auto strong = weak.get(); strong && strong->uiAlive()) {
-                        strong->SetStatus(ccgsl::trs(L"名字长度必须在 1..80 个字符之间。"));
+                        strong->SetStatus(ccgsl::trs(L"备份名称须为 1 至 80 个字符。"));
                     }
                     return;
                 }
@@ -299,7 +299,7 @@ namespace winrt::CCGSL::implementation
     void CloudSavePage::OpenDeleteConfirm(const ccgsl::cloud::CloudBackupRecord& rec)
     {
         if (m_busy.load()) {
-            SetStatus(ccgsl::trs(L"已有云存档任务在执行,请等它结束。"));
+            SetStatus(ccgsl::trs(L"云存档正在处理其他任务，请稍后再试。"));
             return;
         }
         // B2:未完成(uploading)的条目走"放弃并删除"的措辞 —— 它删掉的是
@@ -393,13 +393,13 @@ namespace winrt::CCGSL::implementation
     void CloudSavePage::OpenRestoreDialog(const ccgsl::cloud::CloudBackupRecord& rec)
     {
         if (m_busy.load()) {
-            SetStatus(ccgsl::trs(L"已有云存档任务在执行,请等它结束。"));
+            SetStatus(ccgsl::trs(L"云存档正在处理其他任务，请稍后再试。"));
             return;
         }
         // B4:纵深防御 —— 未完成(uploading)的备份不能恢复。按钮已经不给入口,
         // 这里再挡一次(例如将来别的入口调用它)。
         if (!cloudRestorable(rec.state)) {
-            SetStatus(ccgsl::trs(L"这个备份还没有上传完成,不能恢复。"));
+            SetStatus(ccgsl::trs(L"备份尚未上传完成，暂时无法恢复。"));
             return;
         }
         // P4(§B10.4 步骤 1 / §B11 判据 9g/9h):目标有两类 ——
@@ -500,7 +500,7 @@ namespace winrt::CCGSL::implementation
                         ccgsl::CCGSLServerManager::instance().validateServerName(name);
                     if (!verr.empty()) {
                         args.Cancel(true); // 弹窗保持打开,用户改名字
-                        nameError.Text(ccgsl::tr(L"这个名称不可用，请换一个。"));
+                        nameError.Text(ccgsl::tr(L"此服务器名称不可用，请输入其他名称。"));
                         nameError.Visibility(Visibility::Visible);
                         strong->SetStatus(ccgsl::trs(L"服务器名不合法: ")
                                           + ccgsl::utf8ToWide(verr));
@@ -552,14 +552,14 @@ namespace winrt::CCGSL::implementation
     void CloudSavePage::ShowRestoreConfirmDialog()
     {
         if (!m_pendingRestore.ok) {
-            SetStatus(ccgsl::trs(L"没有可确认的恢复:请重新选一次备份。"));
+            SetStatus(ccgsl::trs(L"尚未准备好恢复，请重新选择备份。"));
             return;
         }
         const ccgsl::cloud::RestorePreview pv = m_pendingRestore;
 
         ContentDialog dlg;
         ccgsl::ui::applyDialogTheme(dlg);
-        dlg.Title(box_value(ccgsl::tr(L"是否智能恢复？")));
+        dlg.Title(box_value(ccgsl::tr(L"选择恢复方式")));
         dlg.XamlRoot(XamlRoot());
         ccgsl::ui::applyCloudDialogLayout(dlg);
         const auto controls = ccgsl::ui::makeRestoreConfirmControls(pv,
@@ -617,7 +617,7 @@ namespace winrt::CCGSL::implementation
         // 从这一刻起,pending 不再代表"未应用的下载物"(sessionDir 由阶段二负责删)。
         m_pendingRestore = ccgsl::cloud::RestorePreview{};
         if (!pv.ok) {
-            SetStatus(ccgsl::trs(L"恢复准备已失效:请重新选一次备份。"));
+            SetStatus(ccgsl::trs(L"恢复预览已过期，请重新选择备份。"));
             return;
         }
         auto outcome = std::make_shared<ccgsl::cloud::RestoreOutcome>();
@@ -870,7 +870,7 @@ namespace winrt::CCGSL::implementation
     {
         RefreshServerCards();
         if (m_handoff.active) {
-            SetStatus(ccgsl::trs(L"已重新扫描:核心文件补齐之后上面那条入口会自动消失。"));
+            SetStatus(ccgsl::trs(L"已重新扫描。配置好服务器核心后，待配置提示会自动关闭。"));
         }
     }
 

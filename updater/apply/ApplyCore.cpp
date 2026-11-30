@@ -148,7 +148,7 @@ bool waitAllGone(const fs::path& target, const std::vector<DWORD>& pids, const P
             continue;
         }
         logLine(L"等待进程退出 pid=" + std::to_wstring(pid));
-        report({ Phase::Waiting, 1, tr(L"正在等待 CCGSL 退出…"), L"" });
+        report({ Phase::Waiting, 1, tr(L"正在等待 CCGSL 退出。如已最小化，请右键单击托盘图标并选择「退出 CCGSL」。"), L"" });
         if (!waitPid(pid, kWaitOneMs)) {
             logLine(L"超时: pid=" + std::to_wstring(pid) + L" 仍未退出");
             return false;
@@ -171,7 +171,7 @@ bool waitAllGone(const fs::path& target, const std::vector<DWORD>& pids, const P
                     + std::to_wstring(u));
             return false;
         }
-        report({ Phase::Waiting, 2, tr(L"正在等待 CCGSL 退出…(请关闭程序与托盘图标)"),
+        report({ Phase::Waiting, 2, tr(L"请退出 CCGSL 并关闭其他更新窗口。若 CCGSL 在托盘中，请右键单击其图标并选择「退出 CCGSL」。"),
                  L"" });
         std::this_thread::sleep_for(std::chrono::milliseconds(400));
     }
@@ -245,7 +245,7 @@ bool copyAll(const fs::path& staging, const fs::path& target, const Staged& stag
         ++done;
         const int pct = total ? static_cast<int>(done * 100 / total) : 100;
         report({ Phase::Copying, pct,
-                 trf(L"正在替换程序文件 {0} / {1}", std::to_wstring(done),
+                 trf(L"正在处理程序文件（{0}/{1}）", std::to_wstring(done),
                      std::to_wstring(total)),
                  L"" });
     }
@@ -388,19 +388,19 @@ UINT runApply(const Options& options, const ProgressFn& onProgress)
     if (!fs::exists(staging / L"new" / L"CCGSL.exe", ec)) {
         logLine(L"错误: staging 缺少 new\\CCGSL.exe");
         report({ Phase::Failed, 0, tr(L"更新包不完整"),
-                 tr(L"更新包缺少 CCGSL.exe,请重新下载完整安装包。") });
+                 tr(L"更新包缺少 CCGSL.exe。请关闭此窗口，重新打开 CCGSL 并选择「检查更新」。") });
         return ccgsl_update::kExitCopyFailed;
     }
     if (!fs::exists(target, ec)) {
         logLine(L"错误: 目标目录不存在");
         report({ Phase::Failed, 0, tr(L"找不到安装目录"),
-                 tr(L"找不到安装目录,请重新下载完整安装包解压到空目录。") });
+                 tr(L"请从官方发行页下载 Windows 安装器并重新安装。如果使用便携版，请将完整的 ZIP 解压到新的空文件夹。") });
         return ccgsl_update::kExitCopyFailed;
     }
 
     if (!waitAllGone(target, options.waitPids, report)) {
-        report({ Phase::Failed, 0, tr(L"更新已中止"),
-                 tr(L"CCGSL 或更新程序仍在运行。请完全退出 CCGSL(含托盘图标)后重试。") });
+        report({ Phase::Failed, 0, tr(L"等待程序退出超时"),
+                 tr(L"请关闭此窗口及其他更新窗口，然后退出 CCGSL。若图标仍在托盘中，请右键单击并选择「退出 CCGSL」。重新打开 CCGSL 后选择「检查更新」。") });
         return ccgsl_update::kExitWaitTimeout;
     }
     logLine(L"所有相关进程已退出,开始替换文件");
@@ -409,8 +409,8 @@ UINT runApply(const Options& options, const ProgressFn& onProgress)
     ccgsl_update::UpdateTrustFailure trustFailure;
     if (!trustedPayload.validate((staging / L"new").wstring(), &trustFailure)) {
         logLine(L"更新包签章校验失败: " + trustFailure.describe());
-        report({ Phase::Failed, 0, tr(L"更新包安全校验失败"),
-                 tr(L"请重新下载官方安装包,本次未替换程序文件。") });
+        report({ Phase::Failed, 0, tr(L"无法验证更新包的签名"),
+                 tr(L"本次未替换程序文件。请从 CCGSL 官方发行页重新下载安装包。") });
         return ccgsl_update::kExitVerifyFailed;
     }
 
@@ -431,8 +431,8 @@ UINT runApply(const Options& options, const ProgressFn& onProgress)
         // 整句模板:表里存的是"以下文件替换失败:\n{0}\n{1}" —— 中文下拼出来与
         // 改前逐字节相同(改前是 L"以下文件替换失败:\n" + 逐条 + L"\n请关闭杀毒软件…")。
         const std::wstring msg = trf(
-            L"以下文件替换失败:\n{0}\n{1}", list,
-            tr(L"请关闭杀毒软件后重试;若仍失败,请重新下载完整安装包解压到空目录。"));
+            L"{1}\n\n未能更新的文件：\n{0}", list,
+            tr(L"部分文件可能已更新。请关闭正在使用这些文件的程序，然后重新运行更新。若仍然失败，请使用官方安装器重新安装。"));
         report({ Phase::Failed, 0, tr(L"更新未完成"), msg });
         return ccgsl_update::kExitCopyFailed;
     }
@@ -440,12 +440,12 @@ UINT runApply(const Options& options, const ProgressFn& onProgress)
     report({ Phase::Pruning, 100, tr(L"正在清理旧版本文件…"), L"" });
     pruneStale(target, staged, fs::path(options.target) / L"CCGSLApply.exe");
 
-    report({ Phase::Verifying, 100, tr(L"正在校验…"), L"" });
+    report({ Phase::Verifying, 100, tr(L"正在检查更新后的程序文件…"), L"" });
     std::wstring detail;
     if (!verifyCritical(staging, target, &detail)) {
         logLine(L"校验失败: " + detail);
-        report({ Phase::Failed, 0, tr(L"更新校验失败"),
-                 trf(L"校验失败({0})。请重新下载完整安装包,解压到空目录使用。", detail) });
+        report({ Phase::Failed, 0, tr(L"更新后的程序文件不完整"),
+                 trf(L"文件检查未通过（{0}）。请使用官方安装器重新安装。如果使用便携版，请重新下载 ZIP 并将其完整解压到新的空文件夹。", detail) });
         return ccgsl_update::kExitVerifyFailed;
     }
     logLine(L"校验通过");
@@ -453,8 +453,8 @@ UINT runApply(const Options& options, const ProgressFn& onProgress)
     report({ Phase::Launching, 100, tr(L"正在启动 CCGSL…"), L"" });
     if (!launchApp(target)) {
         logLine(L"启动新版本失败");
-        report({ Phase::Failed, 0, tr(L"启动失败"),
-                 tr(L"更新已完成,但启动新版本失败。请手动运行安装目录里的 CCGSL.exe。") });
+        report({ Phase::Failed, 0, tr(L"新版 CCGSL 未能自动启动"),
+                 tr(L"更新已安装。请打开安装目录，双击 CCGSL.exe 启动新版。") });
         return ccgsl_update::kExitLaunchFailed;
     }
     logLine(L"已启动新版本");

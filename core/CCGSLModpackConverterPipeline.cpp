@@ -83,7 +83,7 @@ bool CCGSLModpackConverter::phaseValidate(const std::string& zipPath, std::strin
     }
     const std::string lowPath = toLowerCopy(zipPath);
     if (!endsWith(lowPath, ".zip") && !endsWith(lowPath, ".mrpack")) {
-        finish(false, "不支持的文件类型(仅支持 .zip / .mrpack)");
+        finish(false, "请选择 .zip 或 .mrpack 格式的整合包。");
         return false;
     }
     sourceZip = zipPath;
@@ -124,7 +124,7 @@ bool CCGSLModpackConverter::phaseManifest(std::string& sourceZip, std::string& m
     }
     const std::string bytes = readZipEntry(sourceZip, "modpack.mrpack");
     if (bytes.empty()) {
-        finish(false, "不是受支持的整合包(缺少 manifest.json / modrinth.index.json / modpack.mrpack)");
+        finish(false, "无法识别整合包。缺少 manifest.json、modrinth.index.json 或 modpack.mrpack。");
         return false;
     }
     tmpMrpack = "CCGSL/ConvertTemp/_wrapper.mrpack";
@@ -247,7 +247,7 @@ bool CCGSLModpackConverter::phaseCoreAndLoader(const ModpackMeta& meta, const st
     setStatus(80, "下载服务端核心…");
     const std::string javaExe = findJavaExe();
     if (javaExe.empty()) {
-        finish(false, "未检测到可用的 Java,请先安装并配置 Java 运行环境");
+        finish(false, "未找到可用的 Java。请先安装并配置 Java，再转换整合包。");
         return false;
     }
     {

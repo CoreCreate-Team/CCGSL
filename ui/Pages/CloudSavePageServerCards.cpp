@@ -192,7 +192,7 @@ void refreshTreeEditor(const std::shared_ptr<TreeEditor>& ed)
         } else {
             text = ccgsl::utf8ToWide(ccgsl::cloud::nodeCheckText(st));
             if (st == ccgsl::cloud::NodeCheck::Partial) {
-                text += ccgsl::trs(L"(勾了一半)");
+                text += ccgsl::trs(L"（仅选中部分子项）");
             }
         }
         row->state.Text(hstring(text));
@@ -217,7 +217,7 @@ void refreshTreeEditor(const std::shared_ptr<TreeEditor>& ed)
             Microsoft::UI::Xaml::Automation::AutomationProperties::SetHelpText(
                 row->box,
                 hstring(row->node->checkable
-                            ? ccgsl::trs(L"空格勾选或取消;上下键在行间移动;左右键展开或收起")
+                            ? ccgsl::trs(L"空格键选择或取消选择，上下方向键切换项目，左右方向键展开或收起。")
                             : text));
         }
     }
@@ -277,7 +277,7 @@ void rebuildExtraLists(const std::shared_ptr<TreeEditor>& ed)
                 if (ccgsl::cloud::contentRemoveListEntry(
                         include ? ed->working.include : ed->working.exclude, path)) {
                     if (ed->status) {
-                        ed->status.Text(hstring(ccgsl::trs(L"已移除清单项。")));
+                        ed->status.Text(hstring(ccgsl::trs(L"已从路径列表移除。")));
                     }
                     refreshTreeEditor(ed);
                     rebuildExtraLists(ed);
@@ -329,7 +329,7 @@ void buildEditorDialog(const std::shared_ptr<TreeEditor>& ed, const BackupEditor
             // (core/CCGSLBackupTree.h 的 backupContentChanged() 就是为这条存在的)。
             if (!ccgsl::cloud::backupContentChanged(ed->initial, ed->working)) {
                 if (hooks.status) {
-                    hooks.status(ccgsl::trs(L"目录设置未改动。"));
+                    hooks.status(ccgsl::trs(L"目录设置没有更改。"));
                 }
                 *accepted = true;
                 if (hooks.onAccepted) hooks.onAccepted(ed->serverName, ed->working);
@@ -341,7 +341,7 @@ void buildEditorDialog(const std::shared_ptr<TreeEditor>& ed, const BackupEditor
                 args.Cancel(true);
                 if (hooks.status) {
                     hooks.status(ccgsl::trs(L"保存备份内容失败: ") + ccgsl::utf8ToWide(error)
-                                 + ccgsl::trs(L"(没有改动服务器上的任何配置)"));
+                                 + ccgsl::trs(L"（服务器配置保持不变）"));
                 }
                 return;
             }
@@ -378,8 +378,7 @@ void buildEditorDialog(const std::shared_ptr<TreeEditor>& ed, const BackupEditor
     if (ed->readOnly || !cardDetail.empty() || !scanError.empty() || !buildError.empty()) {
         std::wstring note;
         if (ed->readOnly) {
-            note += ccgsl::trs(L"只读:这台服务器的配置读不出来或形状坏,所以这里只能看、不能改。"
-                               L"(直接写回会把你看不懂的旧选择静默清掉。)");
+            note += ccgsl::trs(L"无法读取此服务器的备份设置，或设置格式有误。为保留原有选择，当前仅供查看。");
         }
         if (!cardDetail.empty()) {
             note += (note.empty() ? L"" : L"\n");
@@ -422,7 +421,7 @@ void buildEditorDialog(const std::shared_ptr<TreeEditor>& ed, const BackupEditor
         addAction(L"全选", [](const std::shared_ptr<TreeEditor>& e) {
             e->working = ccgsl::cloud::contentSelectAll(e->working, e->tree->root);
         });
-        addAction(L"全不选", [](const std::shared_ptr<TreeEditor>& e) {
+        addAction(L"取消全选", [](const std::shared_ptr<TreeEditor>& e) {
             e->working = ccgsl::cloud::contentSelectNone(e->working, e->tree->root);
         });
         addAction(L"全部展开", [](const std::shared_ptr<TreeEditor>& e) {
@@ -791,13 +790,12 @@ bool showBackupContentEditor(const winrt::Microsoft::UI::Xaml::XamlRoot& root,
                 const std::string detail =
                     resolved ? r.detail
                              : (resolveError
-                                + "\n下面按默认规则显示,仅供参考:这台服务器的配置读不出来,"
-                                  "也没有写回任何东西。");
+                                + ccgsl::wideToUtf8(ccgsl::trs(L"\n无法读取此服务器的设置。下方仅预览默认备份规则，现有设置保持不变。")));
                 buildEditorDialog(ed, hooks, root, scan.error, buildError, detail);
             } catch (...) {
                 if (hooks.status) {
                     try {
-                        hooks.status(ccgsl::trs(L"打开备份内容设置失败(界面内部错误)。"));
+                        hooks.status(ccgsl::trs(L"无法打开备份内容设置，请重新打开此页面。"));
                     } catch (...) {
                     }
                 }
@@ -852,7 +850,7 @@ void CloudSavePage::BuildServerCardList()
     ServerCardList().Items().Clear();
     m_cards.clear();
     ServersLabel().Text(ccgsl::tr(
-        L"选择服务器，上传前可选择方式。"));
+        L"勾选要备份的服务器，上传前可选择备份方式。"));
     ServersEmptyText().Text(ccgsl::tr(L"正在读取服务器列表…"));
     ServersEmptyText().Visibility(Visibility::Visible);
     ApplyPresetButton().IsEnabled(false);
@@ -886,7 +884,7 @@ void CloudSavePage::RefreshServerCards()
         ServerCardList().Items().Clear();
         m_cards.clear();
         ServersEmptyText().Text(
-            ccgsl::tr(L"本机还没有服务器:先在「新建」或「管理」页创建 / 导入一个服务器。"));
+            ccgsl::tr(L"本机暂无服务器。请先新建或导入服务器，再进行备份。"));
         ServersEmptyText().Visibility(Visibility::Visible);
         RunBackupButton().IsEnabled(false);
         ApplyPresetButton().IsEnabled(false);
@@ -994,11 +992,11 @@ void CloudSavePage::RefreshServerCards()
                         // ★ P8:未归属的备份(在别的设备改过名 / 本机别名表丢了)单独列出来
                 //   + 一键归位入口(§B11 判据 9c/9d)。**不许静默消失**。
                 if (!vm.unassignedNames.empty()) {
-                    std::string extra = "未归属的备份(server=";
+                    std::string extra = ccgsl::wideToUtf8(ccgsl::trs(L"尚未关联到本机服务器的备份："));
                     for (std::size_t ui = 0; ui < vm.unassignedNames.size(); ++ui) {
                         extra += (ui == 0 ? "" : "、") + vm.unassignedNames[ui];
                     }
-                    extra += "):本机别名表里没有这些名字。点卡片上的「归到这台服务器」把它们算进来 ";
+                    extra += ccgsl::wideToUtf8(ccgsl::trs(L"。选择「关联到此服务器」可将这些备份添加到此服务器的备份列表。"));
                     if (vm.detail.empty()) {
                         vm.detail = extra;
                     } else {
@@ -1277,9 +1275,9 @@ winrt::Microsoft::UI::Xaml::FrameworkElement CloudSavePage::BuildServerCard(size
         //   只在真有未归属备份时出现(平时不占地方)。
         if (!vm.unassignedNames.empty()) {
             Button claimBtn;
-            claimBtn.Content(box_value(ccgsl::tr(L"归到这台服务器")));
+            claimBtn.Content(box_value(ccgsl::tr(L"关联到此服务器")));
             Microsoft::UI::Xaml::Automation::AutomationProperties::SetName(
-                claimBtn, hstring(ccgsl::utf8ToWide(vm.name) + ccgsl::trs(L" 归到这台服务器")));
+                claimBtn, hstring(ccgsl::utf8ToWide(vm.name) + ccgsl::trs(L" 关联到此服务器")));
             const std::string claimName = vm.name;
             const std::vector<std::string> claimList = vm.unassignedNames;
             const auto weakClaim = get_weak();
@@ -1474,7 +1472,7 @@ void CloudSavePage::ApplyPresetToSelected()
 {
     const std::vector<std::string> servers = SelectedServers();
     if (servers.empty()) {
-        SetStatusEx(ccgsl::trs(L"先勾选要套用预设的服务器卡片。"),
+        SetStatusEx(ccgsl::trs(L"请先勾选要使用这些默认目录的服务器。"),
                     ccgsl::cloud::StatusOrigin::UserAction);
         return;
     }

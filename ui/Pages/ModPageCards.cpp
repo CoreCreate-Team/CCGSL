@@ -51,17 +51,19 @@ namespace winrt::CCGSL::implementation
         ModCardGrid().Items().Clear();
         m_projects.clear();
         m_descBoxes.clear();
-        m_totalCount = 0;
+        long long totalCount = -1;
+        size_t resultCount = 0;
         // Card icon requests for this list generation.
         auto batch = std::make_shared<ModIconBatch>();
 
         const int srcIdx = SourceBox().SelectedIndex();
 
         if (srcIdx == 0) {
-            m_totalCount = ccgsl::jget(data, "total_hits", 0LL);
+            totalCount = ccgsl::jget(data, "total_hits", -1LL);
             const auto type = currentType(TypeBox());
             const auto kindFilter = type == 1 ? "mod" : type == 2 ? "plugin" : "";
             if (data.contains("hits") && data["hits"].is_array()) {
+                resultCount = data["hits"].size();
                 for (const auto& h : data["hits"]) {
                     const ProjectInfo p = parseProject(ccgsl::kModSourceModrinth, h, kindFilter);
                     if (!p.id.empty()) {
@@ -71,9 +73,10 @@ namespace winrt::CCGSL::implementation
             }
         } else if (srcIdx == 1) {
             if (data.contains("pagination") && data["pagination"].is_object()) {
-                m_totalCount = ccgsl::jget(data["pagination"], "totalCount", 0LL);
+                totalCount = ccgsl::jget(data["pagination"], "totalCount", -1LL);
             }
             if (data.contains("data") && data["data"].is_array()) {
+                resultCount = data["data"].size();
                 for (const auto& m : data["data"]) {
                     const ProjectInfo p = parseProject(ccgsl::kModSourceCurseforge, m);
                     if (!p.id.empty()) {
@@ -83,9 +86,10 @@ namespace winrt::CCGSL::implementation
             }
         } else {
             if (data.contains("pagination") && data["pagination"].is_object()) {
-                m_totalCount = ccgsl::jget(data["pagination"], "count", 0LL);
+                totalCount = ccgsl::jget(data["pagination"], "count", -1LL);
             }
             if (data.contains("result") && data["result"].is_array()) {
+                resultCount = data["result"].size();
                 for (const auto& h : data["result"]) {
                     const ProjectInfo p = parseProject(ccgsl::kModSourceHangar, h);
                     if (!p.id.empty()) {
@@ -95,9 +99,9 @@ namespace winrt::CCGSL::implementation
             }
         }
 
+        UpdatePager(totalCount, resultCount);
         if (m_projects.empty()) {
             StatusText().Text(ccgsl::tr(L"没有找到匹配的资源。"));
-            UpdatePager();
             return;
         }
 
@@ -105,7 +109,7 @@ namespace winrt::CCGSL::implementation
             appendModCard(p, batch);
         }
 
-        StatusText().Text(hstring(ccgsl::trs(L"共 ") + std::to_wstring(m_projects.size()) + ccgsl::trs(L" 个资源(本页)")));
+        StatusText().Text(hstring(ccgsl::trs(L"共 ") + std::to_wstring(m_projects.size()) + ccgsl::trs(L" 个结果（本页）")));
         ++m_listGen;
 
         // Apply each ready icon independently; a slow CDN must not delay the page.
@@ -152,7 +156,6 @@ namespace winrt::CCGSL::implementation
             }
         }
 
-        UpdatePager();
         FetchTranslations();
     }
 
@@ -328,16 +331,22 @@ namespace winrt::CCGSL::implementation
         ModCardGrid().Items().Append(card);
     }
 
-    void ModPage::UpdatePager()
+    void ModPage::UpdatePager(long long totalCount, size_t resultCount)
     {
-        const int totalPages = m_totalCount > 0
-                                 ? (m_totalCount + kSearchPageSize - 1) / kSearchPageSize : 0;
-        PageLabel().Text(hstring(ccgsl::trs(L"第 ") + std::to_wstring(m_page + 1)
-                                 + (totalPages > 0 ? L" / " + std::to_wstring(totalPages) + ccgsl::trs(L" 页")
-                                                   : ccgsl::trs(L" 页"))
-                                 + ccgsl::trs(L",共 ") + std::to_wstring(m_totalCount) + ccgsl::trs(L" 条")));
+        const auto totalPages = totalCount > 0 ? 1 + (totalCount - 1) / kSearchPageSize : 0;
+        std::wstring label;
+        if (totalCount != 0) {
+            label = ccgsl::trs(L"页码 ") + std::to_wstring(m_page + 1);
+            if (totalPages > 0) label += L" / " + std::to_wstring(totalPages);
+        }
+        if (totalCount >= 0) {
+            if (!label.empty()) label += L"  ·  ";
+            label += ccgsl::trs(L"结果数 ") + std::to_wstring(totalCount);
+        }
+        PageLabel().Text(hstring(label));
         PrevButton().IsEnabled(m_page > 0);
-        NextButton().IsEnabled(totalPages == 0 || m_page + 1 < totalPages);
+        NextButton().IsEnabled(totalCount < 0 ? resultCount >= kSearchPageSize
+                                              : m_page + 1 < totalPages);
     }
 
     void ModPage::FetchTranslations()

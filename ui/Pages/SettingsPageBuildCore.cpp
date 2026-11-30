@@ -55,7 +55,7 @@ namespace winrt::CCGSL::implementation
             rows.Children().Append(makeRow(L"自动启动服务器", autoStartBtn));
 
             rows.Children().Append(makeRow(L"自动同意 Mojang EULA", makeToggle("Server", "acceptAllMojangEula", false)));
-            rows.Children().Append(makeRow(L"停止时发送 \"stop\" 而非强杀", makeToggle("Server", "sendStopInsteadOfKill", true)));
+            rows.Children().Append(makeRow(L"停服时发送 stop 命令", makeToggle("Server", "sendStopInsteadOfKill", true)));
             rows.Children().Append(makeRow(L"崩溃后自动重启", makeToggle("Server", "restartServerWhenCrashed", false)));
 
             // 开服目录:可更改服务器根目录文件夹(默认 Servers)。
@@ -105,7 +105,7 @@ namespace winrt::CCGSL::implementation
             TextBox cfKey;
             cfKey.HorizontalAlignment(HorizontalAlignment::Stretch);
             cfKey.Text(H(ccgsl::CCGSLConfigManager::instance().value("ModpackConverter", "CurseForgeApiKey")));
-            cfKey.PlaceholderText(ccgsl::tr(L"留空则无法转换 CurseForge 整合包"));
+            cfKey.PlaceholderText(ccgsl::tr(L"转换 CurseForge 整合包需要 API 密钥"));
             rows.Children().Append(makeRow(L"CurseForge API Key", cfKey));
 
             rows.Children().Append(makeRow(L"镜像开关 BMCLAPI", makeToggle("ModpackConverter", "MirrorBmclapi", true)));
@@ -248,12 +248,12 @@ rows.Children().Append(makeRow(L"停止", makeToggle("Console", "clearConsoleWhe
                               + std::to_wstring(ccgsl::CCGSLMcpServer::instance().port())
                               + L"/mcp"));
             } else {
-                status.Text(W(ccgsl::trs(L"当前状态:未运行(开关或端口修改后需重启软件生效)")));
+                status.Text(W(ccgsl::trs(L"未运行。更改开关或端口后，请重启 CCGSL。")));
             }
             rows.Children().Append(status);
 
             TextBlock hint;
-            hint.Text(ccgsl::tr(L"开启后,你的 AI 助手(Claude、Cursor 等)就能直接帮你查核心、装 Java、建服开服、装插件模组;也可以在命令行里接入:CCGSL.exe --mcp-stdio。"));
+            hint.Text(ccgsl::tr(L"启用后，连接的 AI 助手可下载核心、安装 Java、管理服务器及安装模组和插件。命令行客户端也可通过 CCGSL.exe --mcp-stdio 接入。"));
             hint.Opacity(0.6);
             hint.TextWrapping(TextWrapping::Wrap);
             rows.Children().Append(hint);
@@ -333,7 +333,7 @@ rows.Children().Append(makeRow(L"停止", makeToggle("Console", "clearConsoleWhe
                     // 没有 Key 的"测试连接"必然失败;直接说清楚,省一次网络往返,
                     // 也避免把失败原因误判成"地址错了"。
                     m_aiStatus.Text(W(ccgsl::trs(
-                        L"请先填写自己的 API Key;官方 AI 服务无需在这里配置,登录通行证即可使用。")));
+                        L"测试自定义服务需要 API 密钥。使用官方 AI 服务可通过通行证登录。")));
                     return;
                 }
                 m_aiStatus.Text(W(ccgsl::trs(L"正在测试连接…")));
@@ -358,7 +358,7 @@ rows.Children().Append(makeRow(L"停止", makeToggle("Console", "clearConsoleWhe
                 officialStatus.Opacity(0.8);
                 officialStatus.TextWrapping(TextWrapping::Wrap);
                 if (!official) {
-                    officialStatus.Text(ccgsl::tr(L"已配置自有 AI 服务商,官方 AI 服务不生效"));
+                    officialStatus.Text(ccgsl::tr(L"当前使用自定义 AI 服务。"));
                 } else if (!ready) {
                     // 未就绪(还没拿到凭据:免登录凭据正在获取 / 账号层暂时不可达)。
                     // ⚠ 需求「用户可以不登陆ccgsl通行证即可享受ai」之后,这里**不能再**
@@ -366,16 +366,15 @@ rows.Children().Append(makeRow(L"停止", makeToggle("Console", "clearConsoleWhe
                     //   未登录会自动拿公共体验额度(多人共享),登录额外给账号自己的额度
                     //   且不受并发限制。
                     officialStatus.Text(ccgsl::tr(
-                        L"官方 AI 服务未就绪:未登录时会自动获取免登录体验额度(多人共享);"
-                        L"也可以登录 CCGSL 通行证获得你账号自己的额度,且不受并发限制。"));
+                        L"官方 AI 服务尚未就绪。访客使用共享额度，登录通行证可使用个人额度。"));
                 } else {
                     const std::wstring model = ccgsl::utf8ToWide(ccgsl::officialAiModel());
                     officialStatus.Text(hstring(
                         ccgsl::aiTermsAccepted()
-                            ? (ccgsl::trs(L"你正在使用官方 AI 服务(") + model
-                               + ccgsl::trs(L")· 条款已接受"))
-                            : (ccgsl::trs(L"你正在使用官方 AI 服务(") + model
-                               + ccgsl::trs(L")· 条款未接受(使用前需接受)"))));
+                            ? (ccgsl::trs(L"当前使用官方 AI 服务（") + model
+                               + ccgsl::trs(L"），已接受服务条款。"))
+                            : (ccgsl::trs(L"当前使用官方 AI 服务（") + model
+                               + ccgsl::trs(L"），使用前需接受服务条款。"))));
                 }
                 officialRow.Children().Append(officialStatus);
                 Button viewTerms;
@@ -388,7 +387,7 @@ rows.Children().Append(makeRow(L"停止", makeToggle("Console", "clearConsoleWhe
             }
 
             TextBlock hint;
-            hint.Text(ccgsl::tr(L"AI 开服与日志分析共用这一份配置:填好 API 地址、模型名和 API Key,你的 AI 助手就能帮你开服、装模组、查日志、改配置;服务器「错误分析」页还能一键让它读日志分析,不用手动复制粘贴。Key 只保存在你这台电脑的配置文件里。"));
+            hint.Text(ccgsl::tr(L"AI 开服和日志分析共用此配置。使用自定义服务时，请填写 API 地址、模型名称和 API 密钥。密钥仅保存在本机配置文件中。"));
             hint.Opacity(0.6);
             hint.TextWrapping(TextWrapping::Wrap);
             rows.Children().Append(hint);
@@ -442,7 +441,7 @@ CCGSL_LOG_WARNING("设置开机自启失败: " + err);
 
             // 卡片阴影:默认关闭。开启后卡片带投影(ThemeShadow),但部分
             // 显卡驱动上批量建卡会触发 XAML 内部异常直接闪退(见 CardUtils.cpp)。
-            rows.Children().Append(makeRow(ccgsl::tr(L"卡片阴影(部分显卡可能导致闪退)").c_str(),
+            rows.Children().Append(makeRow(ccgsl::tr(L"卡片阴影（部分显卡可能导致应用异常退出）").c_str(),
                                            makeToggle("Software", "cardShadow", false)));
 
             // 开发模式:仅开启时输出软件日志(主日志 + 崩溃诊断日志)。
@@ -476,7 +475,7 @@ CCGSL_LOG_WARNING("设置开机自启失败: " + err);
                 feedbackHint.VerticalAlignment(VerticalAlignment::Center);
                 feedbackHint.Opacity(0.8);
                 feedbackHint.Text(hstring(
-                    ccgsl::trs(L"崩溃/卡死/闪退时会弹窗,可一键复制报告并打开新建 issue 页面;本机已保存 ")
+                    ccgsl::trs(L"发生崩溃或无响应时可复制诊断报告并打开问题反馈页面。本机已保存 ")
                     + std::to_wstring(ccgsl::crashreport::pendingCount())
                     + ccgsl::trs(L" 份报告(CCGSL\\crash\\)")));
                 feedbackRow.Children().Append(issueBtn);

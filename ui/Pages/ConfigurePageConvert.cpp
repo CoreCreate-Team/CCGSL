@@ -157,7 +157,7 @@ namespace winrt::CCGSL::implementation
     {
         auto& svc = ccgsl::CCGSLModpackConverter::instance();
         if (svc.active()) {
-            ShowConvertResult(L"已有整合包转换任务正在进行中,请等待其完成。");
+            ShowConvertResult(ccgsl::trs(L"正在转换另一个整合包。请等待转换完成后再试。"));
             return;
         }
         m_pendingConvertName = desiredName.empty() ? std::string() : SanitizeServerName(desiredName);
@@ -194,7 +194,7 @@ namespace winrt::CCGSL::implementation
                                             doRegister();
                                         } else {
                                             ccgsl::AppBus::instance().showGlobalDialog(
-                                                L"提示", L"已取消:未选择服务器安装文件夹。");
+                                                ccgsl::trs(L"提示"), ccgsl::trs(L"已取消转换。未选择服务器安装目录。"));
                                         }
                                     });
                             } catch (...) {

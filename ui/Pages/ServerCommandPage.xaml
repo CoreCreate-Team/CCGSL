@@ -40,7 +40,7 @@
                 </Grid.ColumnDefinitions>
                 <TextBox x:Name="CommandInput"
                          Grid.Column="0"
-                         PlaceholderText="输入指令，回车发送 (↑↓ 浏览历史)"
+                         PlaceholderText="输入指令并按 Enter 发送，按 ↑ 或 ↓ 查看历史指令。"
                          KeyDown="CommandInput_KeyDown" />
                 <!-- 指令传输方式:自动 / RCON(游戏专属端口) / 传统(终端输入) -->
                 <ComboBox x:Name="SendModeBox" Grid.Column="1" Margin="8,0,0,0" MinWidth="76"
@@ -99,7 +99,7 @@
                     <Button x:Name="GamemodeButton" Content="游戏模式" Height="30" Click="GamemodeButton_Click" />
                     <Button x:Name="WhitelistButton" Content="白名单" Height="30" Click="WhitelistButton_Click" />
                     <Button x:Name="OpButton" Content="管理员" Height="30" Click="OpButton_Click" />
-                    <Button x:Name="KickButton" Content="踢人" Height="30" Click="KickButton_Click" />
+                    <Button x:Name="KickButton" Content="移出玩家" Height="30" Click="KickButton_Click" />
                     <Button x:Name="BanButton" Content="封禁" Height="30" Click="BanButton_Click" />
                     <Button x:Name="SaveButton" Content="保存存档" Height="30" Click="SaveButton_Click" />
                     <Button x:Name="StopButton" Content="关闭服务器" Height="30" Click="StopButton_Click" />

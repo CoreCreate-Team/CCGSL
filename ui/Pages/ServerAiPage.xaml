@@ -10,10 +10,10 @@
     <Grid Padding="16">
         <StackPanel MaxWidth="640" HorizontalAlignment="Left" Spacing="12">
             <TextBlock Text="错误分析" FontSize="20" FontWeight="SemiBold" />
-            <TextBlock Text="日志分析已融入 AI 服务器助手:点击下方按钮,助手会自动读取本服务器的日志,定位报错原因并给出解决方案,无需手动粘贴日志。"
+            <TextBlock Text="AI 助手将读取当前服务器的日志，分析可能的故障原因并提供处理建议。"
                        Opacity="0.7" TextWrapping="Wrap" />
             <Button x:Name="AiAssistantButton"
-                    Content="让 AI 服务器助手分析本服务器日志"
+                    Content="分析服务器日志"
                     Style="{StaticResource AccentButtonStyle}"
                     Click="AiAssistantButton_Click" />
             <TextBlock x:Name="AiAssistantStatus" Opacity="0.7" TextWrapping="Wrap" />

@@ -70,7 +70,7 @@ namespace winrt::CCGSL::implementation
         }
         if (!any) {
             TextBlock tb;
-            tb.Text(W(ccgsl::trs(L"该 Egg 没有可配置的变量，将使用默认值部署。")));
+            tb.Text(W(ccgsl::trs(L"此部署模板没有可调整的设置，将使用默认值。")));
             tb.Opacity(0.7);
             tb.TextWrapping(TextWrapping::Wrap);
             panel.Children().Append(tb);
@@ -176,7 +176,7 @@ namespace winrt::CCGSL::implementation
                     ccgsl::ui::applyDialogTheme(errDlg);
                     errDlg.Title(box_value(W(ccgsl::trs(L"无法部署"))));
                     errDlg.Content(box_value(ccgsl::trs(
-                        L"无法解析该 Egg 的启动命令（startup 模板可能有误）。\n请检查 egg 文件或查看日志。")));
+                        L"无法读取启动命令。请检查部署模板（Egg）的 startup 字段或查看日志。")));
                     errDlg.CloseButtonText(ccgsl::tr(L"知道了"));
                     errDlg.XamlRoot(page->XamlRoot());
 
@@ -359,7 +359,7 @@ namespace winrt::CCGSL::implementation
             ContentDialog dlg;
             ccgsl::ui::applyDialogTheme(dlg);
             dlg.Title(box_value(W(ccgsl::trs(L"尚未安装 SteamCMD"))));
-            dlg.Content(box_value(ccgsl::tr(L"部署 Steam 游戏前需要先安装 SteamCMD。\n请点击上方「安装 SteamCMD」按钮完成安装后重试。")));
+            dlg.Content(box_value(ccgsl::tr(L"请先点击“安装 SteamCMD”，安装完成后再部署游戏。")));
             dlg.CloseButtonText(ccgsl::tr(L"知道了"));
             dlg.XamlRoot(XamlRoot());
 
@@ -371,7 +371,7 @@ namespace winrt::CCGSL::implementation
             ContentDialog dlg;
             ccgsl::ui::applyDialogTheme(dlg);
             dlg.Title(box_value(W(ccgsl::trs(L"部署中"))));
-            dlg.Content(box_value(ccgsl::tr(L"已有部署任务正在进行，请等待完成或取消后再试。")));
+            dlg.Content(box_value(ccgsl::tr(L"已有部署任务正在运行。请等待完成，或取消当前任务。")));
             dlg.CloseButtonText(ccgsl::tr(L"知道了"));
             dlg.XamlRoot(XamlRoot());
 
@@ -384,7 +384,7 @@ namespace winrt::CCGSL::implementation
             ContentDialog dlg;
             ccgsl::ui::applyDialogTheme(dlg);
             dlg.Title(box_value(W(ccgsl::trs(L"无法部署"))));
-            dlg.Content(box_value(ccgsl::tr(L"无法解析该 Egg 的启动配置（缺少 AppID 或名称）。\n请检查 egg 文件后重试。")));
+            dlg.Content(box_value(ccgsl::tr(L"部署模板（Egg）缺少 AppID 或名称。请检查模板后重试。")));
             dlg.CloseButtonText(ccgsl::tr(L"知道了"));
             dlg.XamlRoot(XamlRoot());
 
@@ -403,9 +403,9 @@ namespace winrt::CCGSL::implementation
         std::string registrationError;
         ccgsl::ServerInstanceToken registeredInstance;
         try { registrationError = svc.registerSteamServer(server, {}, &registeredInstance); }
-        catch (...) { registrationError = "保存 Steam 服务器登记失败。"; }
+        catch (...) { registrationError = "无法保存 Steam 服务器配置。"; }
         if (registrationError.empty() && !registeredInstance)
-            registrationError = "登记未能确认，未开始部署，请刷新后重试。";
+            registrationError = "无法确认服务器配置已保存。请刷新列表后重新部署。";
         if (!registrationError.empty()) {
             ContentDialog errorDialog;
             ccgsl::ui::applyDialogTheme(errorDialog);

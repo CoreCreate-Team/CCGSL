@@ -193,7 +193,7 @@ namespace winrt::CCGSL::implementation
         ContentDialog dialog;
         ccgsl::ui::applyDialogTheme(dialog);
         dialog.Title(box_value(ccgsl::tr(L"删除服务器")));
-        dialog.Content(box_value(hstring(ccgsl::trs(L"确定要删除服务器「") + ccgsl::utf8ToWide(name) + ccgsl::trs(L"」吗？\n此操作是不可逆的！"))));
+        dialog.Content(box_value(hstring(ccgsl::trs(L"确定要删除服务器「") + ccgsl::utf8ToWide(name) + ccgsl::trs(L"」？\n删除后无法撤销。"))));
         dialog.PrimaryButtonText(ccgsl::tr(L"继续"));
         dialog.CloseButtonText(ccgsl::tr(L"取消"));
         dialog.DefaultButton(ContentDialogButton::Close);
@@ -207,7 +207,7 @@ namespace winrt::CCGSL::implementation
                 return;
             }
             TextBox nameBox;
-            nameBox.PlaceholderText(ccgsl::tr(L"请输入服务器名称"));
+            nameBox.PlaceholderText(ccgsl::tr(L"请输入完整的服务器名称以确认删除。"));
             ContentDialog dialog2;
             ccgsl::ui::applyDialogTheme(dialog2);
             dialog2.Title(box_value(ccgsl::tr(L"确认删除")));

@@ -56,7 +56,7 @@ namespace winrt::CCGSL::implementation
         // 占位符不走遍历替换,按语言设置。
         JvmArgsBox().PlaceholderText(ccgsl::tr(L"每行一个参数"));
         CorePathBox().PlaceholderText(ccgsl::tr(L"选择新的核心文件"));
-        StopCommandBox().PlaceholderText(ccgsl::tr(L"留空则使用默认 stop"));
+        StopCommandBox().PlaceholderText(ccgsl::tr(L"留空时使用默认命令 stop"));
         LoadConfig();
         RefreshJavaList();
     }
@@ -491,10 +491,10 @@ namespace winrt::CCGSL::implementation
                     } else if (!snapshot.current()) {
                         return;
                     }
-                    page->StatusText().Text(
+                    page->StatusText().Text(ccgsl::tr(
                         ccgsl::jget(input, "server_type", std::string()) == "steam"
-                            ? L"已保存(启动变量若服务器正在运行,重启后生效)"
-                            : L"已保存");
+                            ? L"已保存。服务器运行期间修改的启动变量将在下次启动时生效。"
+                            : L"已保存"));
                 }
             });
         });

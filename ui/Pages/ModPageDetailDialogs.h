@@ -29,17 +29,17 @@ namespace {
         panel.HorizontalAlignment(HorizontalAlignment::Stretch);
 
         ComboBox modeBox;
-        modeBox.Items().Append(box_value(L"智能安装(推荐)"));
-        modeBox.Items().Append(box_value(L"自定义安装"));
+        modeBox.Items().Append(box_value(ccgsl::tr(L"自动选择版本（推荐）")));
+        modeBox.Items().Append(box_value(ccgsl::tr(L"手动选择版本")));
         modeBox.SelectedIndex(startCustom ? 1 : 0);
         Microsoft::UI::Xaml::Automation::AutomationProperties::SetAutomationId(modeBox, L"InstallModeBox");
         Microsoft::UI::Xaml::Automation::AutomationProperties::SetName(modeBox, ccgsl::tr(L"安装模式"));
         panel.Children().Append(modeBox);
 
-        std::wstring smartText = L"智能安装:游戏版本 ";
-        smartText += mcDetected.empty() ? L"未检测到，请选择版本" : ccgsl::utf8ToWide(mcDetected);
-        smartText += L";加载器 ";
-        smartText += loaderDetected.empty() ? L"未检测到" : ccgsl::utf8ToWide(loaderDetected);
+        std::wstring smartText = ccgsl::trs(L"自动选择 · 游戏版本：");
+        smartText += mcDetected.empty() ? ccgsl::trs(L"未能识别，请手动选择") : ccgsl::utf8ToWide(mcDetected);
+        smartText += ccgsl::trs(L" · 加载器：");
+        smartText += loaderDetected.empty() ? ccgsl::trs(L"未能识别") : ccgsl::utf8ToWide(loaderDetected);
         TextBlock tip;
         tip.Text(hstring(smartText));
         tip.Opacity(0.75);
@@ -72,16 +72,16 @@ namespace {
         proxyVersion.Visibility(Visibility::Collapsed);
         custom.Children().Append(proxyVersion);
         TextBlock rvLabel;
-        rvLabel.Text(ccgsl::tr(L"模组发布版本"));
+        rvLabel.Text(ccgsl::tr(L"发布版本"));
         rvLabel.Opacity(0.7);
         custom.Children().Append(rvLabel);
         ComboBox verBox;
         verBox.HorizontalAlignment(HorizontalAlignment::Stretch);
         Microsoft::UI::Xaml::Automation::AutomationProperties::SetAutomationId(verBox, L"InstallVersionBox");
-        Microsoft::UI::Xaml::Automation::AutomationProperties::SetName(verBox, L"模组发布版本");
+        Microsoft::UI::Xaml::Automation::AutomationProperties::SetName(verBox, ccgsl::tr(L"发布版本"));
         custom.Children().Append(verBox);
         TextBlock rvHint;
-        rvHint.Text(ccgsl::tr(L"请先选择游戏版本与加载器,再选择发布版本。"));
+        rvHint.Text(ccgsl::tr(L"先选择游戏版本和加载器，再选择要安装的版本。"));
         rvHint.Opacity(0.6);
         rvHint.TextWrapping(TextWrapping::Wrap);
         custom.Children().Append(rvHint);
@@ -264,7 +264,7 @@ namespace {
                             st->verBox.Items().Append(box_value(hstring(ccgsl::utf8ToWide(label))));
                         }
                         if (versions.empty()) {
-                            st->rvHint.Text(ccgsl::tr(L"该组合没有可用发布版本。"));
+                            st->rvHint.Text(ccgsl::tr(L"没有与当前游戏版本和加载器匹配的版本。"));
                             return;
                         }
                         const auto prev = std::find(st->verKeys->begin(), st->verKeys->end(), st->previousVersion);
@@ -274,7 +274,7 @@ namespace {
                 }).detach();
             } catch (...) {
                 st->loadedKey->clear();
-                st->rvHint.Text(ccgsl::tr(L"发布版本查询失败:请检查网络后重试。"));
+                st->rvHint.Text(ccgsl::tr(L"发布版本查询失败，请检查网络后重试。"));
             }
         };
     }

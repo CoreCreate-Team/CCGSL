@@ -108,7 +108,7 @@ ModInstallEnvironment modInstallEnvironment(const ModInstallTarget& target,
         || (projectKind.empty() && pluginServer);
     if ((plugin && profile.flavor == CoreFlavor::Modded)
         || (!plugin && pluginServer && !hybrid)) {
-        env.error = plugin ? L"这个插件需要支持插件的服务器。" : L"这个模组需要支持模组的服务器。";
+        env.error = plugin ? L"所选服务器核心不支持安装插件。" : L"所选服务器核心不支持安装模组。";
         return env;
     }
     // Sponge loads its plugins from mods/. Bukkit hybrids have two distinct directories.
@@ -148,7 +148,7 @@ std::filesystem::path prepareModInstallFile(const std::filesystem::path& directo
     const auto leaf = fsPath(fileName);
     if (leaf.empty() || leaf != leaf.filename() || fileName == "." || fileName == ".."
         || fileName.find_first_of("/\\:") != std::string::npos) {
-        error = L"该资源没有有效的文件名。";
+        error = L"发布平台提供的文件名无效。";
         return {};
     }
     std::error_code ec;

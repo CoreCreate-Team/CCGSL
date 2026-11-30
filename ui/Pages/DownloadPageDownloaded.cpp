@@ -281,7 +281,7 @@ namespace winrt::CCGSL::implementation
                 dlg.Title(box_value(ccgsl::tr(L"核心文件不存在")));
                 dlg.Content(box_value(hstring(
                     ccgsl::trs(L"「") + ccgsl::utf8ToWide(fileName)
-                    + ccgsl::trs(L"」已不在下载目录,请重新下载。"))));
+                    + ccgsl::trs(L"」已不在下载目录中。请重新下载。"))));
                 dlg.CloseButtonText(ccgsl::tr(L"知道了"));
                 dlg.XamlRoot(XamlRoot());
                 ccgsl::ui::applyDialogTheme(dlg);

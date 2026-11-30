@@ -427,7 +427,7 @@ namespace {
         m_convertBar = bar;
 
         TextBlock hint;
-        hint.Text(ccgsl::tr(L"正在后台转换,完成后自动加入管理列表;点击卡片查看实时进度。"));
+        hint.Text(ccgsl::tr(L"整合包正在后台转换。选择卡片可查看进度，完成后服务器将显示在管理列表中。"));
         hint.FontSize(11);
         hint.Opacity(0.6);
         hint.VerticalAlignment(VerticalAlignment::Center);

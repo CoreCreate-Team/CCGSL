@@ -22,7 +22,7 @@ namespace winrt::CCGSL::implementation
         // AI 输入占位文案按当前语言设置(TextBox.PlaceholderText 不参与
         // 树遍历翻译,必须在此显式 tr)。
         AiInputBox().PlaceholderText(
-            ccgsl::tr(L"描述你的开服需求,AI 帮你定制核心与插件…(Enter 发送)"));
+            ccgsl::tr(L"输入服务器版本、玩家人数和玩法，按 Enter 发送"));
         // AI 图标:与「AI 思考中」状态一致的火花图标(见 CardUtils)。
         HomeAiIcon().Data(ccgsl::ui::aiThinkingIconGeometry(18.0));
         // 窗口尺寸变化时切换主卡片布局(并排/堆叠),窄窗口不裁切。

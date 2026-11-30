@@ -74,7 +74,7 @@ void MainWindow::ShowUpdateChangelogIfAny()
         std::wstring text = ccgsl::utf8ToWide(display.text);
         if (display.truncated) {
             text += L"\n\n";
-            text += ccgsl::trs(L"(更新说明较长,这里只显示前面一部分)");
+            text += ccgsl::trs(L"仅显示部分更新说明。");
         }
         m_changelogPrompted = true;
         const std::string version = display.version;
@@ -140,7 +140,7 @@ void MainWindow::ShowChangelogDialog(const std::string& version, const std::wstr
         panel.Children().Append(scroll);
 
         dlg.Content(panel);
-        dlg.CloseButtonText(ccgsl::tr(L"我知道了"));
+        dlg.CloseButtonText(ccgsl::tr(L"关闭"));
         dlg.DefaultButton(ContentDialogButton::Close);
         dlg.XamlRoot(RootGrid().XamlRoot());
         ccgsl::ui::applyDialogTheme(dlg);

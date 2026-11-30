@@ -392,10 +392,10 @@ namespace winrt::CCGSL::implementation
         const std::string via = ccgsl::jget(game, "runs_windows_binary_via", std::string());
         if (!via.empty()) {
             // 全句走词条表:en_US 下不会漏汉字(三句都有对应英文词条)。
-            const hstring viaText = via == "wine"     ? ccgsl::tr(L"需 wine")
-                                  : via == "proton"   ? ccgsl::tr(L"需 proton")
-                                  : via == "mono"     ? ccgsl::tr(L"需 mono")
-                                                      : ccgsl::tr(L"需转译层");
+            const hstring viaText = via == "wine"     ? ccgsl::tr(L"需要 Wine")
+                                  : via == "proton"   ? ccgsl::tr(L"需要 Proton")
+                                  : via == "mono"     ? ccgsl::tr(L"需要 Mono")
+                                                      : ccgsl::tr(L"需要兼容层");
             Border viaBadge;
             viaBadge.CornerRadius(CornerRadiusHelper::FromUniformRadius(4));
             viaBadge.Padding(ThicknessHelper::FromLengths(6, 2, 6, 2));
@@ -439,7 +439,7 @@ namespace winrt::CCGSL::implementation
         // 一行描述不把卡片压矮,所有卡片高度一致,翻页/搜索整齐不跳动。
         // 完整介绍仍可在点击卡片后的详情弹窗查看。
         TextBlock tipTb;
-        tipTb.Text(H(tip.empty() ? "(无描述)" : tip));
+        tipTb.Text(H(tip.empty() ? "暂无简介" : tip));
         tipTb.FontSize(12);
         tipTb.Foreground(fgSecondary);
         tipTb.TextWrapping(TextWrapping::Wrap);
@@ -541,7 +541,7 @@ namespace winrt::CCGSL::implementation
         addRow(W(ccgsl::trs(L"版本")), version);
 
         TextBlock desc;
-        desc.Text(H(tip.empty() ? "(暂无介绍)" : tip));
+        desc.Text(H(tip.empty() ? "暂无简介" : tip));
         desc.TextWrapping(TextWrapping::Wrap);
         desc.Opacity(0.85);
         panel.Children().Append(desc);

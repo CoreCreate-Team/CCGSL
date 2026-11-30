@@ -165,7 +165,7 @@ std::string checkAddonIdentities(const std::vector<AddonInstallFile>& files,
                 const auto hash = fileSha256Hex(fsPathUtf8(entry.path()));
                 if (hash.empty()) return "无法校验服务器文件 " + name;
                 if (const auto it = claims.hashes.find(hash); it != claims.hashes.end()) {
-                    if (disabled) return name + " 已停用，请先检查该文件后再安装。";
+                    if (disabled) return name + " 已停用。请检查该文件后再安装。";
                     same = it->second;
                     if (needed[*same]) { needed[*same] = false; ++present; }
                 }

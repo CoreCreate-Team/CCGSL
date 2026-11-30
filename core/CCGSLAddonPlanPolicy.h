@@ -92,7 +92,7 @@ inline void recordPin(Pins& pins, const AddonInstallRequest& request, std::strin
     if (request.versionId.empty()) return;
     auto [it, inserted] = pins.emplace(key(request), request.versionId);
     if (!inserted && it->second != request.versionId)
-        error = request.title + " 被要求使用两个不同版本，请调整队列。";
+        error = request.title + " 的版本要求冲突，请调整安装队列。";
 }
 
 // Lookup returns references to catalog entries owned by the caller for the whole plan.
@@ -133,7 +133,7 @@ AddonInstallPlan resolve(const std::vector<AddonInstallRequest>& roots, Catalog&
                     continue;
                 }
                 if (attempted.size() > 512 || pending.size() > 8192)
-                    throw std::runtime_error("依赖项目过多，请分批检查队列。");
+                    throw std::runtime_error("依赖项过多。请将队列分批安装。");
                 try {
                     const auto& release = choose(request, catalog.versions(request));
                     auto& node = selected[k];
@@ -183,7 +183,7 @@ AddonInstallPlan resolve(const std::vector<AddonInstallRequest>& roots, Catalog&
             const std::function<void(const Key&)> emit = [&](const Key& k) {
                 if (emitted.count(k)) return;
                 const auto& node = selected.at(k);
-                if (!visiting.insert(k).second) throw std::runtime_error(node.file.title + " 的必需依赖存在循环。");
+                if (!visiting.insert(k).second) throw std::runtime_error(node.file.title + " 的必需依赖项相互引用，无法确定安装顺序。");
                 for (const auto& dependency : node.required) emit(dependency);
                 visiting.erase(k);
                 emitted.insert(k);
@@ -192,7 +192,7 @@ AddonInstallPlan resolve(const std::vector<AddonInstallRequest>& roots, Catalog&
             for (const auto& root : roots) emit(key(root));
             return result;
         }
-        throw std::runtime_error("依赖版本限制互相冲突，请调整队列。");
+        throw std::runtime_error("依赖项的版本要求冲突，请调整安装队列。");
     } catch (const std::exception& e) {
         return {{}, e.what()};
     }

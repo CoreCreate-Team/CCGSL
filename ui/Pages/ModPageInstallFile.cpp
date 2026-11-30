@@ -148,7 +148,7 @@ ModQueueResult installModQueue(const std::string& serverName, const ServerInstan
             return result;
         }
         if (file.installed) continue;
-        progress((file.dependency ? "正在下载前置 · " : "正在下载 · ") + file.fileName, i, plan.files.size());
+        progress((file.dependency ? "正在下载依赖项 · " : "正在下载 · ") + file.fileName, i, plan.files.size());
         if (stage.directory.empty() && !stage.create(root)) {
             result.error = "无法创建下载暂存目录，请检查服务器文件夹权限。";
             return result;

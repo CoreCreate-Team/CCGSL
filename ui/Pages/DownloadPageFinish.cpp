@@ -58,7 +58,7 @@ namespace winrt::CCGSL::implementation
             OnDownloadFinishedInner(ok, error);
         }, [this](const std::wstring& msg) {
             try {
-                SourceStatus().Text(hstring(ccgsl::trs(L"下载收尾失败: ") + msg));
+                SourceStatus().Text(hstring(ccgsl::trs(L"无法完成下载：") + msg));
             } catch (...) {
             }
         });

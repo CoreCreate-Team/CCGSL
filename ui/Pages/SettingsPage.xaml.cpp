@@ -73,11 +73,11 @@ namespace winrt::CCGSL::implementation
                                     ccgsl::tr(L"检查更新失败: ") + H(error));
                             } else if (hasUpdate) {
                                 self->m_updateStatus.Text(
-                                    ccgsl::tr(L"发现新版本 ") + H(latest) + ccgsl::tr(L"(当前 ")
-                                    + H(current) + ccgsl::tr(L")。更新会保留你的服务器、配置与 AI 设置。"));
+                                    ccgsl::tr(L"发现新版本 ") + H(latest) + ccgsl::tr(L"（当前版本 ")
+                                    + H(current) + ccgsl::tr(L"）。更新将保留服务器、配置和 AI 设置。"));
                             } else {
                                 self->m_updateStatus.Text(
-                                    ccgsl::tr(L"已是最新版本(当前 ") + H(current) + ccgsl::tr(L")。"));
+                                    ccgsl::tr(L"已是最新版本（") + H(current) + ccgsl::tr(L"）。"));
                             }
                         }
                         if (self->m_updateNowBtn) {
@@ -110,7 +110,7 @@ namespace winrt::CCGSL::implementation
         try {
             if (ccgsl::CCGSLUpdateService::instance().anyServerRunning()) {
                 if (m_updateStatus) {
-                    m_updateStatus.Text(ccgsl::tr(L"有服务器正在运行,请先停止所有服务器再更新。"));
+                    m_updateStatus.Text(ccgsl::tr(L"请先停止所有正在运行的服务器，再更新 CCGSL。"));
                 }
                 return;
             }

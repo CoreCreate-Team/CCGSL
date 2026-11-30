@@ -180,7 +180,7 @@
                         </Grid>
                     </ScrollViewer>
                     <TextBlock x:Name="ConfigEmptyText"
-                               Text="未找到 server.properties(启动服务器后自动生成)"
+                               Text="未找到 server.properties。服务器启动后会自动生成此文件。"
                                Opacity="0.6" TextWrapping="Wrap" Visibility="Collapsed" />
                 </StackPanel>
             </Grid>
@@ -206,14 +206,14 @@
             <!-- W-C4:上传到云(未登录时给引导并可直接跳到「云存档」页) -->
             <Button x:Name="CloudUploadButton" Content="上传到云" Width="160" Height="32"
                     Click="CloudUploadButton_Click"
-                    ToolTipService.ToolTip="把这个服务器按推荐选项打包上传到云存档(需要先在「云存档」页登录)" />
+                    ToolTipService.ToolTip="使用推荐设置将此服务器备份到云端。请先在「云存档」页登录。" />
             <Button x:Name="GenRunScriptButton" Content="生成启动脚本" Width="160" Height="32"
                     Click="GenRunScriptButton_Click" />
             <Button x:Name="StartStopButton" Content="启动服务器" Style="{StaticResource AccentButtonStyle}"
                     Width="160" Height="32" Click="StartStopButton_Click" />
             <Button x:Name="ForceStopButton" Content="强制终止进程" Width="160" Height="32"
                     Visibility="Collapsed" Click="ForceStopButton_Click"
-                    ToolTipService.ToolTip="跳过优雅停止(stop 命令),立即结束服务器进程" />
+                    ToolTipService.ToolTip="立即结束服务器进程，未保存的数据可能丢失。" />
             <Border x:Name="SteamPortsCard" Visibility="Collapsed" BorderThickness="1" CornerRadius="8"
                     Padding="12" Width="160"
                     BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"

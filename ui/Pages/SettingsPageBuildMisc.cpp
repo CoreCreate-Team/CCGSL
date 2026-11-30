@@ -121,7 +121,7 @@ namespace winrt::CCGSL::implementation
                 updatePanel.Margin(ThicknessHelper::FromLengths(0, 12, 0, 0));
 
                 m_updateStatus = TextBlock();
-                m_updateStatus.Text(W(ccgsl::trs(L"点击「检查更新」获取最新版本。")));
+                m_updateStatus.Text(W(ccgsl::trs(L"检查是否有可用更新。")));
                 m_updateStatus.Opacity(0.8);
                 m_updateStatus.TextWrapping(TextWrapping::Wrap);
                 updatePanel.Children().Append(m_updateStatus);

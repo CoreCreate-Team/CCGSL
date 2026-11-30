@@ -85,7 +85,7 @@ namespace winrt::CCGSL::implementation
         void ApplyList(const std::string& text, int gen);
         void BuildCards(const nlohmann::json& data);
         void FetchTranslations();
-        void UpdatePager();
+        void UpdatePager(long long totalCount, size_t resultCount);
         void AddToQueue(const ProjectInfo& project);
         void RefreshCart(bool rebuildRows);
         void LoadQueueServers();
@@ -97,7 +97,6 @@ namespace winrt::CCGSL::implementation
         std::vector<ProjectInfo> m_projects;
         std::vector<winrt::Microsoft::UI::Xaml::Controls::TextBlock> m_descBoxes;
         int m_page = 0;        // 0 起
-        int m_totalCount = 0;  // 平台返回的总数
         int m_listGen = 0;     // 列表代数(翻译回填/过期响应校验,避免串页)
         bool m_ready = false;  // 构造函数完成后才允许刷新(XAML 事件在初始化期会触发)
         bool m_versionBoxLoading = false; // 版本列表回填期间抑制 SelectionChanged 刷新

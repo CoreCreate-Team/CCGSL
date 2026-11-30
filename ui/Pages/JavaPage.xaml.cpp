@@ -85,7 +85,7 @@ namespace winrt::CCGSL::implementation
         switch (result) {
         case JdkTaskResult::Ready: status = L"安装完成"; break;
         case JdkTaskResult::Canceled: status = L"已取消"; break;
-        case JdkTaskResult::Manual: status = L"需要手动处理"; break;
+        case JdkTaskResult::Manual: status = L"需要手动安装"; break;
         case JdkTaskResult::InstallerStarted: status = L"安装程序已打开"; break;
         case JdkTaskResult::Failed: break;
         }
@@ -97,7 +97,7 @@ namespace winrt::CCGSL::implementation
     {
         InitializeComponent();
         m_arch = detectArch();
-        ArchText().Text(hstring(ccgsl::trs(L"自动识别: Windows ") + ccgsl::utf8ToWide(m_arch)));
+        ArchText().Text(hstring(ccgsl::trs(L"当前系统：Windows ") + ccgsl::utf8ToWide(m_arch)));
         // 默认来源:芯创云(版本卡片一键下载)。
         m_source = "openlist";
         SourceBox().SelectedIndex(2);
@@ -132,7 +132,7 @@ namespace winrt::CCGSL::implementation
     bool JavaPage::BeginInstall()
     {
         if (m_installing || !(m_installOperation = ccgsl::java_install::Operation::begin())) {
-            StatusText().Text(ccgsl::tr(L"已有 Java 正在下载安装,请稍候…"));
+            StatusText().Text(ccgsl::tr(L"Java 安装任务正在进行，请稍后再试。"));
             return false;
         }
         m_installing = true;
@@ -187,7 +187,7 @@ namespace winrt::CCGSL::implementation
                     LoadOpenlistCards();
                 }
             }
-            StatusText().Text(ccgsl::tr(L"芯创云:版本卡片一键下载(自动挑 Windows 平台并安装)。"));
+            StatusText().Text(ccgsl::tr(L"选择 Java 版本即可安装。"));
             return;
         }
         if (const auto panel = OpenlistPanel()) {
@@ -210,11 +210,11 @@ namespace winrt::CCGSL::implementation
             };
             AppendJavaCard({ grid, hstring(L"Java " + std::to_wstring(v) + L" (LTS)"),
                            hstring((m_source == "adoptium" ? L"Temurin" : L"Microsoft")
-                                   + (ccgsl::trs(L" · 自动识别 Windows ") + ccgsl::utf8ToWide(m_arch))
-                                   + ccgsl::trs(L" · 点击下载安装并配置 PATH")),
+                                   + (ccgsl::trs(L" · Windows ") + ccgsl::utf8ToWide(m_arch))
+                                   + ccgsl::trs(L" · 自动配置 PATH")),
                            hstring(ccgsl::trs(L"下载安装 Java ") + std::to_wstring(v)), onInstall });
         }
-        StatusText().Text(hstring(ccgsl::trs(L"共 ") + std::to_wstring(versions.size()) + ccgsl::trs(L" 个版本(点击卡片自动下载安装)")));
+        StatusText().Text(hstring(ccgsl::trs(L"共 ") + std::to_wstring(versions.size()) + ccgsl::trs(L" 个可安装版本")));
     }
 
     void JavaPage::AppendJavaCard(const JavaCardSpec& spec)
@@ -569,7 +569,7 @@ namespace winrt::CCGSL::implementation
                         if (operation->canceled()) { finish(L"已取消安装", JdkTaskResult::Canceled); return; }
                         const bool knownInstaller = lower.size() >= 4
                             && (lower.substr(lower.size() - 4) == ".msi" || lower.substr(lower.size() - 4) == ".exe");
-                        if (!knownInstaller) { finish(L"此格式需手动安装，下载文件已保留在独立目录", JdkTaskResult::Manual); return; }
+                        if (!knownInstaller) { finish(L"请手动安装。文件已保存在 CCGSL/JDK 下本次安装的文件夹中。", JdkTaskResult::Manual); return; }
                         if (!operation->beginCommit()) { finish(L"已取消安装", JdkTaskResult::Canceled); return; }
                         ccgsl::AppTasks::instance().updateTask(taskId, -1, ccgsl::trs(L"正在打开安装程序…"));
                         HINSTANCE h = ShellExecuteW(
@@ -579,8 +579,8 @@ namespace winrt::CCGSL::implementation
                         taskResult = reinterpret_cast<intptr_t>(h) > 32 ? JdkTaskResult::InstallerStarted : JdkTaskResult::Failed;
                         msg = (reinterpret_cast<intptr_t>(h) > 32)
                             ? L"已下载 " + ccgsl::utf8ToWide(fileName)
-                                  + L" 并启动安装程序,请按向导完成安装。"
-                            : L"安装程序未能打开，下载文件已保留在独立目录，请手动安装。";
+                                  + L" 并打开安装程序。请按向导完成安装。"
+                            : L"无法打开安装程序。请从 CCGSL/JDK 下本次安装的文件夹中手动运行安装包。";
                     } else {
                         ccgsl::AppTasks::instance().updateTask(taskId, -1, ccgsl::trs(L"正在解压 Java…"));
                         const auto canceled = [operation] { return operation->canceled(); };
@@ -600,7 +600,7 @@ namespace winrt::CCGSL::implementation
                             ccgsl::wideToUtf8(jdkDirW.c_str()), false, canceled);
                         if (!r.ok) {
                             if (operation->canceled()) taskResult = JdkTaskResult::Canceled;
-                            msg = operation->canceled() ? L"已取消安装，原 Java 未更改"
+                            msg = operation->canceled() ? L"已取消安装，现有 Java 版本保持不变。"
                                 : L"解压失败，原 Java 未更改:" + ccgsl::utf8ToWide(r.error);
                         } else {
                             // Never search the shared JDK root or a previous job.
@@ -615,9 +615,9 @@ namespace winrt::CCGSL::implementation
                                     ccgsl::fsPath(javaExe), ecAbs));
                             }
                             if (javaExe.empty()) {
-                                msg = L"安装包未包含唯一的 Java 环境，原 Java 未更改";
+                                msg = L"无法从安装包中识别唯一的 Java 环境。请重新选择安装包。";
                             } else {
-                                if (operation->canceled()) { finish(L"已取消安装，原 Java 未更改", JdkTaskResult::Canceled); return; }
+                                if (operation->canceled()) { finish(L"已取消安装，现有 Java 版本保持不变。", JdkTaskResult::Canceled); return; }
                                 ccgsl::AppTasks::instance().updateTask(taskId, -1, ccgsl::trs(L"正在校验 Java…"));
                                 const auto actualVersion = ccgsl::CCGSLJavaDetector::probeVersion(javaExe);
                                 const int wanted = ccgsl::CCGSLJavaDetector::majorOfVersion(version);
@@ -630,7 +630,7 @@ namespace winrt::CCGSL::implementation
                                 const auto relative = ccgsl::fsPath(javaExe).lexically_relative(stage);
                                 std::error_code publishError;
                                 if (relative.empty() || relative.native().find(L"..") != std::wstring::npos
-                                    || operation->canceled()) { finish(L"已取消安装，原 Java 未更改",
+                                    || operation->canceled()) { finish(L"已取消安装，现有 Java 版本保持不变。",
                                         operation->canceled() ? JdkTaskResult::Canceled : JdkTaskResult::Failed); return; }
                                 std::filesystem::rename(stage, target, publishError);
                                 if (publishError) { finish(L"无法保存 Java 环境，原 Java 未更改"); return; }
@@ -642,18 +642,18 @@ namespace winrt::CCGSL::implementation
                                     [&] { return ccgsl::CCGSLJavaDetector::registerJavaChecked(javaExe, actualVersion, registrationError); },
                                     [&] { environment = configureJavaPath(ccgsl::utf8ToWide(javaExe)); return environment.ok; });
                                 using Result = ccgsl::java_install::FinalizeResult;
-                                if (finalized == Result::Canceled) { taskResult = JdkTaskResult::Canceled; msg = L"已取消安装，原 Java 未更改"; }
-                                else if (finalized == Result::RegistrationFailed) msg = L"Java 登记失败，原环境变量未更改";
+                                if (finalized == Result::Canceled) { taskResult = JdkTaskResult::Canceled; msg = L"已取消安装，现有 Java 版本保持不变。"; }
+                                else if (finalized == Result::RegistrationFailed) msg = L"无法登记 Java 安装。现有环境变量保持不变。";
                                 else if (finalized == Result::EnvironmentFailed) { taskResult = JdkTaskResult::Manual; msg = L"Java 已安装，但环境变量配置未完成。" + environment.note; }
                                 else if (finalized == Result::WrongMajor) msg = L"Java 版本校验失败，原 Java 未更改";
-                                else { taskResult = JdkTaskResult::Ready; msg = L"Java " + ccgsl::utf8ToWide(actualVersion) + L" 安装完成，新开的终端窗口即可使用。"; }
+                                else { taskResult = JdkTaskResult::Ready; msg = L"Java " + ccgsl::utf8ToWide(actualVersion) + L" 已安装。请打开新的终端窗口使用。"; }
                             }
                         }
                     }
                 } catch (const std::exception& e) {
                     msg = L"安装异常:" + ccgsl::utf8ToWide(e.what());
                 } catch (...) {
-                    msg = L"安装异常(未知错误)";
+                    msg = L"Java 安装失败，请重试。";
                 }
                 finish(msg, taskResult);
             });

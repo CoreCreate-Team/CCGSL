@@ -34,7 +34,7 @@
                 <RowDefinition Height="*" />
                 <RowDefinition Height="Auto" />
             </Grid.RowDefinitions>
-            <TextBlock Grid.Row="0" x:Name="CurrentFileText" Text="未选择文件" Opacity="0.7" Margin="0,0,0,8" />
+            <TextBlock Grid.Row="0" x:Name="CurrentFileText" Text="请选择要查看或编辑的文件。" Opacity="0.7" Margin="0,0,0,8" />
             <!-- VS Code 风格编辑器:RichEditBox + 语法着色(键/字符串/数字/注释) -->
             <RichEditBox Grid.Row="1" x:Name="EditorBox" IsSpellCheckEnabled="False"
                          FontFamily="Consolas" FontSize="13"

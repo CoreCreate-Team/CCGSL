@@ -218,7 +218,7 @@ std::string installIntegrityIssue()
     const std::string wantPri = stampValue(stamp, "pri_size");
     const std::string actualPri = fileSizeText(root + "\\CCGSL.pri");
     if (!wantPri.empty() && wantPri != "0" && !actualPri.empty() && wantPri != actualPri) {
-        return "CCGSL.pri 与安装包不一致(旧文件没被替换掉)";
+        return "界面资源文件 CCGSL.pri 与当前安装包不匹配。";
     }
     return std::string();
 }

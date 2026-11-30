@@ -207,7 +207,7 @@ bool setResourceDisabled(const std::string& serverDir, const std::wstring& fileN
             if (ec) {
                 // 最常见的原因:服务器正在运行,JVM 占着 jar(Windows 上文件被占用
                 // 时重命名会直接失败)。给一句用户能懂的话,而不是抛错误码。
-                errorOut = "重命名失败(可能服务器正在运行、文件被占用;请先停止服务器再试): "
+                errorOut = "无法重命名文件。请停止服务器，再试一次："
                            + ec.message();
                 return false;
             }

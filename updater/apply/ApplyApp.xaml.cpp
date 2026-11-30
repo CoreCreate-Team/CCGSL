@@ -228,7 +228,7 @@ namespace winrt::CCGSLApply::implementation
         panel.Children().Append(ui.bar);
 
         TextBlock note;
-        note.Text(tr(L"更新期间请勿关闭电脑。更新完成后 CCGSL 会自动启动。"));
+        note.Text(tr(L"更新期间请保持电脑开机。更新程序会在安装完成后尝试启动 CCGSL。"));
         note.FontSize(12);
         note.Opacity(0.6);
         note.TextWrapping(TextWrapping::Wrap);
@@ -317,8 +317,7 @@ namespace winrt::CCGSLApply::implementation
 
         if (args.runningFromTarget) {
             showInfo(ui, InfoBarSeverity::Warning, tr(L"提示"),
-                     tr(L"当前是从安装目录直接运行的更新程序。个别正在被占用的文件可能无法替换,"
-                        L"建议改用软件内的「检查更新」。"));
+                     tr(L"从安装目录直接运行更新程序时，正在使用的文件可能无法替换。下次请在 CCGSL 中选择「检查更新」。"));
         }
 
         ccgslapply::Options options;
@@ -361,13 +360,13 @@ namespace winrt::CCGSLApply::implementation
                                 bar.Value(100);
                                 break;
                             case ccgslapply::Phase::Failed:
-                                headline.Text(tr(L"更新未完成"));
+                                headline.Text(tr(L"更新需要处理"));
                                 bar.IsIndeterminate(false);
                                 if (!info.Parent()) {
                                     panel.Children().Append(info);
                                 }
                                 info.Severity(InfoBarSeverity::Error);
-                                info.Title(tr(L"更新失败"));
+                                info.Title(tr(L"处理建议"));
                                 info.Message(p.error.empty() ? p.detail : p.error);
                                 info.IsOpen(true);
                                 break;

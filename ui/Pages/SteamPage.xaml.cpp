@@ -66,7 +66,7 @@ namespace winrt::CCGSL::implementation
                 const auto page = weak.get();
                 if (!page || ccgsl::CCGSLSteamService::instance().installing()) return;
                 if (ok) {
-                    page->SteamCmdInstallStatus().Text(ccgsl::tr(L"SteamCMD 安装完成"));
+                    page->SteamCmdInstallStatus().Text(ccgsl::tr(L"SteamCMD 已安装"));
                 } else {
                     page->SteamCmdInstallStatus().Text(H(ccgsl::wideToUtf8(ccgsl::trs(L"安装失败: ")) + message));
                     ContentDialog errDlg;
@@ -127,8 +127,8 @@ namespace winrt::CCGSL::implementation
                         const auto cleanupError = ccgsl::CCGSLSteamService::instance()
                             .deployCancellationCleanupError();
                         cancelDlg.Content(box_value(cleanupError.empty()
-                            ? hstring(L"已取消，已下载文件已保留。")
-                            : H("下载已取消，文件已保留。" + cleanupError)));
+                            ? hstring(L"下载的文件已保留。")
+                            : H("已取消下载，文件已保留。" + cleanupError)));
                         cancelDlg.CloseButtonText(ccgsl::tr(L"知道了"));
                         cancelDlg.XamlRoot(XamlRoot());
                         ccgsl::ui::applyDialogTheme(cancelDlg);
@@ -317,7 +317,7 @@ namespace winrt::CCGSL::implementation
             SteamCmdStatus().Text(H(ccgsl::wideToUtf8(ccgsl::trs(L"已安装: ")) + svc.steamcmdDir()));
             InstallSteamCmdButton().Content(box_value(W(ccgsl::trs(L"重新安装"))));
         } else {
-            SteamCmdStatus().Text(W(ccgsl::trs(L"未安装 SteamCMD，请先安装。")));
+            SteamCmdStatus().Text(W(ccgsl::trs(L"尚未安装 SteamCMD。")));
             InstallSteamCmdButton().Content(box_value(W(ccgsl::trs(L"安装 SteamCMD"))));
         }
     }
@@ -528,7 +528,7 @@ namespace winrt::CCGSL::implementation
         if (!choices.empty()) {
             ccgsl::AppBus::instance().showGlobalDialog(
                 ccgsl::trs(L"无法部署"),
-                ccgsl::trs(L"这个 AppID 对应多个游戏，请在「可用游戏」中选择对应卡片部署。"));
+                ccgsl::trs(L"该 AppID 对应多个游戏。请在“可用游戏”中选择要部署的游戏。"));
             return;
         }
         StartDeploy(server);

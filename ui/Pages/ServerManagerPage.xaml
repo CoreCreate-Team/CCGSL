@@ -21,7 +21,7 @@
 
         <ScrollViewer Grid.Row="1">
             <StackPanel Spacing="16">
-                <TextBlock x:Name="EmptyTip" Text="还没有服务器，点击右上角「新建服务器」开始吧！" Opacity="0.6"
+                <TextBlock x:Name="EmptyTip" Text="暂无服务器。选择「新建服务器」以创建或导入服务器。" Opacity="0.6"
                            HorizontalAlignment="Center" Margin="0,60,0,0" Visibility="Collapsed" />
                 <ItemsControl x:Name="CardList">
                     <ItemsControl.ItemsPanel>

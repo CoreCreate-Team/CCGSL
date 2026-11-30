@@ -52,7 +52,7 @@ namespace winrt::CCGSL::implementation
     {
         InitializeComponent();
         // 占位符不走遍历替换,按语言设置。
-        SearchBox().PlaceholderText(ccgsl::tr(L"搜索模组 / 插件名称…"));
+        SearchBox().PlaceholderText(ccgsl::tr(L"搜索模组或插件名称…"));
         SourceBox().SelectedIndex(0);
         VersionBox().SelectedIndex(0);
         TypeBox().SelectedIndex(0);
@@ -249,6 +249,9 @@ namespace winrt::CCGSL::implementation
         if (!m_ready) {
             return; // 初始化期事件(Checked/SelectionChanged)不触发刷新
         }
+        PrevButton().IsEnabled(m_page > 0);
+        NextButton().IsEnabled(false);
+        PageLabel().Text(L"");
         StatusText().Text(ccgsl::tr(L"加载中…"));
         ModCardGrid().Items().Clear();
         for (int i = 0; i < 8; ++i) {
@@ -317,13 +320,13 @@ namespace winrt::CCGSL::implementation
                         }
                     });
                 })) {
-                StatusText().Text(ccgsl::tr(L"CurseForge 需要 API Key:请到「设置 → 整合包转换」填写后使用。"));
+                StatusText().Text(ccgsl::tr(L"请在“设置 → 整合包转换”中填写 CurseForge API Key。"));
                 ModCardGrid().Items().Clear();
             }
         } else {
             // Hangar 仅有插件资源。
             if (typeIdx == 1) {
-                StatusText().Text(ccgsl::tr(L"Hangar 平台仅有插件资源,请切换资源类型。"));
+                StatusText().Text(ccgsl::tr(L"Hangar 仅提供插件。请将类型切换为“插件”。"));
                 ModCardGrid().Items().Clear();
                 return;
             }
@@ -347,14 +350,14 @@ namespace winrt::CCGSL::implementation
             return; // 过期响应:期间列表已刷新/翻页,丢弃
         }
         if (text.empty()) {
-            StatusText().Text(ccgsl::tr(L"加载失败:请检查网络或 CurseForge API Key 后重试。"));
+            StatusText().Text(ccgsl::tr(L"请检查网络连接。使用 CurseForge 时，还需检查 API Key。"));
             ModCardGrid().Items().Clear();
             return;
         }
         try {
             BuildCards(json::parse(text));
         } catch (...) {
-            StatusText().Text(ccgsl::tr(L"数据解析失败。"));
+            StatusText().Text(ccgsl::tr(L"无法读取发布平台返回的数据。"));
             ModCardGrid().Items().Clear();
         }
     }

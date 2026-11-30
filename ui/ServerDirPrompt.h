@@ -78,8 +78,8 @@ inline void ensureServerDirChosen(
         winrt::Microsoft::UI::Xaml::Controls::TextBlock tip;
         // F-233:两段各自走 tr()(相邻字面量拼接在源码层是两条,分开写才能让
         // "每一段中文都过 tr()" 在源码里逐条可见;zh_CN 下 tr() 回退原文,界面不变)。
-        tip.Text(ccgsl::tr(L"首次安装服务器前,请选择服务器文件的存放文件夹。\n")
-                 + ccgsl::tr(L"默认文件夹位于程序数据目录下;以后可在「设置 → 服务器设置 → 开服目录」更改。"));
+        tip.Text(ccgsl::tr(L"请选择服务器文件的存放文件夹。\n")
+                 + ccgsl::tr(L"默认位置在应用数据目录中。稍后可在“设置 → 服务器设置 → 开服目录”更改。"));
         tip.Opacity(0.75);
         tip.TextWrapping(winrt::Microsoft::UI::Xaml::TextWrapping::Wrap);
         panel.Children().Append(tip);

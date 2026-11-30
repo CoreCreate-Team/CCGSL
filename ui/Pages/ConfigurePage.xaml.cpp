@@ -54,7 +54,7 @@ namespace winrt::CCGSL::implementation
         // 占位符不走遍历替换,按当前语言设置(英文模式下必须显式设置)。
         try {
             JavaBox().PlaceholderText(ccgsl::tr(L"选择 Java"));
-            CorePathBox().PlaceholderText(ccgsl::tr(L"选择服务器核心文件 (jar / zip 整合包)，可直接粘贴路径"));
+            CorePathBox().PlaceholderText(ccgsl::tr(L"选择核心 JAR 文件或 ZIP 整合包，也可粘贴文件路径。"));
             NameBox().PlaceholderText(ccgsl::tr(L"例如: 我的生存服"));
             BedrockVersionBox().PlaceholderText(ccgsl::tr(L"正在获取基岩版版本列表…"));
             BedrockNameBox().PlaceholderText(ccgsl::tr(L"例如: 基岩生存服"));
