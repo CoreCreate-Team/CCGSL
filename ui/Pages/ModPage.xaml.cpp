@@ -109,18 +109,21 @@ namespace winrt::CCGSL::implementation
 
     void ModPage::SearchButton_Click(IInspectable const&, RoutedEventArgs const&)
     {
+        m_page = 0;
         Refresh();
     }
 
     void ModPage::SearchBox_KeyDown(IInspectable const&, Input::KeyRoutedEventArgs const& e)
     {
         if (e.Key() == Windows::System::VirtualKey::Enter) {
+            m_page = 0;
             Refresh();
         }
     }
 
     void ModPage::SourceBox_SelectionChanged(IInspectable const&, SelectionChangedEventArgs const&)
     {
+        m_page = 0;
         LoadVersionList();
         Refresh();
     }
