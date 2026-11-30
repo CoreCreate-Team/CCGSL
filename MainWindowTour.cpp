@@ -81,7 +81,7 @@ constexpr TourStep kTourSteps[] = {
       L"设置按功能分组。“关于”提供版本信息和更新检查。选择“跳过教程”可结束引导。",
     },
     { L"", TourTargetKind::SettingsHeader, L"服务器设置", L"服务器设置",
-      L"设置服务器文件夹、自动启动和自动重启选项。还可选择停服时是否发送 stop 命令，以及是否自动接受 Mojang EULA。",
+      L"设置服务器文件夹、自动启动和自动重启选项。可选择停服方式，以及是否自动接受 Mojang EULA。",
     },
     { L"", TourTargetKind::SettingsHeader, L"整合包转换", L"整合包转换",
       L"转换 CurseForge 整合包需要 API 密钥。可选择下载镜像和仅客户端模组的过滤方式。社区数据库地址留空时将停用该项过滤。",

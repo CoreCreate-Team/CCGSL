@@ -55,7 +55,7 @@ namespace winrt::CCGSL::implementation
             rows.Children().Append(makeRow(L"自动启动服务器", autoStartBtn));
 
             rows.Children().Append(makeRow(L"自动同意 Mojang EULA", makeToggle("Server", "acceptAllMojangEula", false)));
-            rows.Children().Append(makeRow(L"停服时发送 stop 命令", makeToggle("Server", "sendStopInsteadOfKill", true)));
+            rows.Children().Append(makeRow(L"正常停服（关闭后将强制终止，可能丢失进度）", makeToggle("Server", "sendStopInsteadOfKill", true)));
             rows.Children().Append(makeRow(L"崩溃后自动重启", makeToggle("Server", "restartServerWhenCrashed", false)));
 
             // 开服目录:可更改服务器根目录文件夹(默认 Servers)。

@@ -239,6 +239,7 @@ using json = nlohmann::json;
         dlg.Closed([weak](ContentDialog const&, ContentDialogClosedEventArgs const&) {
             if (const auto strong = weak.get()) {
                 strong->m_closePromptOpen = false;
+                strong->m_serversAck = false;
             }
         });
         ccgsl::ui::showDialogTotal(dlg);

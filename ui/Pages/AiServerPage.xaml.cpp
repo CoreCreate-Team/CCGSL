@@ -1384,7 +1384,7 @@ namespace winrt::CCGSL::implementation
                     ContentDialog dlg;
                     ccgsl::ui::applyDialogTheme(dlg);
                     dlg.Title(box_value(ccgsl::tr(L"开服完成")));
-                    dlg.Content(box_value(ccgsl::tr(L"方案已执行完成。可在服务器管理页查看结果。")));
+                    dlg.Content(box_value(ccgsl::tr(L"方案已执行。可在服务器管理页查看结果。")));
                     dlg.PrimaryButtonText(ccgsl::tr(L"前往管理"));
                     dlg.CloseButtonText(ccgsl::tr(L"稍后"));
                     dlg.DefaultButton(ContentDialogButton::Primary);
