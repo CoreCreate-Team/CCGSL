@@ -42,9 +42,9 @@
             <ItemsControl>
                 <ItemsControl.ItemsPanel>
                     <ItemsPanelTemplate>
-                        <!-- 固定单元宽 170,各控件统一 150 宽:间距均匀、
+                        <!-- 固定单元宽 184,各控件统一 150 宽:间距均匀、
                              排版整齐;窄窗口按单元自动折行不裁切 -->
-                        <ItemsWrapGrid Orientation="Horizontal" ItemWidth="170" />
+                        <ItemsWrapGrid Orientation="Horizontal" ItemWidth="184" />
                     </ItemsPanelTemplate>
                 </ItemsControl.ItemsPanel>
                 <ComboBox x:Name="TypeBox" MinWidth="150" Margin="0,0,12,8"
@@ -66,10 +66,12 @@
                           SelectionChanged="VersionBox_SelectionChanged">
                     <ComboBoxItem Content="全部版本" />
                 </ComboBox>
-                <CheckBox x:Name="McimToggle" Content="使用 MCIM 镜像和翻译" IsChecked="True"
+                <CheckBox x:Name="McimToggle" Content="MCIM 镜像与翻译" IsChecked="True"
+                          ToolTipService.ToolTip="通过 MCIM 下载资源并获取中文简介。"
                           MinWidth="150" Margin="0,0,12,8" VerticalAlignment="Center"
                           Checked="McimToggle_Changed" Unchecked="McimToggle_Changed" />
-                <CheckBox x:Name="ServerOnlyToggle" Content="隐藏仅限客户端的模组" IsChecked="True"
+                <CheckBox x:Name="ServerOnlyToggle" Content="隐藏纯客户端模组" IsChecked="True"
+                          ToolTipService.ToolTip="隐藏只能在客户端运行的模组。"
                           MinWidth="150" Margin="0,0,12,8" VerticalAlignment="Center"
                           Checked="ServerOnlyToggle_Changed" Unchecked="ServerOnlyToggle_Changed" />
             </ItemsControl>

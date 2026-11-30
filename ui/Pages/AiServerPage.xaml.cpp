@@ -366,23 +366,21 @@ namespace winrt::CCGSL::implementation
                                         : L"等待浏览器登录，最长 180 秒…"));
                 return;
             }
+            hint.Text(L""); // 额度状态由 AiQuotaNote 显示，按钮旁仅显示登录或重试进度。
             if (need == LoginNeed::Anonymous) {
                 // 已经有能用的通道(公共池):**劝升级**,不劝登录。
                 // 显式 hstring():box_value 对 std::wstring 走的是 std::wstring_view 那条
                 // 隐式转换,本仓既有风格一律显式(见同文件 box_value(ccgsl::tr(...)) 的 hstring)。
                 btn.Content(box_value(hstring(anonAiText(ccgsl::ai::kAiAnonUpgradeButton))));
-                hint.Text(hstring(anonAiText(ccgsl::ai::kAiAnonPoolBarLabel)));
                 return;
             }
             if (need == LoginNeed::Upgrade) {
                 btn.Content(box_value(ccgsl::tr(L"登录 / 注册")));
-                hint.Text(hstring(anonAiText(ccgsl::ai::kAiAnonPreparingText)));
                 return;
             }
             if (need == LoginNeed::CredentialMissing) {
                 // 已登录、只是凭据没取到 ⇒ 给「重试获取」,**不是**再登录一次。
                 btn.Content(box_value(ccgsl::tr(L"重试获取")));
-                hint.Text(ccgsl::tr(L"已登录 CCGSL 通行证，暂时无法获取官方 AI 服务授权。"));
             }
         } catch (...) {
             // 登录条是**引导性**信息:任何异常都不许影响对话区。

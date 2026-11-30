@@ -31,6 +31,8 @@
 
         TextBlock lb;
         lb.Text(ccgsl::tr(label));
+        lb.TextWrapping(TextWrapping::Wrap);
+        lb.Margin(ThicknessHelper::FromLengths(0, 0, 12, 0));
         lb.VerticalAlignment(VerticalAlignment::Center);
         lb.Opacity(0.8);
         g.Children().Append(lb);
