@@ -73,6 +73,8 @@
     ToggleSwitch makeToggle(const std::string& group, const std::string& key, bool def)
     {
         ToggleSwitch ts;
+        ts.OnContent(box_value(ccgsl::tr(L"开")));
+        ts.OffContent(box_value(ccgsl::tr(L"关")));
         ts.IsOn(ccgsl::CCGSLConfigManager::instance().boolValue(group, key, def));
         ts.HorizontalAlignment(HorizontalAlignment::Left);
         ts.Toggled([ts, group, key](auto&&, auto&&) {
