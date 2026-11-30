@@ -26,9 +26,12 @@
 #include <winrt/Microsoft.UI.Xaml.Automation.h>
 #include <winrt/Microsoft.UI.Xaml.Media.Imaging.h>
 
+#include <algorithm>
 #include <atomic>
 #include <chrono>
+#include <cmath>
 #include <filesystem>
+#include <limits>
 #include <map>
 #include <memory>
 #include <regex>
@@ -84,6 +87,24 @@ namespace winrt::CCGSL::implementation
         // 先置"已销毁":图标解码/网络回调可能正排在 AppBus 队列里,它们醒来时
         // 必须先看到这个标志,不能再碰已经脱离视觉树的元素(见 uiAlive)。
         m_disposed.store(true);
+    }
+
+    void ModPage::ModCardPanel_SizeChanged(IInspectable const& sender, SizeChangedEventArgs const& args)
+    {
+        const auto panel = sender.as<ItemsWrapGrid>();
+        const double viewport = args.NewSize().Width;
+        const double host = ModCardGrid().ActualWidth();
+        if (viewport <= 0 || host <= 0) return;
+
+        // 搜索结果决定行数。每行的槽位数量只随列表宽度改变。
+        constexpr double minColumnWidth = 340.0;
+        const int columns = std::max(1, static_cast<int>(host / minColumnWidth));
+        const auto root = panel.XamlRoot();
+        const double scale = root ? root.RasterizationScale() : 1.0;
+        const double width = std::floor(std::min(host, viewport) * scale / columns) / scale;
+        if (width <= 0) return;
+        if (panel.MaximumRowsOrColumns() != columns) panel.MaximumRowsOrColumns(columns);
+        if (panel.ItemWidth() != width) panel.ItemWidth(width);
     }
 
     void ModPage::SearchButton_Click(IInspectable const&, RoutedEventArgs const&)
@@ -228,7 +249,8 @@ namespace winrt::CCGSL::implementation
         StatusText().Text(ccgsl::tr(L"加载中…"));
         ModCardGrid().Items().Clear();
         for (int i = 0; i < 8; ++i) {
-            ModCardGrid().Items().Append(ccgsl::ui::skeletonBlock(340, 120, 10));
+            ModCardGrid().Items().Append(ccgsl::ui::skeletonBlock(
+                std::numeric_limits<double>::quiet_NaN(), 120, 10));
         }
         m_descBoxes.clear();
 

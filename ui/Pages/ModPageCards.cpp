@@ -161,9 +161,7 @@ namespace winrt::CCGSL::implementation
     {
         Border card;
         card.HorizontalAlignment(HorizontalAlignment::Stretch);
-        card.MaxWidth(340);
         card.MinHeight(110);
-        card.Margin(ThicknessHelper::FromLengths(8, 8, 8, 8));
         card.CornerRadius(CornerRadiusHelper::FromUniformRadius(10));
         card.Padding(ThicknessHelper::FromLengths(12, 10, 12, 10));
         card.Background(ccgsl::ui::themeBrush(

@@ -78,17 +78,22 @@
             </StackPanel>
         </StackPanel>
 
-        <!-- 资源卡片列表:GridView 单元格(ItemWidth 自适应)在窄窗口下
-             收缩到视口宽度,卡片使用 MaxWidth 自适应填充,不再溢出裁切 -->
         <GridView Grid.Row="1" x:Name="ModCardGrid"
                   SelectionMode="None" IsItemClickEnabled="False"
+                  Padding="0" BorderThickness="0"
                   ScrollViewer.HorizontalScrollMode="Disabled"
                   ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+            <GridView.ItemsPanel>
+                <ItemsPanelTemplate>
+                    <ItemsWrapGrid Orientation="Horizontal" HorizontalAlignment="Stretch"
+                                   ItemWidth="340" SizeChanged="ModCardPanel_SizeChanged" />
+                </ItemsPanelTemplate>
+            </GridView.ItemsPanel>
             <GridView.ItemContainerStyle>
                 <Style TargetType="GridViewItem">
                     <Setter Property="MinWidth" Value="0" />
                     <Setter Property="MinHeight" Value="0" />
-                    <Setter Property="Padding" Value="0" />
+                    <Setter Property="Padding" Value="8" />
                     <Setter Property="Margin" Value="0,0,14,14" />
                     <Setter Property="HorizontalContentAlignment" Value="Stretch" />
                     <Setter Property="VerticalContentAlignment" Value="Stretch" />

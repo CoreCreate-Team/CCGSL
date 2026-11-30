@@ -45,6 +45,8 @@ namespace winrt::CCGSL::implementation
         }
         std::atomic<bool> m_disposed{ false };
 
+        void ModCardPanel_SizeChanged(winrt::Windows::Foundation::IInspectable const& sender,
+                                      winrt::Microsoft::UI::Xaml::SizeChangedEventArgs const& args);
         void SearchButton_Click(winrt::Windows::Foundation::IInspectable const& sender,
                                 winrt::Microsoft::UI::Xaml::RoutedEventArgs const& e);
         void SearchBox_KeyDown(winrt::Windows::Foundation::IInspectable const& sender,
