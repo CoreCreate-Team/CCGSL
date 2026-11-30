@@ -262,8 +262,7 @@ using json = nlohmann::json;
         CCGSL_LOG_INFO("mw: dispatcher");
         // Default page: home (guarded: a ctor throw here would kill startup).
         try {
-            // 原生自定义标题栏:内容延伸进标题栏,AppTitleBar 作为拖拽区,
-            // 标题下显示 Preview 副标题(WinUI 3 subtitle 设计)。
+            // 窗口内容延伸进标题栏，AppTitleBar 作为拖拽区。
             ExtendsContentIntoTitleBar(true);
             SetTitleBar(AppTitleBar());
             // 关闭拦截:弹出「退出 / 最小化到托盘」选择框(可记住选择);

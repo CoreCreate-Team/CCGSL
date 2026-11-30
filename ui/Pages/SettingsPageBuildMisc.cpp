@@ -46,7 +46,7 @@ namespace winrt::CCGSL::implementation
 
             TextBlock version;
             version.Text(W(ccgsl::trs(L"CCGSL ") + ccgsl::utf8ToWide(
-                ccgsl::CCGSLUpdateService::instance().currentVersion()) + L" (Preview)"));
+                ccgsl::CCGSLUpdateService::instance().currentVersion())));
             version.Opacity(0.9);
             rows.Children().Append(makeRow(L"版本", version));
 

@@ -20,7 +20,7 @@
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
 
-        <!-- 自定义标题栏(WinUI 3 Gallery 风格):Logo + 标题 + 右侧 Preview 副标题徽标,
+        <!-- 自定义标题栏：软件图标和名称，
              整行通过 Window.SetTitleBar 作为拖拽区,右侧为系统窗口按钮 -->
         <Grid x:Name="AppTitleBar" Grid.Row="0" Padding="16,0,160,0">
             <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
@@ -32,12 +32,6 @@
                            FontWeight="SemiBold" IsTextSelectionEnabled="False"
                            VerticalAlignment="Center"
                            Foreground="{ThemeResource TextFillColorPrimaryBrush}" />
-                <!-- Preview 副标题:InfoBadge 风格的主题色胶囊(标题右侧) -->
-                <Border CornerRadius="4" Padding="6,2,6,2" VerticalAlignment="Center"
-                        Background="{ThemeResource AccentFillColorTertiaryBrush}">
-                    <TextBlock Text="Preview" FontSize="10" FontWeight="SemiBold"
-                               Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
-                </Border>
             </StackPanel>
         </Grid>
 
